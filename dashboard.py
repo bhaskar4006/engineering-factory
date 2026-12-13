@@ -499,6 +499,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.output.suffix.lower() not in {".html", ".htm"}:
         parser.error("Choose an HTML file as the output path.")
+    if args.output.resolve() == Path(__file__).resolve().parent / "portfolio.html":
+        parser.error("Refusing to replace the portfolio template.")
     if args.review_hours < 1:
         parser.error("--review-hours must be a positive integer.")
     labels = args.blocked_label or ["blocked", "status:blocked"]
@@ -513,6 +515,7 @@ def main(argv=None):
             items = collect(repos, not args.hide_titles, labels)
             now = datetime.now(UTC)
         document = render(repos, items, now, args.review_hours, labels, args.demo)
+        args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         save(args.output, document)
     except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError, TypeError, KeyError, AttributeError) as error:
         print(f"Snapshot failed. {error}", file=sys.stderr)

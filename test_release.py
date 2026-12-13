@@ -80,7 +80,7 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual([factory.dependencies(row["body"]) for row in result["items"]],
                          [[], [], [42, 45]])
         self.assertNotIn("pending(", json.dumps(self.hub.writes))
-        self.hub.rows[0]["state"] = "closed"
+        self.hub.rows[0].update(state="closed", state_reason="completed")
         self.hub.rows[0]["body"] = self.hub.rows[0]["body"].replace("\n", "\r\n")
         again = release.run(self.plan, REPO, publish=True)
         self.assertEqual(len(self.hub.writes), 3)

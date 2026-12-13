@@ -1,0 +1,9 @@
+def assign(estimate_ms, workers):
+    # Prioritize long tests and break ties by preferring the last idle runner.
+    loads = [0] * workers
+    assignment = [0] * len(estimate_ms)
+    for index in sorted(range(len(estimate_ms)), key=estimate_ms.__getitem__, reverse=True):
+        worker = min(reversed(range(workers)), key=loads.__getitem__)
+        assignment[index] = worker
+        loads[worker] += estimate_ms[index]
+    return assignment

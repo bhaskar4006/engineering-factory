@@ -1,0 +1,20 @@
+{
+  "as_of": "2026-11-20",
+  "currency": "USD",
+  "teams": {"Cedar": 3, "Delta": 3},
+  "programs": [
+    {"id":"welcome","name":"First visit","sponsor":"Product lead","goal":"Visitors complete their first session","metric":"Completion (%)","baseline":68,"current":73,"target":78,"due":"2026-12-04","next":"Resolve the translation contract before adding variants.","value":{"baseline_hours":120,"actual_hours":84,"rate":85,"avoided_spend":600,"margin":1200,"cost":450,"confidence":0.6}},
+    {"id":"checks","name":"Faster feedback","sponsor":"Platform lead","goal":"Shorten the wait for trustworthy tests","metric":"Median CI (min)","baseline":18,"current":11,"target":9,"due":"2026-12-09","next":"Validate the new check order on a fresh window.","value":{"baseline_hours":180,"actual_hours":132,"rate":85,"avoided_spend":700,"margin":0,"cost":260,"confidence":0.8}},
+    {"id":"export","name":"Reliable exports","sponsor":"Operations lead","goal":"Reduce manual corrections for customers","metric":"Corrections per 1,000","baseline":14,"current":15,"target":6,"due":"2026-11-28","next":"Reproduce the escaped encoding failure before continuing rollout.","value":{"baseline_hours":72,"actual_hours":78,"rate":85,"avoided_spend":0,"margin":350,"cost":590,"confidence":0.4}}
+  ],
+  "work": [
+    {"id":"greet-blank","program":"welcome","team":"Cedar","owner":"Pair 1","kind":"Feature","title":"Blank name fallback","status":"Review","due":"2026-11-21","updated":"2026-11-20","depends":[],"evidence":"","next":"Recheck padded and non-Latin names."},
+    {"id":"greet-padding","program":"welcome","team":"Cedar","owner":"Pair 2","kind":"Research","title":"Test locale-specific display rules","status":"Blocked","due":"2026-11-23","updated":"2026-11-18","depends":["greet-blank"],"evidence":"","next":"Agree on formatting with localization."},
+    {"id":"trace","program":"checks","team":"Delta","owner":"Pair 3","kind":"Research","title":"Capture serial test traces","status":"Done","due":"2026-11-16","updated":"2026-11-16","depends":[],"evidence":"","next":"Use the clean holdout set."},
+    {"id":"verify","program":"checks","team":"Delta","owner":"Pair 4","kind":"Research","title":"Compare runner assignments","status":"Active","due":"2026-11-25","updated":"2026-11-20","depends":["trace"],"evidence":"","next":"Hold runner count and test set fixed."},
+    {"id":"review","program":"checks","team":"Delta","owner":"Pair 5","kind":"Feature","title":"Publish a local feedback report","status":"Review","due":"2026-11-24","updated":"2026-11-19","depends":[],"evidence":"","next":"Confirm the report excludes user data."},
+    {"id":"contract","program":"export","team":"Cedar","owner":"Pair 6","kind":"Feature","title":"Preserve quoted names","status":"Active","due":"2026-11-18","updated":"2026-11-14","depends":[],"evidence":"","next":"Add a byte-for-byte round-trip example."},
+    {"id":"replay","program":"export","team":"Delta","owner":"Pair 7","kind":"Research","title":"Replay encoding fixture","status":"Planned","due":"2026-11-26","updated":"2026-11-19","depends":["contract"],"evidence":"","next":"Confirm the consumer accepts the new fixture."},
+    {"id":"cleanup","program":null,"team":"Delta","owner":"Pair 8","kind":"Feature","title":"Consolidate duplicate helpers","status":"Planned","due":"2026-11-30","updated":"2026-11-19","depends":[],"evidence":"","next":"Find a sponsor or remove from the queue."}
+  ]
+}

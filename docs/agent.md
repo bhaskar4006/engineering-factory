@@ -1,0 +1,55 @@
+# An implementation agent with a fixed evaluator
+
+Use this agent on a **small, deterministic Python function** where several concrete inputs and outputs describe the change. It combines an approved design, a bounded implementation loop, a fixed test the builder never sees, and two fresh reviews. Run the simpler [single attempt](runbook.md) when the change cannot be expressed as function examples. Use the [research runner](experiments.md) to optimize timing after correctness is established.
+
+## Rehearse the loop
+
+```sh
+python3 agent.py demo
+# With the pinned image already pulled
+python3 agent.py demo --docker
+```
+
+Three fixed proposals exercise the selection algorithm without making a model request. The first fixes an empty name. The second also fixes whitespace but breaks a padded name. It loses a required case, so it is discarded even though its total score ties the first. The final proposal preserves all four cases. Only then is the stronger independent test run on the proposed revision. Inspect the three diffs, `trials.jsonl`, the approved design, `change.diff` and `evidence.json` under the printed folder. Demo reviews are simulated.
+
+## Approve one design
+
+Start with the private sandbox setup and reviewed issue from the [live runbook](runbook.md). Keep the harness in a trusted checkout. Put designs and plans in the team's private version control. Do not copy a ready-made approval into a real issue.
+
+1. Copy [the design](../examples/design.json) to `design.local.json`. Immediately mark its status `draft`. Set the correct issue number, accountable owner and a distinct reviewer.
+2. State the smallest goal, non-goals, a chosen approach, rollback, staging example and unanswered decisions. Discuss expensive-to-reverse changes with the owner. This lane rejects any unresolved question, one-way change or larger design. Use the release planner to split larger work after a person settles the architecture.
+3. Set `entrypoint` to a public function such as `src.greeter.greet` inside the one editable module under the policy's working directory. Supply 2–30 distinct JSON positional argument arrays and expected JSON results. Include a currently passing invariant and a failing behavior. Use deterministic, side-effect-free code. The runner compares canonical JSON including numeric representation. It expects no other output on stdout or stderr.
+4. Set one to three attempts. The maximum model calls are attempts plus two reviews. Keep at least one reviewer-owned counterexample outside the design and issue. Have the reviewer approve the design through the team's normal process before setting `approved`. The status field documents that decision. The CLI cannot check who authored it.
+5. Inspect the issue, scoped source, model choices and all data in the plan. The same provider terms and Docker constraints as the normal build apply. All examples and the goal, choice, non-goals and entrypoint can be sent to the provider. Owners, rollback and staging fields stay in local design evidence unless also in the issue.
+
+```sh
+python3 agent.py plan design.local.json --policy pilot.local.json
+# Only after review, using the displayed fingerprint
+python3 agent.py run design.local.json --policy pilot.local.json \
+  --approve 'DESIGN_PLAN_SHA256' --out runs/candidate-1
+python3 cost.py runs/candidate-1 --prices prices.local.json
+# Inspect all diffs, trial decisions, test and review evidence first
+python3 factory.py --policy pilot.local.json draft runs/candidate-1 \
+  --design design.local.json --approve 'EVIDENCE_SHA256'
+```
+
+## What the loop can decide
+
+- Confirm the baseline regression passes and the holdout fails as expected before paying for generation. Establish the passing set on the visible examples.
+- Each proposal gets the current best implementation, the approved examples and a short account of which cases passed or regressed. Each attempt is a new tool-free request. Models cannot push, change policies or choose tests. The runner materializes changes in disposable environments.
+- Keep a candidate only when it passes a strict superset of the existing examples. Preserve the incumbent after a regression, tie or import failure. Terminate on a repeat, invalid mapping, runner failure, out-of-scope edit or exhausted budget. Do not use this rule for tasks requiring an intentional intermediate regression.
+- When all visible examples pass, perform the complete acceptance and regression checks and both reviews. A rejection stops the attempt. No holdout responses are supplied for adaptive tuning. The candidate runs beside the checker, so use external black-box testing for stronger assurance.
+- The agent stores its approved design and trial fingerprint with the result. Revalidate the original design and ledger when drafting. A human checks all changes and the complete user journey in staging. The CLI never grants merge permission.
+
+Use [parallel.py](parallel.md) for batches of independent one-attempt builds. The iterative agent runs separately. Budget and coordinate its task, shared files and reviewer explicitly. Do not start both on the same issue.
+
+## Why this shape
+
+[Helmick's design process](agent-references.md) motivated early sizing, explicit decisions, small phases and review of the end-to-end outcome. We ran its session-hook smoke test on revision `fee6100`. It passed. We did not install the Claude plugin or run paid evaluations. [Karpathy's autoresearch](https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117) motivated an immutable evaluator, a baseline, a small mutable artifact and a record of rejected experiments. We inspected its program and training loop. We did not run GPU training. The [40-round experiment](iterations.md) explores a numerical objective separately from feature correctness.
+
+## Further evidence
+
+- [Anthropic on effective agents](https://www.anthropic.com/engineering/building-effective-agents) discusses the trade-off between fixed workflows and an agent choosing its next step. Here the agent chooses source text. Code controls the budget, file set and transitions.
+- [Evaluation guidance](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) distinguishes observed outcomes from grader opinions. Preserve failed attempts, compare deterministic outputs, and calibrate review judgments with people. A single successful attempt says little about consistency.
+- [Long-running agent harnesses](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) and [OpenAI's harness case study](https://openai.com/index/harness-engineering/) motivated durable state and explicit examples. Only send the context needed for a slice. A [study of repository context files](https://arxiv.org/abs/2602.11988) found additional context could raise cost without consistent accuracy gains in its settings.
+- [SWE-bench](https://www.swebench.com/SWE-bench/) emphasizes reproducible containerized evaluation. No SWE-bench score is claimed. [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html) motivates fast mainline feedback. [Google SRE's canary guidance](https://sre.google/workbook/canarying-releases/) informs a later, separately authorized release design with control comparisons, stop thresholds and rollback.

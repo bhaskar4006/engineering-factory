@@ -1,5 +1,6 @@
 """Human-gated issue to draft PR. Python 3.11+, no third-party packages."""
 import argparse
+from contextvars import ContextVar
 import base64
 import selectors
 import time
@@ -16,6 +17,7 @@ import urllib.error
 import urllib.request
 import uuid
 
+USAGE = ContextVar("usage", default=None)
 ROOT = Path(__file__).resolve().parent
 SAMPLE = "examples/greeter/src/greeter.py"
 EXAMPLE = """## Outcome
@@ -70,6 +72,17 @@ def policy(path):
     cfg = read(path)
     require(re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", cfg["repo"])
             and safe(cfg["repo"]) and safe(cfg["base"]), "Invalid repository or base")
+    for k in ("files", "editable"):
+        require(isinstance(cfg[k], list) and all(map(safe, cfg[k]))
+                and len(set(n.casefold() for n in cfg[k])) == len(cfg[k]), "Expected distinct file paths")
+    for k in ("builder", "reviewer"):
+        require(isinstance(cfg[k], str) and re.fullmatch(r"[A-Za-z0-9_.:-]+", cfg[k]), "Invalid model ID")
+    try:
+        pattern = re.compile(cfg["regression_pattern"])
+    except (re.error, TypeError) as err:
+        raise Stop("Invalid regression pattern") from err
+    require(not pattern.search("") and not pattern.search("Ran 0 tests in 0.000s\n\nOK"),
+            "Regression pattern must require positive test evidence")
     files = cfg["files"]
     require(0 < len(files) <= 40 and all(map(safe, files)) and safe(cfg["cwd"])
             and safe(cfg["holdout"]), "Unsafe or excessive inputs")
@@ -81,8 +94,10 @@ def policy(path):
                 for s in cfg[key]), "Expected a command argument array")
     require(cfg["failure"] and cfg["success"] and cfg["failure"] != cfg["success"], "Check markers")
     name = cfg["cwd"] + "/_acceptance.py"
-    require(name not in files, "Reserved test name")
+    require(not {name.casefold(), cfg["holdout"].casefold()} & {n.casefold() for n in files},
+            "Reserved or withheld file in model context")
     cfg["probe"] = (Path(path).resolve().parent / cfg["holdout"]).read_text(encoding="utf8")
+    require(cfg["probe"].strip() and len(cfg["probe"]) < 100000, "Check holdout size")
     return cfg
 
 
@@ -101,6 +116,8 @@ def dependencies(body):
     for name in ("Outcome", "Acceptance", "Rollback", "Dependencies"):
         parts = re.findall(r"(?ms)^## " + name + r"[ \t]*\n(.*?)(?=^## |\Z)", body.replace("\r", ""))
         require(len(parts) == 1 and parts[0].strip(), "Missing or repeated section " + name)
+        content = re.sub(r"<!--.*?-->", "", parts[0], flags=re.S).strip()
+        require(content, "Incomplete section " + name)
         found[name] = parts[0].strip()
     line = re.sub(r"\n+<!-- engineering-factory:[\w.-]+:[\w.-]+ -->\Z", "", found["Dependencies"])
     if line.lower() == "none":
@@ -147,6 +164,8 @@ def snapshot(cfg, number):
         require(blob["encoding"] == "base64", "Expected base64 blob")
         files[path] = base64.b64decode(blob["content"]).decode()
     require(all(files[p].endswith("\n") for p in cfg["editable"]), "Expected newline-terminated sources")
+    require(all(cfg["probe"].strip() not in source for source in [body, *files.values()]),
+            "Withheld probe found in model context")
     require(len(encode(files)) <= 60000, "Input budget exceeded")
     return dict(repo=repo, number=number, title=issue["title"], body=body,
                 base=sha, tree=tree, files=files, policy=digest(cfg))
@@ -188,6 +207,15 @@ def model(name, task, payload, fields):
                                           "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=180) as response:
         result = json.load(response)
+    stream = USAGE.get()
+    if stream is not None:
+        usage = result.get("usage") or {}
+        cached = (usage.get("input_tokens_details") or {}).get("cached_tokens")
+        record = dict(model=name, resolved_model=result.get("model"), status=result.get("status"),
+                      input_tokens=usage.get("input_tokens"), cached_tokens=cached,
+                      output_tokens=usage.get("output_tokens"))
+        stream.write(encode(record) + b"\n")
+        stream.flush()
     require(result["status"] == "completed", "Incomplete model response")
     texts = [x["text"] for msg in result["output"] if msg["type"] == "message"
              for x in msg["content"] if x["type"] == "output_text"]
@@ -288,9 +316,11 @@ def run_check(cfg, files, kind, host=False):
             raise
 
 
-def verify(cfg, snap, changes, host=False):
+def verify(cfg, snap, changes, host=False, *, base_only=False):
     results = []
     for state, files in [("base", snap["files"]), ("candidate", snap["files"] | changes)]:
+        if base_only and state == "candidate":
+            break
         for kind in ("regression", "acceptance"):
             code, log = run_check(cfg, files, kind, host)
             expected = 0
@@ -299,27 +329,34 @@ def verify(cfg, snap, changes, host=False):
                 expected = 1 if state == "base" else 0
                 marker = cfg["failure" if state == "base" else "success"]
             if kind == "regression":
-                require(re.search(cfg["regression_pattern"], log), "No positive test evidence")
+                require(not re.search(r"Ran 0 tests?\b", log) and re.search(cfg["regression_pattern"], log),
+                        "No positive test evidence")
             require(code == expected and marker in log, f"{state} {kind} failed: {ascii(log[-600:])}")
             results.append(dict(state=state, check=kind, exit=code, output_sha256=digest(log)))
     return results
 
 
-def assemble(cfg, snap, changes, folder, demo=False, host=False):
+def assemble(cfg, snap, changes, folder, demo=False, host=False, reserved=False, agent=None, review_brief=None):
     diff = validate(cfg, snap, changes)
-    folder.mkdir(mode=0o700, parents=True, exist_ok=False)
+    if not reserved:
+        folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     (folder / "change.diff").write_text(diff, encoding="utf8")
     checks = verify(cfg, snap, changes, host)
     reviews = {}
+    review_input = snap
+    if review_brief:
+        review_input = dict(snap, body=snap["body"] + "\nApproved design\n" + encode(review_brief).decode())
     for role, focus in [
         ("behavior", "Check the acceptance criteria, edge cases and unintended behavior changes."),
         ("operations", "Check operational risk, test gaps, maintainability and rollback feasibility.")
     ]:
         reviews[role] = ({"pass": True, "reason": "Simulated for demo only"} if demo
-                         else review(cfg, snap, diff, focus))
+                         else review(cfg, review_input, diff, focus))
     evidence = dict(mode="demo" if demo else "live", repo=cfg["repo"], issue=snap["number"],
                     base=snap["base"], snapshot=digest(snap), changes=changes,
                     checks=checks, reviews=reviews, diff_sha256=digest(diff))
+    if agent is not None:
+        evidence["agent"] = agent
     write(folder / "evidence.json", evidence)
     return evidence
 
@@ -385,6 +422,7 @@ def main():
     run.add_argument("--out", required=True, type=Path)
     ship = sub.add_parser("draft", help="Recheck and create a private draft PR")
     ship.add_argument("folder", type=Path)
+    ship.add_argument("--design", type=Path, help="Original approved JSON design for agent runs")
     ship.add_argument("--approve", required=True)
     args = parser.parse_args()
     if args.action == "demo":
@@ -423,6 +461,12 @@ def main():
         return
     if args.action == "draft":
         evidence = read(args.folder / "evidence.json")
+        if "agent" in evidence:
+            meta = evidence["agent"]
+            require(args.design and digest(read(args.design)) == meta["design_sha256"] ==
+                    digest(read(args.folder / "design.json")), "Missing or changed agent design")
+            require(digest((args.folder / "trials.jsonl").read_text()) == meta["trajectory"],
+                    "Changed trial record")
         print(publish(cfg, evidence, args.approve, (args.folder / "change.diff").read_bytes()))
         return
     snap = snapshot(cfg, args.issue)
@@ -433,7 +477,14 @@ def main():
         return
     require(digest(snap) == args.approve, "Plan changed or approval missing")
     require(not args.out.exists(), "Use a new evidence directory")
-    evidence = assemble(cfg, snap, build(cfg, snap), args.out)
+    verify(cfg, snap, {}, base_only=True)
+    args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
+    with (args.out / "usage.jsonl").open("xb") as stream:
+        token = USAGE.set(stream)
+        try:
+            evidence = assemble(cfg, snap, build(cfg, snap), args.out, reserved=True)
+        finally:
+            USAGE.reset(token)
     print("Review change.diff and evidence.json in", args.out)
     print("Draft approval SHA-256", digest(evidence))
 

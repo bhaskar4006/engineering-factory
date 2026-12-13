@@ -1,0 +1,22 @@
+{
+  "issue": 1,
+  "status": "approved",
+  "size": "small",
+  "owner": "Service maintainer",
+  "reviewer": "Independent reviewer",
+  "goal": "Greet visitors with a blank name as Guest.",
+  "non_goals": "Never alter a nonblank name. Keep the API unchanged.",
+  "choice": "Check blankness for the display fallback only. Storing normalized names is out of scope.",
+  "rollback": "Revert the display change and rerun the named greeting in staging.",
+  "staging": "Check an empty name, a name containing whitespace, and a padded real name.",
+  "one_way_changes": [],
+  "unresolved": [],
+  "attempts": 3,
+  "entrypoint": "src.greeter.greet",
+  "cases": [
+    {"args": ["Ada"], "expected": "Hello, Ada!"},
+    {"args": [""], "expected": "Hello, Guest!"},
+    {"args": ["  "], "expected": "Hello, Guest!"},
+    {"args": [" Ada "], "expected": "Hello,  Ada !"}
+  ]
+}

@@ -193,6 +193,8 @@ def number(row):
 
 
 def verify(row, expected):
+    if row.get("state") == "closed" and row.get("state_reason") != "completed":
+        raise PlanError(f"#{number(row)} closed without completion. Reconcile before publishing.")
     if (row["title"] != expected["title"]
             or (row["body"] or "").replace("\r\n", "\n").strip() != expected["body"]):
         raise PlanError(f"#{number(row)} differs from plan. Resolve the drift before publishing.")

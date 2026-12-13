@@ -1,0 +1,41 @@
+trial,phase,startup_ms,tail_pct,solver,nearest,forecast,median_pct,total_gain_pct,worst_pct,p90_ms,wins,action,incumbent,critique
+1,explore,4029,0,refine,0,0.0,6.539,6.591,-10.12,75303,32,DISCARD,0,a build slowed by more than 10%
+2,explore,8058,-20,longest-first,1,4.57,2.123,1.249,-24.393,76478,22,DISCARD,0,"a build slowed by more than 10%, median gain below target"
+3,explore,2014,20,moves,0,-2.401,1.748,2.983,-5.082,79206,33,DISCARD,0,median gain below target
+4,explore,2014,-20,longest-first,3,3.298,4.633,5.829,-6.758,74345,29,KEEP,4,passed gates and raised median from 0.00%
+5,explore,4834,20,longest-first,1,5.286,4.638,6.242,-10.12,75283,32,DISCARD,4,a build slowed by more than 10%
+6,explore,4834,-20,moves,1,6.406,3.58,4.294,-21.587,74092,28,DISCARD,4,a build slowed by more than 10%
+7,explore,6446,20,refine,5,5.586,5.111,6.194,-10.581,73985,30,DISCARD,4,a build slowed by more than 10%
+8,explore,3223,0,longest-first,1,6.381,4.26,6.178,-6.758,75283,30,DISCARD,4,did not beat incumbent median 4.63% and total-time tie-break
+9,explore,5640,0,longest-first,8,6.102,4.88,5.164,-18.525,73587,28,DISCARD,4,a build slowed by more than 10%
+10,explore,805,20,longest-first,3,4.347,0.0,-0.152,-9.176,82021,12,DISCARD,4,"no net time saved, median gain below target"
+11,explore,2820,20,refine,3,5.04,2.871,4.476,-1.893,78168,32,DISCARD,4,median gain below target
+12,explore,2820,-20,refine,4,5.803,5.648,6.387,-11.315,74905,31,DISCARD,4,a build slowed by more than 10%
+13,explore,7252,20,moves,7,4.598,5.803,5.811,-16.979,72963,28,DISCARD,4,a build slowed by more than 10%
+14,explore,805,-10,moves,0,2.618,2.355,3.614,-5.604,77713,32,DISCARD,4,median gain below target
+15,explore,3626,10,moves,3,4.908,4.974,6.783,-6.758,75537,33,KEEP,15,passed gates and raised median from 4.63%
+16,focus,4431,0,refine,1,6.699,6.539,6.728,-8.946,73855,31,KEEP,16,passed gates and raised median from 4.97%
+17,focus,6043,-10,refine,16,6.941,3.408,4.152,-21.587,74092,27,DISCARD,16,a build slowed by more than 10%
+18,focus,3626,0,refine,1,7.398,6.781,6.715,-8.946,76111,31,KEEP,18,passed gates and raised median from 6.54%
+19,focus,2417,0,refine,18,7.895,4.047,5.935,-2.025,76199,34,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+20,focus,4834,10,refine,16,7.863,6.389,6.693,-8.946,75109,31,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+21,focus,3626,-10,refine,18,7.901,6.25,6.347,-10.12,74905,29,DISCARD,18,a build slowed by more than 10%
+22,focus,5237,0,refine,16,7.757,5.812,6.215,-14.702,72820,31,DISCARD,18,a build slowed by more than 10%
+23,focus,4029,10,refine,20,7.73,5.298,6.75,-6.758,75623,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+24,focus,4431,-10,refine,21,7.591,5.573,6.133,-14.702,72652,29,DISCARD,18,a build slowed by more than 10%
+25,focus,4431,10,refine,23,7.362,6.599,6.84,-8.946,76065,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+26,focus,4834,20,refine,20,7.528,5.574,6.533,-10.12,76181,32,DISCARD,18,a build slowed by more than 10%
+27,focus,3223,0,refine,18,7.153,5.826,6.877,-5.038,75693,32,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+28,focus,3223,10,refine,27,7.209,4.298,6.185,-3.062,76184,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+29,focus,4029,20,refine,26,7.005,4.106,6.401,-2.269,76008,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+30,focus,2820,0,refine,19,6.694,5.13,6.693,-2.532,75728,34,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+31,focus,5237,20,refine,26,6.598,5.979,6.628,-8.946,75805,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+32,focus,5640,20,refine,31,6.51,6.714,6.782,-8.946,75332,31,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+33,focus,8058,10,refine,7,6.837,3.699,4.067,-21.587,74163,28,DISCARD,18,a build slowed by more than 10%
+34,focus,6043,10,refine,7,6.995,6.008,6.057,-14.702,72865,29,DISCARD,18,a build slowed by more than 10%
+35,focus,4431,20,refine,29,6.501,5.147,6.774,-5.038,75693,33,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
+36,focus,4431,10,longest-first,5,6.266,5.448,6.291,-10.12,74657,30,DISCARD,18,a build slowed by more than 10%
+37,focus,3626,-10,longest-first,8,6.275,4.426,5.783,-10.12,74592,28,DISCARD,18,a build slowed by more than 10%
+38,focus,5237,20,longest-first,5,6.155,4.502,6.125,-10.12,74657,30,DISCARD,18,a build slowed by more than 10%
+39,focus,3223,20,longest-first,5,5.834,2.289,4.519,-5.546,77140,32,DISCARD,18,median gain below target
+40,focus,2820,-10,refine,12,6.014,5.446,6.653,-8.946,76181,31,DISCARD,18,did not beat incumbent median 6.78% and total-time tie-break
