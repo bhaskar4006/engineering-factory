@@ -112,6 +112,26 @@ class SafetyModel(unittest.TestCase):
         m["actions"].insert(0, {"name": "bad_bound", "when": {}, "add": {"x": -1}})
         self.assertEqual(checker.check(m)["status"], "VIOLATED")
 
+    def test_transition_budget_cannot_hide_a_reached_failure(self):
+        model = switch()
+        model["invariants"][0]["max"] = 0
+        model["actions"].append({"name": "wait", "when": {"x": 0}, "set": {"x": 0}})
+        with patch.object(checker, "MAX_STEPS", 1):
+            result = checker.check(model)
+        self.assertEqual(result["status"], "VIOLATED")
+        self.assertEqual(result["trace"], ["on"])
+        self.assertEqual(result["transitions"], 1)
+
+    def test_state_budget_still_checks_an_observed_successor(self):
+        model = switch()
+        model["invariants"][0]["max"] = 0
+        result = checker.check(model, max_states=1)
+        self.assertEqual(result["status"], "VIOLATED")
+        self.assertEqual(result["trace"], ["on"])
+        self.assertEqual(result["states"], 1)
+        self.assertEqual(result["examined"], 2)
+        self.assertEqual(result["state"], {"x": 1})
+
     def test_no_silent_overflow_or_underflow(self):
         for delta in (-1, 1):
             m = switch()

@@ -43,13 +43,13 @@ Reopen your application folder. Use a regular project session with your organiza
 **Claude Code or Kiro**
 
 ```text
-/factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+/factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 **Codex**
 
 ```text
-$factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 The coordinator can read relevant project files. It can ask two read-only subagents to work at the same time. One traces the behavior. The other looks for failure cases. The coordinator checks both results. Only an explicit implementation request allows edits and local tests. Your client's permissions still apply.

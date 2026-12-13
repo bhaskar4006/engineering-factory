@@ -113,7 +113,7 @@ In a [prepared session](sessions.md), substitute `.factory-tools/contract.py` fo
 - An action is enabled when **all** its `when` equalities hold. An empty map always matches. `set` assigns integers. `add` applies nonzero signed changes. Updates happen together, with one operation per variable. Separate the steps a real system could interrupt.
 - An invariant adds distinct variables in `sum`, then applies inclusive `min`, `max` or both. One variable is a valid sum. Only declarative JSON is accepted. The checker never runs expressions from the model.
 - The search follows all reachable states in breadth-first order and remembers earlier visits. It checks the initial state too. A failure includes the path to a violating state. For a complete search with unit-cost steps, the first counterexample uses the fewest steps. Cycles do not force repeated work.
-- The input limit is 64 KiB. The default is 25,000 distinct states, adjustable up to 50,000. The checker also stops at 500,000 enabled transitions. These limits are independent of the research budget.
+- The input limit is 64 KiB. The default is 25,000 distinct states, adjustable up to 50,000. The checker also stops at 500,000 enabled transitions. These limits are independent of the research budget. The checker tests each new in-domain state as soon as it reaches it. An observed violation still produces a counterexample when there is no room to queue that state. In the JSON, `states` counts retained states and `examined` counts safety checks. A limited search can check more states than it retains.
 
 | Result of `check` | Exit | Meaning |
 |---|---:|---|

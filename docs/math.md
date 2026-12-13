@@ -55,7 +55,7 @@ For cheap experiments, [choose a full search](iterations.md#try-37-distinct-sche
 
 A **baseline** is the current way of doing things. A **holdout** is a group of cases reserved until you have chosen the candidate. A **paired comparison** evaluates both on the same input. This controls for differences between easy and difficult builds.
 
-1. Compute `100 × (old time − new time) / old time` for each build. In the first [saved pair](../examples/iterations/ci/results.json), 57,964 ms became 54,867 ms. That is **5.34% faster**.
+1. Compute `100 × (old time − new time) / old time` for each build. In the first [saved pair](../examples/iterations/ci/results.json), 57,964 ms became 54,867 ms. The build took **5.34% less time**. This measures elapsed time. Measuring how many such builds fit in an hour would give a different percentage.
 2. Sort all 40 percentage gains, worst first. A sorted value at a given position is an **order statistic**. The two central values are 7.916% and 8.229%. Their average using unrounded values gives the **median gain of 8.07%**.
 3. Add all the durations instead and the **aggregate** time saving is 8.39%. Longer builds carry more weight in that calculation. Choose the metric before the experiment.
 4. Check the slow end separately. The **90th percentile (p90)** by the nearest-rank method uses the 36th of 40 sorted times for each schedule. In this run it fell from 76.005 to 71.147 seconds. The **95th percentile (p95)** would use position 38.

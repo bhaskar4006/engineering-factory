@@ -11,7 +11,7 @@ git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
 ```
 
-**Trying the preview?** Use the [pull request checkout instructions](https://github.com/bhaskar4006/engineering-factory/pull/1) in place of the default clone above. Verify that the Factory folder contains `session.py` before continuing.
+**Trying the preview?** Use the [pull request checkout instructions](https://github.com/bhaskar4006/engineering-factory/pull/1) in place of the default clone above. Verify that the Factory folder contains `session.py`. For the later two-task example, if this fresh preview clone has `origin/main` but no local `main`, run `git branch main origin/main` once. This leaves the preview branch checked out.
 
 Replace `../shop` with your checkout. Choose one client you already have installed and signed in.
 
@@ -22,12 +22,12 @@ Replace `../shop` with your checkout. Choose one client you already have install
 | Kiro CLI V3 | `python3 -IB session.py ../shop --client kiro --open` | `/factory-goal` in the regular agent |
 | IDE | `python3 -IB session.py ../shop --client kiro --prepare` | Open the printed folder and use the Kiro command. |
 
-Omit `--open` to preview the exact local branch, commit and path. `--prepare` creates the worktree without starting a client. `--open` creates it and starts one interactive client. The launcher's Git steps stay local. The client uses your existing permissions, billing and model settings.
+Omit `--open` to preview the local branch, commit and path. The launcher checks the pinned commit for conflicting setup files before it reserves the project. A different skill, an extra file inside the selected skill or an existing Claude command with the same name can stop the preview. `--prepare` creates the worktree without starting a client. `--open` creates it and starts one interactive client. The launcher's Git steps stay local. The client uses your existing permissions, billing and model settings.
 
 **Send one message.** In the new Codex chat, for example, enter
 
 ```text
-$factory-goal Fix checkout so a coupon applies only once after a retry. Keep other discounts working. Add and run the local tests.
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 The coordinator chooses research, planning, implementation or assessment of a saved report. Where supported, it dispatches two read-only subagents and checks both findings. For a critical rule, it can use the [optional model checker](contracts.md) during authorized implementation. Routine changes skip that step. Look for an explicit report of which workers ran or why delegation fell back to one conversation.
@@ -64,7 +64,7 @@ If the tasks depend on the same unresolved decision, agree on it first. When som
 
 ## What changes on disk?
 
-- `../shop.worktrees/project` starts from the current local branch's committed tip. The original folder and its unfinished changes stay in place. Choose `--base main` to pin a different local branch or `--name receipts` for a different name. The new branch is `factory/project` by default.
+- `../shop.worktrees/project` starts from the current local branch's committed tip. The original folder and its unfinished changes stay in place. Choose `--base main` to pin a different local branch or `--name receipts` for a different name. A base must be a valid local Git branch of up to 160 ASCII letters, digits or `._+/-` characters, starting with a letter or digit. The new branch is `factory/project` by default.
 - The worktree receives only the selected coordinator definition, its Codex policy when applicable, and `.factory-tools/contract.py`. Existing identical files can be reused. Different files or unsafe paths stop setup. Inspect `git status` and stage product paths explicitly. Keep local tools out of product commits unless the team wants them.
 - One broad session reserves the project against other Factory worktree plans in the same Git repository. Independent work in one repository needs [declared file scopes](worktrees.md) instead. Other clones and ordinary Git worktrees need human coordination. Shared Git configuration, hooks and external resources remain shared.
 - To resume, open the existing worktree in the client. The launcher never replaces a branch or deletes a folder. If setup stops, run `git worktree list` in the original checkout and inspect the branch and local files. Follow your normal Git cleanup process after retaining the changes you need.

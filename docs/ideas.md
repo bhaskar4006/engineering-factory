@@ -26,7 +26,7 @@ That question changes the design. A disabled button helps the shopper. The store
 
 ### Run the research in parallel
 
-Ask one researcher to trace where the price changes and another to find the smallest example that breaks the proposal. Let them work independently. One coordinator compares their evidence, chooses the next test and makes the edit.
+Ask one researcher to trace the price and another to find a case that breaks the proposal. Have each report before seeing the other’s answer. Two agents can share a blind spot. One coordinator checks the claims with a test, then makes the edit.
 
 ![One goal splits into two independent questions, then reunites in one test and one change.](images/research-in-parallel.png)
 
@@ -38,7 +38,7 @@ A **token** is a piece of text a model processes. Suppose two agents each need a
 
 ## Build locally and try to break it
 
-Suppose two requests read “coupon unused” before either updates the order. Each subtracts \$5. Dinner now costs \$20. That’s a **race condition**. The result depends on timing.
+Both requests read “coupon unused.” Each then subtracts \$5 from the current stored total without checking again. Dinner costs \$20. That’s a **race condition**. The result depends on timing.
 
 Reproduce that mistake in a local test. Keep a second test showing that a valid coupon works. Disabling every coupon would pass “never apply twice.” The customer would pay \$30.
 
@@ -92,7 +92,7 @@ Use the first group to learn what good looks like. Then pick the first person wh
 
 In software you can keep an early winner. Borrow the hiring rule as a **heuristic**, a useful starting point. The mathematics gives no guarantee that the code will be optimal.
 
-Say a trial takes five seconds. A 160-second budget buys 32 trials. With 185 seconds you can afford 37. Pick the depth before starting.
+Reserve time for retries and a final test. At five seconds a trial, 160 seconds of search time buys 32 options. With 185 seconds you can try 37. Pick the budget before starting.
 
 The **exploration–exploitation trade-off** is a choice between trying a different approach and improving one that already works. One practical rule is to spend the first 37% exploring widely, rounding up. That’s 12 of 32 or 14 of 37.
 
@@ -132,9 +132,9 @@ The toolkit maps dependencies, compares test results and follows a push through 
 
 ### What happened to the slow tests?
 
-A separate simulation compared 40 scheduling ideas. On 40 fresh builds, the winner cut time by a **median** of 8.07% when estimates left out setup. The median is the middle of the sorted results.
+A simulation compared 40 scheduling ideas. On 40 fresh builds, the winner took 8.07% less time at the **median** when estimates left out setup. The median is the middle of the sorted percentage changes.
 
-With setup included, the same idea counted it twice. The median result became 5.08% slower. Testing what happens when an assumption changes is **sensitivity analysis**.
+When estimates included setup, the same idea counted it twice. Builds took 5.08% longer at the median. Testing what happens when an assumption changes is **sensitivity analysis**.
 
 ![The same scheduling proposal improved median time by 8.07% with missing setup time and worsened it by 5.08% when estimates included setup.](images/test-the-assumption.png)
 

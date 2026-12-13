@@ -129,14 +129,23 @@ def check(model, max_states=25000):
             state = prev
         return list(reversed(path))
 
-    while queue:
-        state = queue.popleft()
+    def violation(state, previous=None, action=None):
+        # Check on discovery. A subsequent budget stop must not hide a known witness.
+        nonlocal examined
         examined += 1
         for label, terms, low, high in rules:
             value = sum(state[i] for i in terms)
             if not low <= value <= high:
+                path = [] if previous is None else trace(previous) + [action]
                 return result("VIOLATED", f"{label} fails", rule=label, value=value,
-                              state=dict(zip(names, state)), trace=trace(state))
+                              state=dict(zip(names, state)), trace=path)
+        return None
+
+    failure = violation(initial)
+    if failure:
+        return failure
+    while queue:
+        state = queue.popleft()
         enabled = False
         for label, guard, writes, adds in actions:
             if any(state[i] != n for i, n in guard):
@@ -158,11 +167,14 @@ def check(model, max_states=25000):
             child = tuple(new)
             if child in parents:
                 continue
-            if len(parents) >= max_states:
+            if len(parents) < max_states:
+                parents[child] = (state, label)
+                queue.append(child)
+            else:
                 truncated = truncated or "State budget reached"
-                continue
-            parents[child] = (state, label)
-            queue.append(child)
+            failure = violation(child, state, label)
+            if failure:
+                return failure
         terminal += int(not enabled)
     if truncated:
         return result("INCONCLUSIVE", truncated)
@@ -238,7 +250,7 @@ def verify(path, limit, against=None, digest=None):
 
 def show(label, outcome):
     print(f"{label}  {outcome['status']}  {outcome['reason']}")
-    print(f"  {outcome['examined']} states checked, {outcome['transitions']} enabled transitions examined")
+    print(f"  {outcome['examined']} state checks, {outcome['transitions']} enabled transitions examined")
     if "reference_sha256" in outcome:
         print("  Matched rules digest", outcome["reference_sha256"])
         print("  Examples checked", outcome["cases_checked"], "of", outcome["cases_required"])

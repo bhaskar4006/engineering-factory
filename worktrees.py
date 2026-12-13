@@ -55,8 +55,8 @@ def git(repo, *args):
 def validate(manifest):
     ensure(isinstance(manifest, dict) and set(manifest) == {"base", "tasks"}, "Expected base and tasks")
     base, tasks = manifest["base"], manifest["tasks"]
-    ensure(isinstance(base, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,159}", base),
-           "Use the name of a local branch")
+    ensure(isinstance(base, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+/-]{0,159}", base),
+           "Use a local branch of 1 to 160 ASCII letters, digits, . _ + / or - starting with a letter or digit")
     ensure(isinstance(tasks, list) and 1 <= len(tasks) <= MAX_TASKS,
            f"Choose between 1 and {MAX_TASKS} tasks")
     ids = set()

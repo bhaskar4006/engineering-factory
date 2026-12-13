@@ -193,8 +193,60 @@ class ProjectSession(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("Different local tool", output)
             launch.assert_not_called()
-        self.assertEqual((self.target / session.CHECKER).read_text(), "existing implementation")
-        self.assertFalse((self.target / ".claude").exists())
+        self.assertEqual(tool.read_text(), "existing implementation")
+        self.assertFalse(self.target.parent.exists())
+        self.assertNotIn("refs/heads/factory/project", git(self.repo, "show-ref"))
+        self.assertEqual(wt.report(self.repo, narrow())["tasks"][0]["status"], "pending")
+
+    def test_preview_preflights_the_pinned_branch_not_uncommitted_tools(self):
+        git(self.repo, "branch", "feature/c++")
+        source = self.repo / ".agents/skills/factory-goal/SKILL.md"
+        source.parent.mkdir(parents=True)
+        source.write_text("a prior goal")
+        self.assertEqual(self.call()[0], 0)
+        git(self.repo, "add", ".agents")
+        save(self.repo)
+        source.unlink()
+        for client in ("codex", "kiro"):
+            code, message = self.call(client=client)
+            self.assertEqual(code, 2)
+            self.assertIn("Different local tool", message)
+            self.assertFalse(self.target.parent.exists())
+        self.assertEqual(self.call("--base", "feature/c++", "--prepare")[0], 0)
+        self.assertTrue((self.target / session.CHECKER).is_file())
+
+    def test_identical_committed_tooling_can_be_reused(self):
+        additions = session.setup_files(self.repo, "codex")
+        session.skills.install(self.repo, additions)
+        git(self.repo, "add", ".agents", ".factory-tools")
+        save(self.repo)
+        code, text = self.call("--prepare")
+        self.assertEqual(code, 0, text)
+        self.assertEqual(git(self.target, "status", "--porcelain"), "")
+
+    def test_extra_files_and_commands_stop_before_reservation(self):
+        for relative in (".claude/commands/factory-goal.md",
+                         ".claude/skills/factory-goal/extra.txt",
+                         ".kiro/skills/factory-goal/other.md",
+                         ".agents/skills/factory-goal/agents/extra.yml"):
+            path = self.repo / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("local")
+            git(self.repo, "add", relative)
+        save(self.repo)
+        for client in ("claude", "codex", "kiro"):
+            self.assertEqual(self.call("--prepare", client=client)[0], 2)
+            self.assertFalse(self.target.parent.exists())
+
+    def test_conflicting_parent_or_case_never_creates_a_worktree(self):
+        (self.repo / ".AGENTS").mkdir()
+        (self.repo / ".AGENTS/keep").write_text("placeholder")
+        (self.repo / ".kiro").symlink_to("price.js")
+        git(self.repo, "add", ".AGENTS", ".kiro")
+        save(self.repo)
+        for client in ("codex", "kiro"):
+            self.assertEqual(self.call("--prepare", client=client)[0], 2)
+            self.assertFalse(self.target.parent.exists())
 
 
 if __name__ == "__main__":

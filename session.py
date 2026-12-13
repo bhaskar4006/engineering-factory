@@ -1,5 +1,6 @@
 """Prepare one local worktree and one coordinator for a trusted project."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -17,6 +18,62 @@ CLIENTS = {"codex": ("codex",), "claude": ("claude",), "kiro": ("kiro-cli", "--v
 CHECKER = ".factory-tools/contract.py"
 
 
+def check_committed_setup(repo, sha, client):
+    """Detect existing tool conflicts before creating a branch or claiming a scope.
+
+    Inspect only the relevant names and Git object IDs at the pinned commit.
+    Recheck the actual files after checkout, since filters may alter their bytes.
+    """
+    sources = {name: name for name in skills.members(client, goal_only=True)}
+    sources[CHECKER] = "contract.py"
+    strict = {name.rsplit("/", 1)[0] for name in sources if name.endswith("/SKILL.md")}
+    if client == "codex":
+        strict.add(".agents/skills/factory-goal/agents")
+    elif client == "claude":
+        sources[".claude/commands/factory-goal.md"] = None
+    elif client == "kiro":
+        # The regular Kiro agent can also discover an installed Codex skill.
+        alternate = ".agents/skills/factory-goal/SKILL.md"
+        sources[alternate] = alternate
+
+    directories = {}
+    for target, source in sources.items():
+        folder = ""
+        tree = sha
+        parts = target.split("/")
+        for index, part in enumerate(parts):
+            if folder not in directories:
+                rows = wt.git(repo, "ls-tree", "-z", tree)
+                entries = {}
+                for row in rows.split("\0"):
+                    if not row:
+                        continue
+                    meta, name = row.split("\t", 1)
+                    mode, _, oid = meta.split()
+                    entries.setdefault(name.casefold(), []).append((name, mode, oid))
+                    if folder in strict:
+                        prefix = folder + "/" + name
+                        wt.ensure(any(p == prefix or p.startswith(prefix + "/") for p in sources),
+                                  f"Unexpected committed file in {folder}. Review setup first.")
+                directories[folder] = entries
+            matches = directories[folder].get(part.casefold(), [])
+            if not matches:
+                break
+            wt.ensure(len(matches) == 1 and matches[0][0] == part, f"Case conflict at {target}")
+            _, mode, tree = matches[0]
+            if index + 1 < len(parts):
+                wt.ensure(mode == "040000", f"Invalid committed directory in {target}")
+                folder = "/".join(parts[:index + 1])
+                continue
+            wt.ensure(source is not None, "Existing Claude command factory-goal. Resolve the conflict first.")
+            wt.ensure(mode in ("100644", "100755"), f"Expected an ordinary file at {target}")
+            contents = skills.project_content(source)
+            raw = b"blob " + str(len(contents)).encode("ascii") + b"\0" + contents
+            algorithm = "sha256" if len(sha) == 64 else "sha1"
+            expected = hashlib.new(algorithm, raw, usedforsecurity=False).hexdigest()
+            wt.ensure(tree == expected, f"Different local tool at {target}. Review it manually.")
+
+
 def one_project(root, client, name, base=None):
     wt.ensure(client in CLIENTS, "Choose codex, claude or kiro")
     repo = wt.checkout(skills.project(root))
@@ -26,7 +83,10 @@ def one_project(root, client, name, base=None):
         base = ref[len("refs/heads/"):]
     task = dict(id=name, purpose=f"One {client} project session", reads=[], writes=["."])
     manifest = dict(base=base, tasks=[task])
-    return manifest, wt.report(repo, manifest)
+    plan = wt.report(repo, manifest)
+    if plan["tasks"][0]["status"] == "pending":
+        check_committed_setup(repo, plan["base_sha"], client)
+    return manifest, plan
 
 
 def setup_files(project, client):
