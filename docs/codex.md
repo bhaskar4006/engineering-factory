@@ -53,4 +53,4 @@ Use `/skills` or type `$`. Check the exact path, including the hidden `.agents/s
 
 Run `python3 -m unittest -v test_codex_skills test_portable` in Engineering Factory for offline checks. [Validation details](validation.md#portable-skills) explain the native CLI exercise. File rules guide the model. They cannot isolate its filesystem or erase previous context. Use a clean, approved session.
 
-[Official skills guide](https://developers.openai.com/codex/skills/) · [Project instructions](https://developers.openai.com/codex/guides/agents-md/)
+[Official skills guide](https://learn.chatgpt.com/docs/build-skills) · [Project instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
