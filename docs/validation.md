@@ -24,6 +24,16 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
+## Check the coupon exercise
+
+Run `node benchmarks/contract_lab.mjs` and `node benchmarks/contract_mutations.mjs` with Node.js 20 or newer. These compare a document stub with the model and check the [62 recorded edits](contracts.md#challenge-the-model) separately. For the visual check, open [the checkout](../examples/contracts/index.html) locally. Select ABAB and advance one step at a time. Expect \$20 for the split update, \$25 for the guarded update and \$30 with all coupons disabled. Try AABB and watch the split update change its result.
+
+## Check the statistics exercise
+
+Run `node benchmarks/sensitivity.mjs` with Node.js 20 or newer. It compares all 120 pairs, the three recommendations, the median, the p90 and the interval endpoints with the saved results. The script exercises a minimal document object.
+
+Open [the offline page](../examples/iterations/sensitivity.html) locally. On GitHub download the raw file first. Use the scenario selector and keyboard arrows on the slider. In order, expect median gains of +8.07%, −5.08% and +5.52%. For the last case, move to position 1. A slowdown above 10% should prevent a recommendation even though the median improved. [Work through the calculation](math.md).
+
 ## Goal sessions
 
 From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.

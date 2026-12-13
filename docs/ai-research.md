@@ -4,6 +4,20 @@ Describe the outcome and what must keep working. The research skill develops its
 
 For any stack, start with a question in `/factory-research` (Claude Code or Kiro) or `$factory-research` (Codex). For example, “Six independent checks run in order. How could we finish sooner with two workers and keep all six checks?” With a question alone, the assistant uses only your words.
 
+## Go from an idea to evidence
+
+Use [the project coordinator](day-one.md) when you want two independent investigations in one session. The standalone research skill below gives a proposal in chat. Both approaches start with a goal. You can leave the solution open.
+
+| Decision | Example |
+|---|---|
+| State the goal and constraint | Finish the same checks sooner with the same machines. |
+| Ask for a hypothesis | Could doing the longest checks first keep every machine busy? |
+| Pick a baseline and a way to disprove the idea | Replay the current schedule. Reject any option that drops a test or exceeds the agreed slowdown limit. |
+| Use feedback once | Show only the training results. Ask for a revised proposal that addresses the worst case. |
+| Check on a holdout | Score the selected proposal once on fresh inputs. Record a failed check even if the average improves. |
+
+Try the [statistics exercise](math.md#how-to-check-a-speedup). Then [choose a budget](iterations.md) for your own problem. A request for 37 options can produce a plan. Only distinct measured options count as completed trials.
+
 ## Try it on a Java service
 
 Start in the Factory project. Review the [Java example](../examples/java-sqs/RetryLab.java) and [queue setting](../examples/java-sqs/template.yaml) before sharing them with your assistant. Choose one prompt in chat.

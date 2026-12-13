@@ -1,37 +1,59 @@
-# A simple way to check a change
+# Use the pattern with your own tools
 
-**Define the outcome → Research + Build → Observe**
+**Define the goal → Research and build → Observe**
 
-Take a change from a user's problem to a result someone else can check. You can do this with your usual editor, tests and release process. **No assistant, skills or new meeting required.**
+Try this in your next issue. You can work with a colleague, an AI assistant or both. For a small change, the issue and its test can carry the whole decision.
 
-## Try it on your next change
+## 1. Get the decision right
 
-1. **Define the outcome.** What should a person be able to do? What must keep working? How will you check both after release?
-2. **Show the failure.** Reproduce it on the current version. Keep one example of something that already works.
-3. **Challenge the fix.** Try the smallest reversible change. Make one plausible mistake on purpose in a safe test. If the test stays green, improve the test.
-4. **Match review to risk.** Follow your team's rules. Get an independent engineer involved when a change could lose data, break a caller or be hard to undo.
-5. **Check what shipped.** Match the release to the running version. Try the user’s action again. Know who will stop or reverse the rollout if it gets worse.
+Ask the smallest question that would change the design. If a shopper taps twice, is the second tap a retry? Decide that first. Then write something a customer, designer and engineer could all check.
 
-For a routine fix, a test and a few words in the existing pull request may be enough.
+> **Goal** · A valid $5 coupon takes a $30 order to $25, including after a retry.
+>
+> **Protect** · Another valid coupon still works. A retry never creates a second credit.
+>
+> **Decision** · Check and claim the coupon in one write. Disabling the button misses network retries.
+>
+> **Evidence** · Reproduce the old failure, exercise simultaneous requests and verify the receipt on the deployed version.
 
-## A useful review comment
+Record who owns the decision. Keep a durable record for changes to money, data, shared contracts or expensive-to-reverse designs. Link the source of truth from the issue. A short note should answer what changed, why, what alternative lost and how to reverse it. Preserve approvals your team needs.
 
-> We want to show “Guest” for a blank name. Two fixes passed three of four tests. One stripped spaces from a name the user had already saved. The final patch checks for a blank name and leaves real names alone. All four tests pass locally. Please try a saved name in the app before release.
+## 2. Do independent work in parallel
 
-The useful part is the **wrong version the test caught**. Keep the test, so the next person can spot the same mistake.
+Give the same goal to two investigators. Ask one to trace the behavior and compare approaches. Ask the other for the smallest counterexample and a test. Request one finding, its evidence and an uncertainty from each. Combine the answers before a single writer changes the code.
 
-For other stacks, [check which clients still work](../examples/welcome/README.md) or [test a Java retry with AWS Lambda and SQS](../examples/java-sqs/README.md).
+Send each investigator the decision and relevant files. Keep unrelated logs, personal data, secrets and final evaluation cases out. Measure total input and output tokens, including repeats, if you want to check savings.
 
-## When research can run alongside the build
+For a second project, leave the first session open and start another. For two jobs in one repository, separate branches and working folders help. Agree on [file ownership](sessions.md#two-tasks-in-the-same-repository) and shared interfaces first. A shared database, port or unsettled design can still force an order.
 
-One person or agent can trace the current behavior while a second looks for a case that could break. Bring the findings together before editing. Keep one writer for each change. If the tasks share an unresolved decision, settle it first. [Try one goal per session](parallel-work.md).
+## 3. Match the effort to the question
 
-## Improve how you build
+| Situation | Practical move | Evidence to keep |
+|---|---|---|
+| Clear, reversible fix | Run an example that should fail. Make the smallest edit. Rerun the focused and wider tests. | Which cases failed before and passed after, including one preserved behavior. |
+| Several credible designs | Choose a baseline, metric, constraints and budget. Let AI propose alternatives. Measure them using the same evaluator. | Distinct trials, reasons for rejection and one evaluation on fresh cases. |
+| Critical rule | Keep a reviewed rule and a success case outside the proposal. Check the model and the implementation independently. | Assumptions, counterexamples, limits of the result and the release revision. |
 
-If a slow check keeps blocking the team, try a different order on earlier builds. Compare the time to the first failure while running every required check. Try the winner on a new build before adopting it.
+For a deliberate full search over cheap options, commit to a budget such as 32 or 37 **distinct** trials. Explore broadly for `ceil(0.37 × budget)`, then try improvements to the strongest options. If cost or safety stops a full search early, record it as incomplete. Count retries separately. [Compare the exact cutoff and the software budget](math.md#when-to-stop-looking).
 
-**Set a limit before you start.** A small fix might need a single try. For a broader search, [set an exploration budget](iterations.md). With ten options, try at least four distinct ideas before narrowing the search. Count retries separately, keep the best working change and reserve a fresh test.
+**Check the measurement.** Compare old and new results on the same inputs. A median can improve while one customer is worse off. Set a limit on slowdowns before testing. [Try all three examples](math.md#why-a-better-median-can-lose).
 
-Leave behind one useful thing the next engineer can run or reuse. A test that rules out a tempting shortcut counts. So does a well-supported decision to leave the code alone.
+## 4. Review through several lenses
 
-[Try the example](../README.md#try-it-in-two-minutes) · [Review a change](review.md) · [Follow a release](pipeline.md) · [Optional skills](day-one.md)
+| Lens | Question | Useful evidence |
+|---|---|---|
+| Customer and design | Can a simpler change preserve the same promise? | Example, affected callers and rejected alternative |
+| Correctness | Did a new pass hide a new failure? | Named before-and-after results and a fresh test |
+| Performance | How do time and memory grow? How slow are the slowest requests? | Time and space complexity, workload, median and p95 latency |
+| Concurrency and failure | What if two requests overlap, an update times out or a retry arrives late? | Reproduction, fault handling, recovery and rollback |
+| Impact | Who could be hurt? Can the change be reversed safely? | Owner, scope, risk and evidence of the deployed version |
+
+Use a risk estimate to prioritize attention. Never let a score cancel a failed check or required review. Ask a peer about critical or unknown effects. A human author decision may be enough for a bounded low-risk edit under existing policy. The [included screen](review.md) handles a narrow Python case. Use your project’s checks for other stacks.
+
+## 5. Observe the result
+
+Match the reviewed code to the deployed revision. Try the original customer action. If the receipt is wrong, pause and use the agreed recovery plan. If you cannot connect the release to the observation, record the gap.
+
+Once a month, look for one recurring delay. Compare the median time waiting for review, changes sent back, regressions after release and total cost per verified change. Count failed attempts in the cost. If ten verified changes cost $120 including retries, that is $12 per change. Track the work as a team. Try one improvement and check whether it helped.
+
+[Illustrated tutorial](ideas.md) · [Math and statistics](math.md) · [Try the example](../README.md#try-it-in-two-minutes) · [Review by risk](review.md) · [Follow delivery](pipeline.md) · [Optional skills](day-one.md)

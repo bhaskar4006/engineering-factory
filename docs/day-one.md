@@ -1,5 +1,7 @@
 # Give your project one goal
 
+**Running two projects?** [Give each one its own session](sessions.md). The steps below work in your existing project folder.
+
 A session is one chat in the project you want to work on. Describe the result you need and what must keep working. The assistant coordinates the work. You can [try two practice projects](parallel-work.md) first or [use the pattern without skills](pattern.md).
 
 ## 1. Add the command once
@@ -55,6 +57,10 @@ The coordinator can read relevant project files. It can ask two read-only subage
 For research, ask “Could a retry apply the same coupon twice? Investigate only.” For planning or a saved delivery report, [see the other workflows](tools.md). A missing decision may pause the session. If delegation is unavailable, the coordinator should say so and do the analysis itself.
 
 ## 3. Review one result
+
+For the coupon example, the important evidence is the total after the first request, the total after a retry and a different coupon that still works. A retry on the same order should give the same effect. That property is [idempotence](math.md#what-a-retry-must-preserve). If requests can overlap, ask for [a test that controls the order of operations](contracts.md).
+
+For a small change, put the decision and reason next to the test in the issue. For a shared rule, link the approved design. Send the coordinator only the parts it needs. [See a four-line example](pattern.md#1-get-the-decision-right).
 
 Look for what changed, which tests actually ran, any uncertainty and one next decision. Keep the session active while it works. For another project, open another session in its own folder. [Follow review policy](review.md), then [track the release](pipeline.md) separately.
 

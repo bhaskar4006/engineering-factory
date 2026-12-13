@@ -22,7 +22,7 @@ $factory-goal Fix checkout so retrying a coupon never discounts the same cart tw
 
 One read-only agent looks at how the total changes. Another identifies a test that could expose the bug. The coordinator should reproduce the failure, make the edit and run `node coupon.test.mjs`. Look for a $30 cart that stays at $25 after a $5 coupon and a retry. A different coupon should still work.
 
-This [small example](../examples/sessions/checkout/README.md) passes the updated cart into the retry. Simultaneous requests against a real database need an additional test and a decision about how to make the update atomic.
+This [small example](../examples/sessions/checkout/README.md) passes the updated cart into the retry. For simultaneous requests, [step through two competing updates](contracts.md), then test your own database.
 
 ### Session B · Orders
 
@@ -36,6 +36,8 @@ The coordinator should report the interaction between `RetryLab.java` and `templ
 
 ## What to look for when you return
 
+You can use the same [short decision format](pattern.md) in both sessions. Save one line about the expected result, one line about the evidence and one line about the next choice. A second agent or an extra terminal is useful only when it can answer a different question.
+
 | Session | Expected handoff | Check before moving on |
 |---|---|---|
 | Checkout | A small edit, new test and actual results | Did the test fail before the fix and pass after? |
@@ -45,7 +47,7 @@ Look for the actual workers used and any gaps. Some hosts perform the assignment
 
 ## Apply this to real projects
 
-[Install the coordinator](day-one.md) once in each trusted project. Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
+[Install the coordinator](day-one.md) in each trusted project. [Start one conversation per goal](sessions.md). Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
 
 - **Different projects.** Use separate folders and sessions. Leave a short note in each session with the outcome, evidence and next decision.
 - **Same repository.** For independent changes, use [Git worktrees](worktrees.md) to isolate branches. If two changes need the same files or a shared decision, [order the work](release.md). [Herdr](herdr.md) can open a reviewed terminal layout if useful.

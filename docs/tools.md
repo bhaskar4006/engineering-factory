@@ -27,6 +27,19 @@ flowchart TD
 
 Subagents run in parallel where supported. The coordinator reports any fallback. [See the feature map](images/goals.png) or [try two projects](parallel-work.md).
 
+[Work on separate goals](sessions.md) or [install in an existing project](day-one.md). For a retry or competing updates, [check a critical rule](contracts.md) and replay a failing sequence. Ordinary edits can use their usual tests.
+
+## Learn the pattern
+
+For a first pass, [follow one checkout story](ideas.md). You can bring the [short version](pattern.md) to any codebase. Only open the deeper exercise that answers your question.
+
+| Ask | Try |
+|---|---|
+| Can two valid requests produce a wrong total? | [Change the order of two requests](contracts.md#see-the-problem-in-a-minute). |
+| Is 37 a required number of attempts? | [See the exact hiring rule and the software budget](math.md#when-to-stop-looking). |
+| Can a faster change still fail? | [Switch assumptions on the same 40 builds](math.md#how-to-check-a-speedup). |
+| Who needs to see this change? | [Use the review guide](review.md#decide-where-a-peer-helps). |
+
 ## What can run automatically?
 
 | Start it yourself | What it does | You decide |

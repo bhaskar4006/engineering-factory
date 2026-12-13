@@ -2,42 +2,40 @@
 
 **A simple workflow for building software with AI.**
 
-Give each project one goal in its own session. The coordinator chooses a workflow and returns one result.
+A shopper applies a \$5 coupon to a \$30 order. The signal drops. They try again. The receipt should still say **\$25**. That one example gives a person and an AI assistant a shared goal, a test and a way to check the release.
 
-**Define the outcome → Research + Build → Observe**
+**Define the goal → Research and build → Observe**
+
+[Read the illustrated tutorial](docs/ideas.md) · [Use the pattern without skills](docs/pattern.md) · [Open the PDF](docs/engineering-factory.pdf)
 
 ## Start with one goal
 
-[Set up your project](docs/day-one.md) or open the [Checkout practice folder](docs/parallel-work.md). Send the command and your goal together in chat. Try this in Claude Code or regular Kiro. In Codex, start with `$factory-goal`.
+[Set up your project](docs/day-one.md) or [try a disposable example](docs/parallel-work.md). Open one conversation in the project. In Codex, send
 
 ```text
-/factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+$factory-goal Fix checkout so retrying a coupon keeps the total unchanged. Keep other coupons working. Add and run the local tests.
 ```
 
-The coordinator can investigate, plan, implement or check a saved report. Where supported, two read-only agents trace the code and find failure cases in parallel. Otherwise the coordinator reports the fallback. It edits and tests only on request. People decide what ships.
+In Claude Code or regular Kiro use `/factory-goal` with the same request. For research only, ask “Could a retry apply a coupon twice? Investigate only.”
 
-[Try two projects](docs/parallel-work.md) · [Workflow diagram](docs/images/goals.png)
+Where supported, the coordinator sends two read-only agents to trace the code and find a failure case. It tells you if it worked alone. One writer edits only on request. Look for the failing example, the change, the test results and what remains uncertain.
 
-## Other ways to use the factory
+## Choose the next step
 
-- [Plan releases](docs/release.md) and [find affected services](docs/architecture.md).
-- [Research options](docs/ai-research.md) and [test the winner on fresh examples](docs/iterations.md).
-- [Catch new failures](docs/junit.md) and [choose review by risk](docs/review.md).
-- [Follow a push to deployment](docs/pipeline.md) and [check customer impact](docs/canary.md).
-- [Find review delays](docs/dashboard.md) and [track costs](docs/cost.md).
-
-<details>
-<summary>See an example without installing anything</summary>
-
-Simulated checkout target — 99% of requests within 350 milliseconds. The previous version takes 260. The update takes 430. Pause and investigate. Try `python3 canary.py demo`.
-
-</details>
+| What you need | How the Factory helps |
+|---|---|
+| Work on several projects | [One session per project](docs/sessions.md). Use [separate working folders](docs/worktrees.md) for independent changes to one repository. |
+| Choose a design | [Map affected packages](docs/architecture.md), record the decision once and [let AI propose alternatives](docs/ai-research.md). |
+| Decide how long to search | [Set a budget](docs/iterations.md) and reserve fresh tests. The [37% heuristic](docs/math.md#when-to-stop-looking) guides exploration. |
+| Protect a critical rule | [Trace a counterexample](docs/contracts.md). Check the invariant, then test the real implementation. |
+| Focus review time | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). People decide what ships. |
+| Check the release | [Follow each push](docs/pipeline.md) while the watch runs. [Verify the customer journey](docs/canary.md) on the deployed revision. |
 
 ## Try it in two minutes
 
-**Prepare a prompt without installing anything.** Open the [goal composer](examples/sessions/index.html) locally. On GitHub, choose **Download raw file** first. The page prepares text only.
+[Compare three simulated outcomes](docs/math.md#how-to-check-a-speedup). A schedule that looked 8.07% faster became 5.08% slower when one assumption changed. The exercise shows how to read a median, a percentile and a confidence interval.
 
-For the full offline tour, use Git and Python 3.11+ on Linux or macOS.
+For the local tour, use Git and Python 3.11+ on Linux or macOS. Your application can use any language.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
@@ -45,4 +43,4 @@ cd engineering-factory
 python3 start.py
 ```
 
-[All features](docs/tools.md) · [Without skills](docs/pattern.md) · [Validation](docs/validation.md) · [Credits](docs/appendix.md) · [MIT](LICENSE)
+[All workflows](docs/tools.md) · [Tests](docs/validation.md) · [Team costs](docs/cost.md) · [Images and posts](docs/figures.md) · [Sources](docs/appendix.md) · [MIT](LICENSE)

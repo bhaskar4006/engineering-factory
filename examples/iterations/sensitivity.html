@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-RJMp8Zqqp3bBHcg93ERh/810YKXqAWjp1c7YbOaJw/E='">
+<title>Would you change the schedule? · Engineering Factory</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;color:#24212c;--accent:#6020da;--ink:#24212c;--muted:#595668;--line:#dfdce8;--pale:#f6f2ff}
+*{box-sizing:border-box}body{margin:0;background:#fff}
+main{max-width:920px;margin:auto;padding:24px clamp(16px,4vw,32px) 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+header strong{color:var(--accent)}small,header span,footer{font-size:.875rem;color:var(--muted)}
+h1,h2,p,dl,dd{margin:0}p{max-width:74ch}p+p{margin-top:10px}
+h1{font-size:clamp(2rem,5vw,3.35rem);line-height:1.08;letter-spacing:-.048em;margin:30px 0 14px}
+h2{font-size:1.3rem;letter-spacing:-.03em;margin:32px 0 10px}
+label,summary{font-weight:650}label[for=case]{display:block;margin-top:24px}
+select{display:block;font:inherit;font-weight:600;color:var(--ink);border-radius:6px;border:1px solid #888093;padding:10px 6px;background:#fff;max-width:100%;width:28rem;margin:8px 0}
+input{width:100%;margin:7px 0;accent-color:var(--accent);height:32px}
+select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:21px 0;border-block:1px solid var(--line);padding:18px 0}
+dt{font-size:.9rem;color:var(--muted)}dd{font-size:clamp(1.5rem,4vw,2rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#gain,#status,#place{color:var(--accent)}
+.result{background:var(--pale);border-left:4px solid var(--accent);padding:15px 18px}
+.result h2{margin:0 0 4px}.result p{max-width:none}
+figure{margin:20px 0 10px}
+.track{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:clamp(1px,.22vw,4px);height:150px;position:relative;background:linear-gradient(transparent calc(50% - .5px),#9c99aa calc(50% - .5px),#9c99aa calc(50% + .5px),transparent calc(50% + .5px))}
+.bar{display:block;position:relative;background:var(--accent);min-height:2px}
+.bar[data-direction=slower]{background:var(--ink)}.bar[data-direction=equal]{background:#787284}.chosen{outline:2px solid #8d50ff;outline-offset:2px}
+.ruler{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--muted)}
+.ruler b{color:var(--accent)}.rank{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#pair{font-variant-numeric:tabular-nums}details{border-top:1px solid var(--line);margin:22px 0 0;padding-top:16px}
+summary{cursor:pointer}details p{margin-top:12px}footer{border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
+@media(max-width:520px){dl{grid-template-columns:1fr;gap:4px}dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}dd{font-size:1.32rem}select{font-size:.99rem}.track{height:114px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Engineering Factory</strong><span>Statistics · Offline simulation</span></header>
+<h1>Would you change the schedule?</h1>
+<p>Keep the same tests and machines. Change just the order of work. A positive gain means a faster build. Pick a different assumption and see whether the recommendation survives.</p>
+<noscript><p>The example needs JavaScript to recalculate the numbers. The first scenario saved 8.07% at the median. With accurate estimates the same idea lost 5.08%.</p></noscript>
+<label for="case">What do the time estimates include?</label>
+<select id="case">
+<option value="primary">1. Setup is missing</option>
+<option value="perfect_estimates">2. Setup is included</option>
+<option value="extra_jitter">3. Timing is less predictable</option>
+</select>
+<p id="scenario"></p>
+<dl>
+<div><dt>Median gain</dt><dd id="gain"></dd></div>
+<div><dt>Faster builds</dt><dd id="wins"></dd></div>
+<div><dt>Worst gain</dt><dd id="worst"></dd></div>
+</dl>
+<section class="result" aria-live="polite" aria-atomic="true">
+<h2 id="status"></h2>
+<p id="reason"></p>
+</section>
+<h2>Read the forty paired results</h2>
+<p>Each bar compares the two schedules on the same build. The worst result is on the left. The middle line is zero. Choose a position to see the actual times.</p>
+<figure aria-hidden="true">
+<div class="ruler"><b>Faster</b><span>+20%</span></div>
+<div class="track"><i class="bar" id="bar0"></i><i class="bar" id="bar1"></i><i class="bar" id="bar2"></i><i class="bar" id="bar3"></i><i class="bar" id="bar4"></i><i class="bar" id="bar5"></i><i class="bar" id="bar6"></i><i class="bar" id="bar7"></i><i class="bar" id="bar8"></i><i class="bar" id="bar9"></i><i class="bar" id="bar10"></i><i class="bar" id="bar11"></i><i class="bar" id="bar12"></i><i class="bar" id="bar13"></i><i class="bar" id="bar14"></i><i class="bar" id="bar15"></i><i class="bar" id="bar16"></i><i class="bar" id="bar17"></i><i class="bar" id="bar18"></i><i class="bar" id="bar19"></i><i class="bar" id="bar20"></i><i class="bar" id="bar21"></i><i class="bar" id="bar22"></i><i class="bar" id="bar23"></i><i class="bar" id="bar24"></i><i class="bar" id="bar25"></i><i class="bar" id="bar26"></i><i class="bar" id="bar27"></i><i class="bar" id="bar28"></i><i class="bar" id="bar29"></i><i class="bar" id="bar30"></i><i class="bar" id="bar31"></i><i class="bar" id="bar32"></i><i class="bar" id="bar33"></i><i class="bar" id="bar34"></i><i class="bar" id="bar35"></i><i class="bar" id="bar36"></i><i class="bar" id="bar37"></i><i class="bar" id="bar38"></i><i class="bar" id="bar39"></i></div>
+<div class="ruler"><strong>Slower</strong><span>−20%</span></div>
+</figure>
+<div class="rank"><label for="rank">Sorted position</label><strong id="place"></strong></div>
+<input type="range" min="1" max="40" step="1" value="20" id="rank">
+<p id="pair" aria-live="polite"></p>
+<details open><summary>How is the median calculated?</summary>
+<p>For each pair, calculate 100 × (before − after) / before. Sort the forty gains and average positions 20 and 21.</p>
+<p id="center"></p>
+</details>
+<details><summary>How uncertain is that estimate?</summary>
+<p id="interval"></p>
+<p>This sign-based confidence interval has 96.15% coverage for independent, identically distributed, continuous gains. Over repeated samples under these assumptions, about 96 in 100 such intervals contain the population median. A different workload can change the answer.</p>
+</details>
+<details><summary>Why can a positive median still fail?</summary>
+<p>Require a median gain of at least 3%, less total time, no increase in the 90th percentile (p90) and no single slowdown above 10%. For p90, sort each schedule’s times separately and take the 36th of 40.</p>
+<p id="tail"></p>
+<p>Choose the third scenario. Find the worst build, then decide which limit would matter most for your team.</p>
+</details>
+<footer>These three comparisons reuse the same simulated builds. This is sensitivity analysis. An independent replication needs new data. Source file in the repository · examples/iterations/ci/results.json</footer>
+</main>
+<script>
+"use strict";
+// Raw elapsed milliseconds from examples/iterations/ci/results.json.
+// All three scenarios reuse the same forty workloads.
+const data = {"primary":[[57964,74707,66889,42700,52296,64504,65193,76005,68668,62513,68120,69645,63971,66576,52482,52205,66451,53654,69684,71527,83865,49490,72694,59981,84010,33656,69548,63303,72036,61822,83224,63238,45739,75586,49965,49698,49281,89142,61494,70108],[54867,71790,63496,38456,51700,60010,59070,69236,57353,58355,62137,68466,58396,61306,51264,46460,64325,50456,66208,62912,78668,44899,71147,53519,70902,29537,63825,59913,70889,59330,71230,53278,45610,62111,43269,44161,46315,83073,54336,57075]],"perfect_estimates":[[54139,71255,61759,38151,50816,57639,58581,66258,56396,57489,61992,67036,57189,60494,50047,46417,62806,48821,63557,61906,77695,44332,70771,51046,68415,28996,60584,59031,69874,58335,70664,53368,44594,61362,41891,42832,46546,81060,52809,54850],[54139,72994,63214,41574,53043,63556,60430,70981,59216,62904,63151,69379,61579,60986,50975,50810,64853,52585,65378,66191,78649,46618,73765,55550,72927,31382,61796,62181,70580,61975,71193,55565,46271,65917,46104,48912,51770,84996,57722,59780]],"extra_jitter":[[56523,82705,65199,48121,63771,65991,62926,92335,72061,66873,75239,81973,65532,71352,62515,50340,63907,62177,72438,76300,86028,53566,81416,69138,98953,39088,70664,66790,77404,69077,87618,71647,54713,86533,55571,57049,55727,85799,69445,78191],[58317,84674,59305,47803,57481,60434,62945,79575,67421,58671,68037,77119,66387,72294,60673,52369,64028,61181,72345,77039,75225,54310,77610,58482,86657,34912,63335,63771,73135,72489,76306,64277,51694,70682,51698,57049,61891,85945,64473,64311]]};
+const get = id => document.getElementById(id);
+const show = (id, text) => { get(id).textContent = text; };
+const asPct = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+const elapsed = ms => (ms / 1000).toFixed(3) + " s";
+const sum = a => a.reduce((total, value) => total + value, 0);
+const p90 = a => [...a].sort((a, b) => a - b)[Math.ceil(0.9 * a.length) - 1];
+
+function analyze(key) {
+  const [old, current] = data[key];
+  const rows = old.map((before, i) => ({
+    id: i + 1, before, after: current[i],
+    gain: 100 * (before - current[i]) / before,
+  })).sort((a, b) => a.gain - b.gain);
+  const gains = rows.map(r => r.gain);
+  const median = (gains[19] + gains[20]) / 2;
+  const issues = [];
+  if (gains[0] < -10) issues.push("one build slowed by over 10%");
+  if (p90(current) > p90(old)) issues.push("p90 rose");
+  if (sum(current) >= sum(old)) issues.push("total time did not fall");
+  if (median < 3) issues.push("the median gain was below 3%");
+  return { rows, median, issues, old90: p90(old), new90: p90(current) };
+}
+
+function inspect() {
+  const { rows } = analyze(get("case").value);
+  const rank = Number(get("rank").value);
+  const r = rows[rank - 1];
+  show("place", rank + " of 40");
+  show("pair", "Build " + r.id + " took " + elapsed(r.before) + " before and " + elapsed(r.after) +
+    " after. Its gain is " + asPct(r.gain) + ".");
+  for (let i = 0; i < 40; i++) {
+    get("bar" + i).className = i === rank - 1 ? "bar chosen" : "bar";
+  }
+}
+
+function refresh() {
+  const key = get("case").value;
+  const { rows, median, issues, old90, new90 } = analyze(key);
+  show("scenario", {
+    primary: "The original estimates omit setup. The new schedule adds time to cover it.",
+    perfect_estimates: "Estimates now equal actual durations. Adding setup counts it twice.",
+    extra_jitter: "Durations vary by up to 40% more or less. The same plan has to absorb more surprises.",
+  }[key]);
+  show("gain", asPct(median));
+  show("wins", rows.filter(r => r.gain > 0).length + " of 40");
+  show("worst", asPct(rows[0].gain));
+  show("status", issues.length ? "Keep the current schedule" : "Worth a trial alongside the current schedule");
+  show("reason", issues.length ? "Checks failed because " + issues.join(", ") + "." :
+    "All four checks passed in this simulation. Confirm the setup assumption on your own builds.");
+  show("center", "The middle pair is " + asPct(rows[19].gain) + " and " + asPct(rows[20].gain) +
+    ". Averaging their unrounded values gives " + asPct(median) + ".");
+  show("interval", "Sorted positions 14 and 27 give " + asPct(rows[13].gain) + " to " +
+    asPct(rows[26].gain) + ".");
+  show("tail", "Here p90 changes from " + elapsed(old90) + " to " + elapsed(new90) + ".");
+  rows.forEach((r, i) => {
+    const bar = get("bar" + i);
+    const pct = Math.abs(r.gain) * 2.5;
+    bar.style.height = Math.max(0.5, pct) + "%";
+    bar.style.top = (r.gain > 0 ? 50 - pct : 50) + "%";
+    bar.dataset.direction = r.gain < 0 ? "slower" : r.gain === 0 ? "equal" : "faster";
+  });
+  inspect();
+}
+get("case").addEventListener("change", refresh);
+get("rank").addEventListener("input", inspect);
+refresh();
+</script>
+</body>
+</html>

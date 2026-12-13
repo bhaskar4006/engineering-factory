@@ -1,8 +1,10 @@
 # How many ideas should you try?
 
-**Try at least four different approaches if you have room for ten.** A routine fix may need only one failing test. Use a larger search when the decision is worth the time.
+**Pick the budget before the search.** For a routine fix, start with a failing test. For a choice between designs, decide how many genuinely different options are worth the time. Reserve fresh cases for the winner.
 
 The **secretary problem** asks how to hire the best candidate in a random sequence when every decision is final. A classic strategy uses roughly the first 37% to learn what good looks like, then chooses the first person better than everyone seen so far. Engineering Factory rounds that fraction of the planned options up to set a minimum for exploration. Software lets you keep an early winner. The rule is a starting point, with no guarantee of an optimal result.
+
+This is the difference between **optimal stopping** in the hiring puzzle and the **exploration–exploitation trade-off** in a search you can revisit. [See the exact probabilities](math.md#when-to-stop-looking). A software budget of 37 is a deliberate choice. No theorem requires that number of attempts.
 
 ## Plan an experiment in any project
 
@@ -17,6 +19,7 @@ This prints a plan. Start with the current behavior, a success measure, a limit 
 | 5 | 2 | 3 |
 | 10 | 4 | 6 |
 | 20 | 8 | 12 |
+| 32 | 12 | 20 |
 | 37 | 14 | 23 |
 | 40 | 15 | 25 |
 
@@ -161,6 +164,8 @@ The initial SHA-256 commitment covered the selected policy, trial history, accep
 | Omit one build at a time | +7.92% to +8.23% | Every 39-build subset still passed. |
 | Replace estimates with actual durations | −5.08% | The correction double-counts startup. Reject. |
 | Add independent timing jitter of up to 40% | +5.52% | The worst build slowed by 11.06%. Reject. |
+
+**Try the [sensitivity analysis](math.md#how-to-check-a-speedup).** Switch the assumption, then inspect the slowest build. The median gain and the worst result answer different questions.
 
 The last three checks diagnose fragility. They reuse the first final window. They provide no independent replications. The recorded median intervals use the [lab’s sign-based calculation](lab.md), subject to the same assumptions.
 
