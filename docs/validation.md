@@ -32,7 +32,7 @@ python3 -IB contract.py demo
 python3 -IB examples/contracts/replay.py
 ```
 
-The [launcher](sessions.md) tests use temporary Git repositories and replace the client launch with a test double. Check your installed client separately. Preserve existing work before any local trial. A second attempt to claim the same project should stop. The [model](contracts.md) tests include 243 small transition systems, stale approvals, missing success examples, changed limits and a comparison with SQLite. The demo should expose a double discount, check the repair across nine states and replay three required examples. Four of six split-update schedules should produce a wrong total. All six guarded updates should give $25.
+The [launcher](sessions.md) tests use temporary Git repositories and replace the client launch with a test double. Check your installed client separately. Preserve existing work before any local trial. A second attempt to claim the same project should stop. The [model](contracts.md) tests include 243 small transition systems, stale approvals, missing success examples, changed limits and a comparison with SQLite. The demo should expose a double discount, check the repair across nine states and replay eight required examples. Four of six split-update schedules should produce a wrong total. All six guarded updates should give $25.
 
 With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive exercise with a separate enumeration of both JSON models. It exercises the controls with a minimal document stub. Check appearance, focus and screen reader behavior separately in a browser.
 

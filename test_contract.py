@@ -222,7 +222,7 @@ class Exercise(unittest.TestCase):
 class ReviewedRules(unittest.TestCase):
     def setUp(self):
         self.ref = EXAMPLES / "rules.json"
-        self.pin = "37500ba632198787a7c206494efcd2db81b7b20eccd98dd18eec74a7730dc0bc"
+        self.pin = "23e742f6840944c890b47754efd486f25018eeddb055c0669ee5886792714413"
         self.model = EXAMPLES / "atomic.json"
 
     def test_reference_fingerprint_and_replay(self):
@@ -232,7 +232,7 @@ class ReviewedRules(unittest.TestCase):
         self.assertEqual(buf.getvalue().strip(), self.pin)
         result = checker.verify(self.model, 25, self.ref, self.pin)
         self.assertEqual((result["status"], result["cases_checked"], result["cases_required"]),
-                         ("HOLDS", 3, 3))
+                         ("HOLDS", 8, 8))
         self.assertEqual(result["reference_sha256"], self.pin)
         self.assertNotEqual(result["model_sha256"], self.pin)
         incomplete = checker.verify(self.model, 2, self.ref, self.pin)
@@ -240,6 +240,33 @@ class ReviewedRules(unittest.TestCase):
         broken = checker.verify(EXAMPLES / "split.json", 25, self.ref, self.pin)
         self.assertEqual((broken["status"], broken["cases_checked"]), ("VIOLATED", 0))
         self.assertEqual(len(broken["trace"]), 4)
+
+    def test_detached_checks_carry_an_exploratory_label(self):
+        self.assertEqual(checker.verify(self.model, 25)["target"], "exploratory")
+        self.assertEqual(checker.verify(self.model, 25, self.ref, self.pin)["target"], "digest-matched")
+
+    def test_required_examples_cover_both_callers_and_all_orders(self):
+        data = read("rules")
+        self.assertEqual([case["name"] for case in data["cases"][:2]], ["ValidA", "ValidB"])
+        self.assertEqual([case["name"] for case in data["cases"][2:]], list(replay.schedules()))
+        for case in data["cases"][2:]:
+            order = "".join(s[0] * (2 if s.endswith("_skips_used") else 1) for s in case["steps"])
+            self.assertEqual(order, case["name"])
+            self.assertEqual(case["expect"], {"a": 2, "b": 2, "discounts": 1})
+
+    def test_removing_any_required_operation_prevents_success(self):
+        model = read("atomic")
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "candidate.json"
+            for action in model["actions"]:
+                changed = dict(model, actions=[a for a in model["actions"] if a != action])
+                path.write_text(json.dumps(changed))
+                with self.subTest(action=action["name"]):
+                    result = checker.verify(path, 25, self.ref, self.pin)
+                    self.assertIn(result["status"], ("VIOLATED", "INCONCLUSIVE"))
+                    if action["name"].endswith(("skips_used", "sees_existing")):
+                        self.assertEqual(checker.check(changed)["status"], "HOLDS")
+                        self.assertIn("case", result)
 
     def test_do_not_let_a_proposal_move_the_goal(self):
         with TemporaryDirectory() as folder:
@@ -297,7 +324,7 @@ class ReviewedRules(unittest.TestCase):
         result = StringIO()
         with redirect_stdout(result):
             self.assertEqual(checker.main(base + ["--against", str(self.ref), "--digest", self.pin]), 0)
-        self.assertEqual(json.loads(result.getvalue())["cases_checked"], 3)
+        self.assertEqual(json.loads(result.getvalue())["cases_checked"], 8)
 
 
 if __name__ == "__main__":

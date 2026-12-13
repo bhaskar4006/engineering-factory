@@ -7,7 +7,17 @@
   "cases": [
     {"name": "ValidA", "steps": ["A_reads_unused", "A_applies"], "expect": {"a": 2, "discounts": 1}},
     {"name": "ValidB", "steps": ["B_reads_unused", "B_applies"], "expect": {"b": 2, "discounts": 1}},
-    {"name": "Retry", "steps": ["A_reads_unused", "B_reads_unused", "A_applies", "B_sees_existing"],
+    {"name": "AABB", "steps": ["A_reads_unused", "A_applies", "B_skips_used"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}},
+    {"name": "ABAB", "steps": ["A_reads_unused", "B_reads_unused", "A_applies", "B_sees_existing"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}},
+    {"name": "ABBA", "steps": ["A_reads_unused", "B_reads_unused", "B_applies", "A_sees_existing"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}},
+    {"name": "BAAB", "steps": ["B_reads_unused", "A_reads_unused", "A_applies", "B_sees_existing"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}},
+    {"name": "BABA", "steps": ["B_reads_unused", "A_reads_unused", "B_applies", "A_sees_existing"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}},
+    {"name": "BBAA", "steps": ["B_reads_unused", "B_applies", "A_skips_used"],
      "expect": {"a": 2, "b": 2, "discounts": 1}}
   ]
 }

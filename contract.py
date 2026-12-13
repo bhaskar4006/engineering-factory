@@ -221,7 +221,8 @@ def verify(path, limit, against=None, digest=None):
     require((against is None) == (digest is None), "Supply both --against and --digest")
     model, fingerprint = read_model(path)
     cases = approved_cases(model, against, digest) if against is not None else []
-    item = dict(check(model, limit), model_sha256=fingerprint)
+    item = dict(check(model, limit), model_sha256=fingerprint,
+                target="digest-matched" if cases else "exploratory")
     if cases:
         item.update(reference_sha256=digest, cases_required=len(cases), cases_checked=0)
         if item["status"] == "HOLDS":
@@ -239,8 +240,10 @@ def show(label, outcome):
     print(f"{label}  {outcome['status']}  {outcome['reason']}")
     print(f"  {outcome['examined']} states checked, {outcome['transitions']} enabled transitions examined")
     if "reference_sha256" in outcome:
-        print("  Reviewed rules", outcome["reference_sha256"])
+        print("  Matched rules digest", outcome["reference_sha256"])
         print("  Examples checked", outcome["cases_checked"], "of", outcome["cases_required"])
+    elif outcome.get("target") == "exploratory":
+        print("  Exploratory. The model supplies its own rules.")
     if "trace" in outcome:
         print("  Counterexample", " -> ".join(outcome["trace"]) or "initial state")
         print("  Final state", json.dumps(outcome["state"], sort_keys=True))
@@ -267,7 +270,7 @@ def main(argv=None):
             return 0
         if args.action == "demo":
             folder = ROOT / "examples" / "contracts"
-            pin = "37500ba632198787a7c206494efcd2db81b7b20eccd98dd18eec74a7730dc0bc"
+            pin = "23e742f6840944c890b47754efd486f25018eeddb055c0669ee5886792714413"
             outcomes = []
             for label in ("split", "atomic"):
                 item = verify(folder / (label + ".json"), 25000, folder / "rules.json", pin)

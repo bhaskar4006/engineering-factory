@@ -45,15 +45,15 @@ The conditional statement changes the test row only while `used = 0`. These are 
 
 “Apply **at most once**” has a loophole. Disabling every coupon satisfies it. A reviewer should also require a valid coupon to succeed.
 
-The [reviewed rules example](../examples/contracts/rules.json) freezes the variable bounds, initial values and safety rules. It also requires three examples to work, including a retry. The proposed model supplies the actions. Try the example with its published fingerprint.
+The [reviewed rules example](../examples/contracts/rules.json) freezes the variable bounds, initial values and safety rules. It also requires eight examples to work. Either request can succeed alone and both must finish in all six orders. A request that reads an already-used coupon can skip its second turn in the model because it makes no further change. The proposed model supplies the actions. Try the example with its published fingerprint.
 
 ```sh
 python3 -IB contract.py check examples/contracts/atomic.json \
   --against examples/contracts/rules.json \
-  --digest 37500ba632198787a7c206494efcd2db81b7b20eccd98dd18eec74a7730dc0bc --json
+  --digest 23e742f6840944c890b47754efd486f25018eeddb055c0669ee5886792714413 --json
 ```
 
-Expect `HOLDS`, nine states and three examples checked. Changing the proposed limit to two stops the check. A model that refuses every discount fails the first success case. For a comparison, replace `atomic.json` with `split.json`. The checker reports the safety violation before attempting the examples.
+Expect `HOLDS`, nine states and eight examples checked. Changing the proposed limit to two stops the check. A model that refuses every discount fails the first success case. For a comparison, replace `atomic.json` with `split.json`. The checker reports the safety violation before attempting the examples.
 
 ### Use this safeguard on a real change
 
@@ -62,7 +62,11 @@ Expect `HOLDS`, nine states and three examples checked. Changing the proposed li
 3. The reviewer runs `python3 -IB contract.py fingerprint rules.json` and records the SHA-256 in a separate trusted place. A fingerprint identifies exact bytes, including line endings. It cannot certify the author or the intent. Do not ask the candidate to select the expected digest.
 4. Run `check` with both `--against` and `--digest` using a trusted copy of the checker. The checker compares the target, explores all reachable states, then replays the required examples by name with a separate evaluator. Keep the JSON result and both file digests with the application tests. Recheck from a clean checkout for consequential decisions.
 
-An exploratory run without these flags checks the model's own rules. It leaves the question of who approved the rules open. Even a pinned target leaves the proposed **actions** to review. Missing behavior in the model can hide a real bug.
+The JSON output labels a matching target `digest-matched`. A run without these flags is labeled `exploratory` and checks the model's own rules. It leaves the question of who approved the rules open. Even a pinned target leaves the proposed **actions** to review. Missing behavior in the model can hide a real bug.
+
+### Challenge the model
+
+Remove `A_sees_existing` from a disposable copy of `atomic.json`. With only the safety rule, the result is still `HOLDS`. When B wins the race, A can get stuck without a second discount. With the pinned examples, `ABBA` now fails. Try removing any one of the eight actions. Each omission must block a positive result. This is a mutation test of the model and its examples. It does not establish general progress or termination.
 
 ## Check your own model
 
