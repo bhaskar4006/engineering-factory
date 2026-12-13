@@ -32,6 +32,8 @@ The Factory's [contract exercise](contracts.md) borrows the distinction between 
 
 [Lean Kernel Verify](https://github.com/facebookresearch/lean_kernel_verify) ties its checks to specified inputs and makes uncertainty explicit. The Factory reports incomplete searches separately. The checker is original finite-state code. It neither invokes Lean nor packages Meta's benchmark data.
 
+[Meta’s ATLAS graph rules](https://github.com/facebookresearch/atlas-lean/blob/main/docs/graph/rules.md) distinguish a stated result from its prerequisites. The [release checklist](contracts.md#carry-the-rule-through-release) applies that principle to a customer rule, a model, a tested implementation and a deployed revision. Each needs its own evidence.
+
 ## Why the release revision matters
 
 A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull/702) found head `f95499efe8` merged as `fc5cc3ea21`. The tracker found **No evidence** of a Pages deployment for that merge. [Deployment 3379317096](https://api.github.com/repos/AutoResearch/autora/deployments/3379317096) recorded success for `9282c97fe9` in `github-pages` on November 27, 2025. The same revision showed **Awaiting target** for `production`. These historical observations do not establish what the site serves today or whether that deployment included the PR. The report shows when success was recorded separately from the latest check.

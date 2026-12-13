@@ -24,7 +24,9 @@ For critical changes, formal verification goes further. A model checker explores
 
 ![A guarded write gives six correct totals. Separate steps give two. Disabling coupons gives zero.](images/check-the-contract.png)
 
-The proof covers the model. To test the idea in code, two SQLite connections replayed all six orders of the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
+A second check tried 62 small changes to the model. Thirty still satisfied “never twice” and failed a required customer example.
+
+The proof covers the model. Two SQLite connections then replayed all six ways to order the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
 
 ## Let AI propose the next experiment
 
@@ -66,7 +68,7 @@ When estimates included setup, the same idea counted it twice. Typical builds to
 
 ## Try the examples
 
-[How the coordinator works](images/goals.png) · [Replay the checkout](contracts.md) · [Research with AI](ai-research.md) · [Replay the hiring puzzle](iterations.md#compare-with-the-secretary-problem) · [Read the simulation data](../examples/iterations/ci/results.json) · [Track delivery](pipeline.md)
+[How the coordinator works](images/goals.png) · [Replay the checkout](contracts.md) · [Test the rule with 62 changes](contracts.md#challenge-the-model) · [Research with AI](ai-research.md) · [Replay the hiring puzzle](iterations.md#compare-with-the-secretary-problem) · [Read the simulation data](../examples/iterations/ci/results.json) · [Track delivery](pipeline.md)
 
 [Sources and acknowledgments](appendix.md) · [Formal methods](contracts.md#further-reading)
 

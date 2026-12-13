@@ -22,7 +22,9 @@ A reviewer can set the rule and a required success example first. AI can change 
 
 For critical changes, formal verification goes further. A model checker explores every reachable situation in a precise, simplified description of the system. Here it finds the four steps that break checkout. Checking and applying the discount in one indivisible operation keeps the rule true in all nine states of the revised model.
 
-The proof covers the model. To test the idea in code, two SQLite connections replayed all six orders of the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
+A second check tried 62 small changes to the model. Thirty still satisfied “never twice” and failed a required customer example.
+
+The proof covers the model. Two SQLite connections then replayed all six ways to order the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
 
 Let AI propose the next experiment
 

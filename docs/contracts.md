@@ -122,6 +122,19 @@ In a [prepared session](sessions.md), substitute `.factory-tools/contract.py` fo
 
 `demo` exits successfully when it reproduces **both** expected outcomes, including the failure. For a required check use `check`, retain the model digest and treat every nonzero exit as unresolved.
 
+## Carry the rule through release
+
+For a critical change, put this short chain of evidence in the ordinary pull request. If a dependency changes, revisit the claims that relied on it.
+
+| Claim | Evidence to keep | What calls for another check |
+|---|---|---|
+| The team agreed on the right behavior | The requirement, success cases, reviewed digest and assumptions | A different definition of a coupon, retry or cart |
+| The model satisfies that rule | The model digest, trusted checker revision and JSON result | A changed model, rule or checker |
+| The application implements the model | A regression test at the reviewed commit, including the real database or service boundary | A storage, isolation, timeout or implementation change |
+| Customers received the fix | The [deployed revision](pipeline.md), target environment, observation time and [customer check](canary.md) | A new build, another rollout or stale evidence |
+
+For example, if the release replaces the database with a cache and an asynchronous writer, the old proof still describes the old model. Recheck whether the new write is indivisible. Route unresolved high-impact assumptions to [peer review](review.md).
+
 ## Where the proof ends
 
 List the assumptions behind each indivisible operation. Check that the actual implementation enforces them. The checker proves safety for the finite model only. It cannot establish eventual completion, availability, timing, optimality or equivalence to application code. A terminal state can be intentional. For distributed protocols, unbounded data or progress guarantees, use a suitable specialist tool and review the model with a peer.

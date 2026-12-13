@@ -8,11 +8,9 @@ Describe what should change and what must keep working. Start one session per pr
 
 ## Start one project
 
-Use Git and Python 3.11+ on Linux or macOS. Your application can use any language. Replace `../shop` with a trusted checkout. Choose `codex`, `claude` or `kiro`.
+Use Git and Python 3.11+ on Linux or macOS with any application stack. Choose `codex`, `claude` or `kiro`. [Get the toolkit](docs/sessions.md) and replace `../shop` with a trusted checkout.
 
 ```sh
-git clone https://github.com/bhaskar4006/engineering-factory.git
-cd engineering-factory
 python3 -IB session.py ../shop --client codex --open
 ```
 

@@ -75,13 +75,13 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [45 19 305.068 38] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory) >> >>
 endobj
 7 0 obj
-<< /Type /Annot /Subtype /Link /Rect [45 71 136.412 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/b651ba8e12cbe7016b28a6dec51014c78a403de8/docs/sessions.md) >> >>
+<< /Type /Annot /Subtype /Link /Rect [45 71 136.412 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/0041834be9e849e0dbe0501bb29bb49292392d98/docs/sessions.md) >> >>
 endobj
 8 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 660 860] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R 7 0 R] >>
 endobj
 9 0 obj
-<< /Length 5846 >>
+<< /Length 6090 >>
 stream
 0.38 0.145 0.918 RG 2.6 w 49 816 m 67 816 l S
 0.38 0.145 0.918 RG 2.6 w 49 816 m 67 828 l S
@@ -122,9 +122,11 @@ stream
 0.957 0.941 1 rg 47 260.2 566 46 re f
 0.133 0.129 0.165 rg BT /F2 15.8 Tf 1 0 0 1 60 276.2 Tm (Check and apply in one write) Tj ET
 0.38 0.145 0.918 rg BT /F2 18 Tf 1 0 0 1 551.984 276.2 Tm (6 of 6) Tj ET
-0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 221.2 Tm (The proof covers the model. To test the idea in code, two SQLite connections) Tj ET
-0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 199.8 Tm (replayed all six orders of the reads and updates. The fix returned $25 every time.) Tj ET
-0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 178.4 Tm (Your checkout still needs its own database test.) Tj ET
+0.133 0.129 0.165 rg BT /F2 15.5 Tf 1 0 0 1 47 228.2 Tm (A second check tried 62 small changes to the model. Thirty still satisfied) Tj ET
+0.133 0.129 0.165 rg BT /F2 15.5 Tf 1 0 0 1 47 206.8 Tm (\223never twice\224 and failed a required customer example.) Tj ET
+0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 180.4 Tm (The proof covers the model. Two SQLite connections then replayed all six ways to) Tj ET
+0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 159 Tm (order the reads and updates. The fix returned $25 every time. Your checkout still) Tj ET
+0.133 0.129 0.165 rg BT /F1 15.5 Tf 1 0 0 1 47 137.6 Tm (needs its own database test.) Tj ET
 0.38 0.145 0.918 rg BT /F2 13 Tf 1 0 0 1 47 77 Tm (Step through the six orders) Tj ET
 0.38 0.145 0.918 RG 0.7 w 47 74 m 216.754 74 l S
 endstream
@@ -133,7 +135,7 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [45 19 305.068 38] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory) >> >>
 endobj
 11 0 obj
-<< /Type /Annot /Subtype /Link /Rect [45 71 218.754 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/b651ba8e12cbe7016b28a6dec51014c78a403de8/docs/contracts.md) >> >>
+<< /Type /Annot /Subtype /Link /Rect [45 71 218.754 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/0041834be9e849e0dbe0501bb29bb49292392d98/docs/contracts.md) >> >>
 endobj
 12 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 660 860] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R /Annots [10 0 R 11 0 R] >>
@@ -413,7 +415,7 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [45 19 305.068 38] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory) >> >>
 endobj
 15 0 obj
-<< /Type /Annot /Subtype /Link /Rect [45 71 221.64 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/b651ba8e12cbe7016b28a6dec51014c78a403de8/docs/iterations.md#compare-with-the-secretary-problem) >> >>
+<< /Type /Annot /Subtype /Link /Rect [45 71 221.64 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/0041834be9e849e0dbe0501bb29bb49292392d98/docs/iterations.md#compare-with-the-secretary-problem) >> >>
 endobj
 16 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 660 860] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R /Annots [14 0 R 15 0 R] >>
@@ -471,10 +473,10 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [45 19 305.068 38] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory) >> >>
 endobj
 19 0 obj
-<< /Type /Annot /Subtype /Link /Rect [45 71 142.951 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/b651ba8e12cbe7016b28a6dec51014c78a403de8/docs/pipeline.md) >> >>
+<< /Type /Annot /Subtype /Link /Rect [45 71 142.951 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/0041834be9e849e0dbe0501bb29bb49292392d98/docs/pipeline.md) >> >>
 endobj
 20 0 obj
-<< /Type /Annot /Subtype /Link /Rect [210 71 355.596 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/b651ba8e12cbe7016b28a6dec51014c78a403de8/docs/iterations.md) >> >>
+<< /Type /Annot /Subtype /Link /Rect [210 71 355.596 91] /Border [0 0 0] /A << /S /URI /URI (https://github.com/bhaskar4006/engineering-factory/blob/0041834be9e849e0dbe0501bb29bb49292392d98/docs/iterations.md) >> >>
 endobj
 21 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 660 860] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R /Annots [18 0 R 19 0 R 20 0 R] >>
@@ -509,26 +511,26 @@ xref
 0000010560 00000 n 
 0000010788 00000 n 
 0000010946 00000 n 
-0000016843 00000 n 
-0000017009 00000 n 
-0000017239 00000 n 
-0000017400 00000 n 
-0000037530 00000 n 
-0000037696 00000 n 
-0000037961 00000 n 
-0000038123 00000 n 
-0000043894 00000 n 
-0000044060 00000 n 
-0000044289 00000 n 
-0000044521 00000 n 
-0000044690 00000 n 
-0000044764 00000 n 
-0000044869 00000 n 
-0000044983 00000 n 
-0000045116 00000 n 
-0000045233 00000 n 
+0000017087 00000 n 
+0000017253 00000 n 
+0000017483 00000 n 
+0000017644 00000 n 
+0000037774 00000 n 
+0000037940 00000 n 
+0000038205 00000 n 
+0000038367 00000 n 
+0000044138 00000 n 
+0000044304 00000 n 
+0000044533 00000 n 
+0000044765 00000 n 
+0000044934 00000 n 
+0000045008 00000 n 
+0000045113 00000 n 
+0000045227 00000 n 
+0000045360 00000 n 
+0000045477 00000 n 
 trailer
 << /Size 28 /Root 1 0 R /Info 27 0 R >>
 startxref
-45422
+45666
 %%EOF
