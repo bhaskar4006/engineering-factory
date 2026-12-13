@@ -1,0 +1,16 @@
+{
+  "repo": "OWNER/PRIVATE-REPO",
+  "base": "main",
+  "files": ["examples/greeter/src/greeter.py", "examples/greeter/tests/test_greeter.py"],
+  "editable": ["examples/greeter/src/greeter.py"],
+  "cwd": "examples/greeter",
+  "image": "python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "regression": ["python", "-B", "-m", "unittest", "discover", "-s", "tests"],
+  "regression_pattern": "Ran [1-9][0-9]* tests? in ",
+  "acceptance": ["python", "-B", "_acceptance.py"],
+  "holdout": "checks/guest.py",
+  "failure": "FAIL: guest fallback",
+  "success": "PASS: guest fallback and nonblank names",
+  "builder": "gpt-5-mini",
+  "reviewer": "gpt-5-mini"
+}

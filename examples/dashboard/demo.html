@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
+ form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-TEpWXTmloXr03161A6W0w+bmBnEFABYzhwmPm1/FpJQ='">
+<title>Review queue · Synthetic demo</title>
+<style>
+:root { color-scheme: light; --ink: #14333e; --muted: #516771; --line: #d9e3e5;
+  --paper: #fff; --jade: #137260; --alert: #a04415; --red: #9c3541; }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); background: #f4f7f7 }
+.wrap { width: min(1180px, 93%); margin: auto }
+header { color: white; background: #11313c }
+header .wrap, .brand, .heading, .tools, .between { display: flex; align-items: center; gap: 12px }
+header .wrap, .heading, .tools, .between { justify-content: space-between }
+header .wrap { min-height: 61px; padding: 10px 0 }
+.brand { font-weight: 650; letter-spacing: -.3px }
+.brand svg { flex: none; color: #73e1be }
+.tag { border: 1px solid #45717a; padding: 4px 10px; border-radius: 5px; color: #c4f5df;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px; font-weight: 700 }
+.heading { margin: 28px 0 23px; flex-wrap: wrap }
+h1, h2, h3, p { margin: 0 }
+h1 { letter-spacing: -1.5px; font-size: clamp(30px, 5vw, 40px); line-height: 1.25 }
+h2 { font-size: 18px; letter-spacing: -.45px }
+h3 { font-size: 15px; overflow-wrap: anywhere }
+p, small, summary, time { color: var(--muted) }
+small, time { font-size: 12px }
+time, .age, strong { font-variant-numeric: tabular-nums }
+time { font-weight: 550 }
+.metrics, .work { display: grid; gap: 16px; margin-bottom: 20px }
+.metrics { grid-template-columns: repeat(4, 1fr) }
+.work { grid-template-columns: minmax(0, 1fr) minmax(278px, 28%); align-items: start }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px }
+.metric { padding: 17px 20px }
+.metric strong { display: block; font-size: 35px; letter-spacing: -1px; line-height: 1.35 }
+.metric h2 { font-size: 14px; letter-spacing: 0 }
+.metric p { font-size: 13px }
+.late { --accent: var(--alert); --tint: #fff0df }
+.blocked { --accent: var(--red); --tint: #fde8ed }
+.changes { --accent: #564491; --tint: #f0edff }
+.review, .approved { --accent: var(--jade); --tint: #def5ed }
+.draft { --accent: var(--muted); --tint: #eaf0f2 }
+strong { color: var(--accent) }
+.dot { display: inline-block; width: 9px; height: 9px; background: var(--accent);
+  border-radius: 50%; margin-right: 8px }
+.tools { padding: 18px 20px; flex-wrap: wrap }
+.filters { display: flex; gap: 7px; flex-wrap: wrap; max-width: 100% }
+select { max-width: 100%; color: var(--ink); font: inherit; font-size: 13px; font-weight: 550;
+  padding: 7px; border-radius: 6px; border: 1px solid #b8cbce; background: white }
+table { border-collapse: collapse; width: 100%; text-align: left }
+th, td { border-top: 1px solid #e5eced; padding: 13px 20px }
+th { font-size: 12px; font-weight: 600; color: var(--muted); background: #f7fafa }
+th:last-child, .age { text-align: right; white-space: nowrap }
+td { font-size: 14px; font-weight: 600 }
+td:first-child { overflow-wrap: anywhere }
+td small { display: block; font-weight: 400 }
+a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: #85b5b2 }
+a:hover { color: var(--jade); text-decoration-color: currentColor }
+.badge { display: inline-block; font-size: 12px; font-weight: 650; color: var(--accent);
+  background: var(--tint); border-radius: 5px; padding: 4px 8px; white-space: nowrap }
+.age { font-size: 13px }
+#empty { padding: 27px 20px; text-align: center }
+aside { display: grid; gap: 16px }
+aside > section { padding: 19px 20px }
+.team { margin-top: 17px }
+.team .between { align-items: baseline; gap: 7px; flex-wrap: wrap }
+.team p, aside li, details, footer { font-size: 13px }
+.bar { display: flex; margin: 7px 0; background: #e9eef1; border-radius: 4px;
+  height: 9px; overflow: hidden; gap: 2px }
+.bar span { background: var(--accent) }
+aside ol { padding-left: 18px; margin: 0 }
+aside li { margin-top: 11px; padding-left: 3px; color: var(--muted) }
+li::marker { color: var(--jade); font-weight: 700 }
+li b { color: var(--ink) }
+details { margin: 13px 0 23px; overflow-wrap: anywhere }
+summary { cursor: pointer; color: var(--jade); font-weight: 600 }
+details p { margin-top: 7px }
+footer { padding: 14px 0 30px; border-top: 1px solid var(--line); color: var(--muted) }
+@media (max-width: 1020px) {
+  .work { grid-template-columns: minmax(0, 1fr) }
+  aside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+}
+@media (max-width: 740px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px }
+  .heading { margin: 20px 0 16px; gap: 6px }
+  .heading p { font-size: 13px }
+  .metric { padding: 13px }
+  .metric strong { font-size: 29px }
+  .metric p { font-size: 12px }
+  aside { grid-template-columns: minmax(0, 1fr) }
+  .tools { padding: 15px }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  table, tbody { display: block }
+  tr { display: grid; grid-template-columns: 1fr auto; padding: 12px 15px; gap: 10px;
+    align-items: center; border-top: 1px solid var(--line) }
+  td { border: 0; padding: 0 }
+  td:first-child { grid-column: 1 / -1; min-width: 0 }
+  td.age small { display: inline; margin-left: 4px }
+  .brand { font-size: 13px; gap: 6px }
+  .tag { font-size: 10px; letter-spacing: .5px; padding: 3px 6px }
+}
+@media print {
+  .wrap { width: 100% }
+  .filters { display: none }
+  header, .tag { color: var(--ink); background: white }
+  .work { display: block }
+  .metrics { grid-template-columns: repeat(4, 1fr) }
+  .panel, tr, aside section { break-inside: avoid }
+  .work > section { break-inside: auto }
+  aside { margin-top: 12px }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">
+    <svg width="30" height="28" viewBox="0 0 30 28" aria-hidden="true">
+      <path d="M3 4h8l8 10h8M3 24h8l8-10M4 14h5" fill="none" stroke="currentColor"
+        stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Engineering factory
+  </div>
+  <div class="tag">Synthetic demo</div>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div>
+      <h1>Review queue</h1>
+      <p>2 teams · 4 repositories · 11 open PRs</p>
+    </div>
+    <time datetime="2026-04-24T13:00:00+00:00">Captured 24 Apr 2026 · 13:00 UTC</time>
+  </div>
+  <div class="metrics"><div class="panel metric late">
+      <h2><span class="dot"></span>Overdue reviews</h2>
+      <strong>3</strong><p>Waiting 4h or more</p></div><div class="panel metric blocked">
+      <h2><span class="dot"></span>Blocked issues</h2>
+      <strong>2</strong><p>Decide the next step</p></div><div class="panel metric changes">
+      <h2><span class="dot"></span>Needs changes</h2>
+      <strong>1</strong><p>Back with the author</p></div><div class="panel metric review">
+      <h2><span class="dot"></span>Within target</h2>
+      <strong>3</strong><p>Waiting under 4h</p></div></div>
+  <div class="work">
+    <section class="panel">
+      <div class="tools">
+        <div><h2>Worklist</h2><small id="count" aria-live="polite">13 items</small></div>
+        <div class="filters" hidden>
+          <select id="team" aria-label="Filter worklist by team">
+            <option value="all">All teams</option><option value="0">Team A</option><option value="1">Team B</option>
+          </select>
+          <select id="state" aria-label="Filter worklist by state">
+            <option value="act">Needs action</option><option value="all">All items</option><option value="late">Overdue</option><option value="blocked">Blocked</option><option value="changes">Needs changes</option><option value="review">Within target</option><option value="draft">Draft</option><option value="approved">Approved</option>
+          </select>
+        </div>
+      </div>
+      <table aria-label="Open pull requests and blocked issues">
+        <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Elapsed</th></tr></thead>
+        <tbody><tr data-team="0" data-state="late">
+      <td>Keep basket state when payment is retried<small>Team A · example/checkout #91</small></td>
+      <td><span class="badge late">Overdue</span></td>
+      <td class="age" title="2026-04-24T04:13:00+00:00">8h 47m
+        <small>waiting</small></td>
+    </tr><tr data-team="1" data-state="late">
+      <td>Round tax at the invoice boundary<small>Team B · example/ledger #77</small></td>
+      <td><span class="badge late">Overdue</span></td>
+      <td class="age" title="2026-04-24T06:54:00+00:00">6h 06m
+        <small>waiting</small></td>
+    </tr><tr data-team="1" data-state="late">
+      <td>Preserve cursor across retry attempts<small>Team B · example/sync #238</small></td>
+      <td><span class="badge late">Overdue</span></td>
+      <td class="age" title="2026-04-24T08:45:00+00:00">4h 15m
+        <small>waiting</small></td>
+    </tr><tr data-team="0" data-state="blocked">
+      <td>Agree on a fallback for missing prices<small>Team A · example/catalog #183</small></td>
+      <td><span class="badge blocked">Blocked</span></td>
+      <td class="age" title="2026-04-23T04:00:00+00:00">1d 9h
+        <small>since update</small></td>
+    </tr><tr data-team="1" data-state="blocked">
+      <td>Confirm rounding policy for refunds<small>Team B · example/ledger #78</small></td>
+      <td><span class="badge blocked">Blocked</span></td>
+      <td class="age" title="2026-04-24T05:12:00+00:00">7h 48m
+        <small>since update</small></td>
+    </tr><tr data-team="0" data-state="changes">
+      <td>Restore missing item descriptions<small>Team A · example/catalog #184</small></td>
+      <td><span class="badge changes">Needs changes</span></td>
+      <td class="age" title="2026-04-24T11:10:00+00:00">1h 50m
+        <small>since review</small></td>
+    </tr><tr data-team="1" data-state="review">
+      <td>Add an export reconciliation check<small>Team B · example/ledger #79</small></td>
+      <td><span class="badge review">Within target</span></td>
+      <td class="age" title="2026-04-24T11:08:00+00:00">1h 52m
+        <small>waiting</small></td>
+    </tr><tr data-team="0" data-state="review">
+      <td>Add order confirmation fixtures<small>Team A · example/checkout #92</small></td>
+      <td><span class="badge review">Within target</span></td>
+      <td class="age" title="2026-04-24T11:35:00+00:00">1h 25m
+        <small>waiting</small></td>
+    </tr><tr data-team="1" data-state="review">
+      <td>Surface upstream timeout in run history<small>Team B · example/sync #239</small></td>
+      <td><span class="badge review">Within target</span></td>
+      <td class="age" title="2026-04-24T12:25:00+00:00">35m
+        <small>waiting</small></td>
+    </tr><tr data-team="0" data-state="draft">
+      <td>Test a partial inventory refresh<small>Team A · example/catalog #186</small></td>
+      <td><span class="badge draft">Draft</span></td>
+      <td class="age" title="2026-04-24T12:05:00+00:00">55m
+        <small>open</small></td>
+    </tr><tr data-team="1" data-state="draft">
+      <td>Compare backfill strategies<small>Team B · example/sync #240</small></td>
+      <td><span class="badge draft">Draft</span></td>
+      <td class="age" title="2026-04-24T12:36:00+00:00">24m
+        <small>open</small></td>
+    </tr><tr data-team="1" data-state="approved">
+      <td>Record import status on the summary page<small>Team B · example/ledger #80</small></td>
+      <td><span class="badge approved">Approved</span></td>
+      <td class="age" title="2026-04-24T12:42:00+00:00">18m
+        <small>since review</small></td>
+    </tr><tr data-team="0" data-state="approved">
+      <td>Document catalog refresh limits<small>Team A · example/catalog #185</small></td>
+      <td><span class="badge approved">Approved</span></td>
+      <td class="age" title="2026-04-24T12:45:00+00:00">15m
+        <small>since review</small></td>
+    </tr></tbody>
+      </table>
+      <p id="empty" hidden>No items in this view.</p>
+    </section>
+    <aside>
+      <section class="panel">
+        <h2>Review load</h2><small>All teams · overdue and within target</small>
+        <section class="team">
+      <div class="between"><h3>Team A</h3><small>2 waiting</small></div>
+      <div class="bar" aria-hidden="true"><span class="late" style="flex:1"></span><span class="review" style="flex:1"></span></div>
+      <p>1 overdue · 1 blocked · 1 draft</p>
+    </section><section class="team">
+      <div class="between"><h3>Team B</h3><small>4 waiting</small></div>
+      <div class="bar" aria-hidden="true"><span class="late" style="flex:2"></span><span class="review" style="flex:2"></span></div>
+      <p>2 overdue · 1 blocked · 1 draft</p>
+    </section>
+      </section>
+      <section class="panel">
+        <h2>At handoff</h2>
+        <ol>
+          <li><b>Duty reviewer</b> picks up the oldest overdue PR during the next staffed window.</li>
+          <li><b>Team lead</b> names the decision owner, dependency and next check for each blocker.</li>
+          <li><b>Author</b> resolves feedback and requests another review when ready.</li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+  <details>
+    <summary>How to read the snapshot</summary>
+    <p>Filters apply only to the worklist. Needs action shows overdue reviews, blockers and changes requested.
+    The bars split each team's waiting reviews between overdue and within target.</p>
+    <p>Review age counts all hours from the latest review request or ready event, falling back to PR creation.
+    An approval or request for changes can end the wait. A comment alone keeps it open.
+    Use the 4h threshold for triage. It includes nights and weekends.</p>
+    <p>Blocked issues have one of these labels — blocked, status:blocked.
+    Their clock shows time since any update. The start of the blockage may be earlier or later.</p>
+  </details>
+  <footer>Synthetic examples only. Links are disabled.
+    Team totals describe work in progress. Keep individual evaluation separate.</footer>
+</main>
+<script>
+const rows = Array.from(document.querySelectorAll('tbody tr'));
+const team = document.querySelector('#team');
+const state = document.querySelector('#state');
+function update() {
+  let n = 0;
+  for (const row of rows) {
+    const matches = state.value === 'all' || row.dataset.state === state.value ||
+      (state.value === 'act' && ['late', 'blocked', 'changes'].includes(row.dataset.state));
+    row.hidden = !matches || (team.value !== 'all' && row.dataset.team !== team.value);
+    if (!row.hidden) n++;
+  }
+  document.querySelector('#count').textContent = n + ' of ' + rows.length + ' items';
+  document.querySelector('#empty').hidden = n !== 0;
+}
+team.addEventListener('change', update);
+state.addEventListener('change', update);
+document.querySelector('.filters').hidden = false;
+update();
+</script>
+</body></html>

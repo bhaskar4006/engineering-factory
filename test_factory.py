@@ -1,0 +1,177 @@
+"""Offline contract tests for the builder, independent decisions and publishing gates."""
+import base64
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch, MagicMock
+
+import factory as f
+
+
+class Harness(unittest.TestCase):
+    def setUp(self):
+        self.cfg = f.policy(f.ROOT / "pilot.json")
+        self.files = {n: (f.ROOT / n).read_text() for n in self.cfg["files"]}
+        self.files[f.SAMPLE] = 'def greet(name: str) -> str:\n    return f"Hello, {name}!"\n'
+        self.issue = {"title": "Blank names", "body": f.EXAMPLE, "state": "open",
+                      "labels": [{"name": "factory:ready"}]}
+        self.repo = {"full_name": self.cfg["repo"], "private": True}
+        self.branch = {"commit": {"sha": "base", "commit": {"tree": {"sha": "old"}}}}
+        self.writes = []
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.out = Path(self.folder.name) / "run"
+        self.changes = {f.SAMPLE: f.FIX}
+        proxy = patch.object(f, "api", side_effect=self.api)
+        proxy.start()
+        self.addCleanup(proxy.stop)
+        self.snap = f.snapshot(self.cfg, 1)
+
+    def api(self, repo, route, data=None):
+        self.assertEqual(repo, self.cfg["repo"])
+        if data:
+            self.writes.append((route, data))
+            return {"/git/trees": {"sha": "new"}, "/git/commits": {"sha": "commit"},
+                    "/git/refs": {}, "/pulls": {"draft": True, "head": {"sha": "commit"},
+                    "base": {"sha": "base"}, "html_url": "draft-url"}}[route]
+        if route.startswith("/git/blobs/"):
+            body = self.files[route.removeprefix("/git/blobs/")]
+            return {"encoding": "base64", "content": base64.b64encode(body.encode()).decode()}
+        if route.startswith("/pulls?"):
+            return []
+        return {"": self.repo, "/issues/1": self.issue, "/issues/2": {"state": "open"},
+                "/branches/main": self.branch,
+                "/git/trees/old?recursive=1": {"truncated": False, "tree": [
+                    dict(path=n, mode="100644", size=len(v), sha=n) for n, v in self.files.items()]}}[route]
+
+    def evidence(self):
+        with patch.object(f, "model", return_value={"pass": True, "reason": "ok"}) as model:
+            ev = f.assemble(self.cfg, self.snap, self.changes, self.out, host=True)
+            self.assertEqual(model.call_count, 2)
+            self.assertNotEqual(model.call_args_list[0].args[1], model.call_args_list[1].args[1])
+        return ev
+
+    def publish(self, ev, diff=None):
+        actual = (self.out / "change.diff").read_bytes()
+        with patch.object(f, "verify") as verify:
+            url = f.publish(self.cfg, ev, f.digest(ev), actual if diff is None else diff)
+            verify.assert_called_once()
+        return url
+
+    def test_draft_contract(self):
+        ev = self.evidence()
+        self.assertEqual(self.publish(ev), "draft-url")
+        self.assertEqual([r for r, _ in self.writes],
+                         ["/git/trees", "/git/commits", "/git/refs", "/pulls"])
+        self.assertEqual(self.writes[0][1]["base_tree"], "old")
+        self.assertEqual(self.writes[1][1]["parents"], ["base"])
+        self.assertEqual(self.writes[2][1]["ref"], "refs/heads/factory/issue-1")
+        self.assertTrue(self.writes[3][1]["draft"])
+        self.assertNotIn(f.FIX, self.writes[3][1]["body"])
+
+    def test_drift_and_stale_approvals(self):
+        ev = self.evidence()
+        with self.assertRaises(f.Stop):
+            f.publish(self.cfg, ev, "wrong", b"")
+        with self.assertRaisesRegex(f.Stop, "Diff changed"):
+            self.publish(ev, b"other")
+        self.issue["body"] += "\n"
+        with self.assertRaisesRegex(f.Stop, "Inputs changed"):
+            self.publish(ev)
+        self.issue["body"] = f.EXAMPLE
+        self.branch["commit"]["sha"] = "new-base"
+        with self.assertRaisesRegex(f.Stop, "Inputs changed"):
+            self.publish(ev)
+        self.assertFalse(self.writes)
+
+    def test_incomplete_or_simulated_evidence(self):
+        ev = self.evidence()
+        for mod in ({"mode": "demo"}, {"reviews": {}}, {"checks": ev["checks"][:2]}):
+            with self.assertRaises(f.Stop):
+                self.publish(ev | mod)
+        self.assertFalse(self.writes)
+
+    def test_wrong_but_plausible(self):
+        bad = f.FIX.replace("{name}", "{name.strip()}")
+        with self.assertRaisesRegex(f.Stop, "changed nonblank"):
+            f.verify(self.cfg, self.snap, {f.SAMPLE: bad}, True)
+
+    def test_no_tests(self):
+        with patch.object(f, "run_check", return_value=(0, "Ran 0 tests in 0s")):
+            with self.assertRaisesRegex(f.Stop, "No positive"):
+                f.verify(self.cfg, self.snap, self.changes)
+
+    def test_holdout_must_reproduce(self):
+        with patch.object(f, "run_check", side_effect=[(0, "Ran 1 test in 0s"), (0, "green")]):
+            with self.assertRaisesRegex(f.Stop, "base acceptance"):
+                f.verify(self.cfg, self.snap, self.changes)
+
+    def test_no_public_or_redirected_repo(self):
+        self.repo["private"] = False
+        with self.assertRaises(f.Stop):
+            f.snapshot(self.cfg, 1)
+        self.repo.update(private=True, full_name="other/project")
+        with self.assertRaises(f.Stop):
+            f.snapshot(self.cfg, 1)
+
+    def test_issue_gates(self):
+        for update in ({"labels": []}, {"state": "closed"}, {"pull_request": {}},
+                       {"labels": self.issue["labels"] + [{"name": "factory:hold"}]},
+                       {"body": f.EXAMPLE.replace("None", "#2")},
+                       {"body": "Team `b` · Planned files `elsewhere`\n" + f.EXAMPLE}):
+            with self.subTest(update=update), patch.dict(self.issue, update), self.assertRaises(f.Stop):
+                f.snapshot(self.cfg, 1)
+
+    def test_deps(self):
+        for invalid in ("None\n#1", "#1\n#3", "#0", "not yet", ""):
+            with self.assertRaises(f.Stop):
+                f.dependencies(f.EXAMPLE.replace("None", invalid))
+        self.assertEqual(f.dependencies(f.EXAMPLE.replace("None", "#8, #12")), [8, 12])
+
+    def test_path_policy(self):
+        for v in ("/abs", "../wrong", ".git/config", "a/.env", "src/key.pem", "a//b",
+                  "a/..", "src/credentials.json", "src/a\nb"):
+            self.assertFalse(f.safe(v))
+        for change in ({}, {"tests/a": "hello\n"}, {f.SAMPLE: self.files[f.SAMPLE]},
+                       {f.SAMPLE: "text"}, {f.SAMPLE: "x\n" * 300}):
+            with self.assertRaises(f.Stop):
+                f.validate(self.cfg, self.snap, change)
+
+    def test_reviewer_can_block(self):
+        responses = [{"pass": True, "reason": "ok"}, {"pass": False, "reason": "missing"}]
+        with patch.object(f, "model", side_effect=responses), patch.object(f, "verify", return_value=[]):
+            with self.assertRaisesRegex(f.Stop, "missing"):
+                f.assemble(self.cfg, self.snap, self.changes, self.out)
+        self.assertFalse((self.out / "evidence.json").exists())
+
+    def test_build_contract(self):
+        replacement = dict(path=f.SAMPLE, content=f.FIX)
+        with patch.object(f, "model", return_value={"files": [replacement]}) as model:
+            self.assertEqual(f.build(self.cfg, self.snap), self.changes)
+            self.assertNotIn(self.cfg["probe"], str(model.call_args))
+        with patch.object(f, "model", return_value={"files": [replacement, replacement]}):
+            with self.assertRaises(f.Stop):
+                f.build(self.cfg, self.snap)
+
+    def test_responses_request(self):
+        message = dict(type="message", content=[dict(type="output_text", text='{"pass":true}')])
+        response = MagicMock()
+        response.__enter__.return_value.read.return_value = json.dumps(dict(status="completed", output=[message]))
+        with patch.dict(f.os.environ, {"OPENAI_API_KEY": "test"}), patch.object(
+                f.urllib.request, "urlopen", return_value=response) as call:
+            self.assertTrue(f.model("example", "review", {}, {"pass": {"type": "boolean"}})["pass"])
+            data = json.loads(call.call_args.args[0].data)
+            self.assertFalse(data["store"])
+            self.assertNotIn("tools", data)
+            self.assertTrue(data["text"]["format"]["strict"])
+
+    def test_github_transport(self):
+        with patch.object(f.subprocess, "run", return_value=f.subprocess.CompletedProcess(
+                [], 0, stdout=b'{"sha":"ok"}')) as call:
+            api = Harness._original_api
+            self.assertEqual(api("owner/project", "/git/trees", {"a": 1})["sha"], "ok")
+            self.assertEqual(json.loads(call.call_args.kwargs["input"]), {"a": 1})
+            self.assertIn("POST", call.call_args.args[0])
+
+    _original_api = staticmethod(f.api)

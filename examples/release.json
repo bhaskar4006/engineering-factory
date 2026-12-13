@@ -1,0 +1,46 @@
+{
+  "release": "greeting-v1",
+  "teams": {"team-a": 1, "team-b": 1},
+  "items": [
+    {
+      "id": "blank-names",
+      "team": "team-a",
+      "title": "Greet visitors who supply an empty name",
+      "paths": ["examples/greeter/src/greeter.py"],
+      "depends_on": [],
+      "outcome": "Give visitors a friendly fallback when the name is blank. Keep the existing greeting API and tests unchanged.",
+      "acceptance": [
+        "Empty strings and whitespace-only strings return `Hello, Guest!`.",
+        "Ada still returns `Hello, Ada!`. Preserve every nonblank name exactly, including surrounding spaces.",
+        "Run the existing greeter tests and check the empty-name, whitespace and named-user journeys."
+      ],
+      "rollback": "The greeter owner reverts the change and checks the named-user journey."
+    },
+    {
+      "id": "walkthrough",
+      "team": "team-b",
+      "title": "Document the current named visitor journey",
+      "paths": ["examples/greeter/README.md"],
+      "depends_on": [],
+      "outcome": "Human-owned documentation. Give a new engineer one reproducible named-user check.",
+      "acceptance": [
+        "Include the command to run the existing tests from the greeter directory.",
+        "A teammate can reproduce the Ada greeting from a clean checkout."
+      ],
+      "rollback": "The documentation owner reverts the page if the example is misleading."
+    },
+    {
+      "id": "staging-check",
+      "team": "team-b",
+      "title": "Add a staging check for a visitor with no name",
+      "paths": ["examples/greeter/README.md"],
+      "depends_on": ["blank-names"],
+      "outcome": "Human-owned documentation. Extend the walkthrough with the newly verified fallback.",
+      "acceptance": [
+        "Record observed and expected greetings for a blank name and a padded nonblank name.",
+        "Capture inconsistent results as a follow-up issue before release."
+      ],
+      "rollback": "The documentation owner removes the fallback instructions if the code change is reverted."
+    }
+  ]
+}
