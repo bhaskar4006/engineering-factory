@@ -1,0 +1,15 @@
+{
+  "bounds": {"a": 2, "b": 2, "discounts": 2},
+  "initial": {"a": 0, "b": 0, "discounts": 0},
+  "actions": [
+    {"name": "A_reads_unused", "when": {"a": 0, "discounts": 0}, "set": {"a": 1}},
+    {"name": "B_reads_unused", "when": {"b": 0, "discounts": 0}, "set": {"b": 1}},
+    {"name": "A_skips_used", "when": {"a": 0, "discounts": 1}, "set": {"a": 2}},
+    {"name": "B_skips_used", "when": {"b": 0, "discounts": 1}, "set": {"b": 2}},
+    {"name": "A_applies", "when": {"a": 1}, "set": {"a": 2}, "add": {"discounts": 1}},
+    {"name": "B_applies", "when": {"b": 1}, "set": {"b": 2}, "add": {"discounts": 1}}
+  ],
+  "invariants": [
+    {"name": "AtMostOnce", "sum": ["discounts"], "max": 1}
+  ]
+}

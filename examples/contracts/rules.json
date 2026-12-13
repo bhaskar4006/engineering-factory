@@ -1,0 +1,13 @@
+{
+  "bounds": {"a": 2, "b": 2, "discounts": 2},
+  "initial": {"a": 0, "b": 0, "discounts": 0},
+  "invariants": [
+    {"name": "AtMostOnce", "sum": ["discounts"], "max": 1}
+  ],
+  "cases": [
+    {"name": "ValidA", "steps": ["A_reads_unused", "A_applies"], "expect": {"a": 2, "discounts": 1}},
+    {"name": "ValidB", "steps": ["B_reads_unused", "B_applies"], "expect": {"b": 2, "discounts": 1}},
+    {"name": "Retry", "steps": ["A_reads_unused", "B_reads_unused", "A_applies", "B_sees_existing"],
+     "expect": {"a": 2, "b": 2, "discounts": 1}}
+  ]
+}
