@@ -1,8 +1,12 @@
 # One change, three tabs
 
-Use the time while a build runs to answer one question that might change your fix. Keep edits in one folder, research in a second, and a previous release in view.
+**Define the outcome → Research + Build → Observe**
 
-For example, suppose a user wants a blank name to display “Guest”. The first fix looks simple. Could it change a name the user already saved?
+**Before opening tabs**, finish this sentence in the issue or chat. “A user can ___, ___ still works, and we’ll check it by ___.”
+
+For example, “Show Guest for a blank name, preserve saved names exactly, and try both cases after release.” If changing the stored name is still an open question, resolve it first. A clear, reversible fix can go straight to the test.
+
+**While you work**, use the three tabs below. Research can run alongside a build when the tasks are independent. If the answer could change the design, get it before coding.
 
 | Tab | What to do | When to stop |
 |---|---|---|

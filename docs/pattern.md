@@ -1,10 +1,12 @@
 # A simple way to check a change
 
+**Define the outcome → Research + Build → Observe**
+
 Take a change from a user's problem to a result someone else can check. You can do this with your usual editor, tests and release process. **No assistant, skills or new meeting required.**
 
 ## Try it on your next change
 
-1. **Name the outcome.** What should a person be able to do? Ask for one example if the answer would change the design.
+1. **Define the outcome.** What should a person be able to do? What must keep working? How will you check both after release?
 2. **Show the failure.** Reproduce it on the current version. Keep one example of something that already works.
 3. **Challenge the fix.** Try the smallest reversible change. Make one plausible mistake on purpose in a safe test. If the test stays green, improve the test.
 4. **Match review to risk.** Follow your team's rules. Get an independent engineer involved when a change could lose data, break a caller or be hard to undo.

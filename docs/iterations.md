@@ -21,7 +21,9 @@ For example, compare four ways to group a slow test suite. Keep the same workers
 
 ### Record your own results
 
-Choose **Compare your own experiments** on the page from `python3 start.py`. You can also open the [offline worksheet](../examples/research/worksheet.html) locally. It accepts measurements from any stack. Run the checks in your own environment first.
+Choose **Compare your own experiments** on the page from `python3 start.py`. The worksheet accepts measurements from any stack. Run the checks in your own environment first.
+
+**Opening it from GitHub?** The [worksheet file](../examples/research/worksheet.html) shows source code on GitHub. Choose **Download raw file**, save it as `worksheet.html` and open it in a browser. If you already have the repository, open `examples/research/worksheet.html` directly. No server or account is needed.
 
 1. Choose **Try sample data**. Four measurements cover only three options. The fastest one skipped a required check.
 2. Record **Smaller batches** at **215** with all checks passed. The fourth option meets the minimum. Choose it for a fresh test.
