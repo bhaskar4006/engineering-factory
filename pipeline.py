@@ -390,21 +390,29 @@ def main(argv=None):
         else:
             check(not (out / "index.html").exists(), "Use an empty report directory")
         total = args.cycles if args.watch else 1
-        for i in range(total):
-            if args.demo:
-                state = demo()
-            else:
-                state = observe(state, github, branches, args.pr, args.sha, args.limit, args.workers, args.feed)
-            state["config"] = config
-            save(path, json.dumps(state, ensure_ascii=True, indent=2))
-            save(out / "index.html", render(state, args.watch if i+1 < total else 0))
-            print("Open", out / "index.html", "•", state["updated"], flush=True)
-            for item in state["changes"]:
-                print(item["sha"][:10], item["status"], flush=True)
-            for error in state["errors"]:
-                print(error, file=sys.stderr)
-            if i+1 < total:
-                time.sleep(args.watch)
+        last_written = None
+        try:
+            for i in range(total):
+                if args.demo:
+                    state = demo()
+                else:
+                    state = observe(state, github, branches, args.pr, args.sha, args.limit, args.workers, args.feed)
+                state["config"] = config
+                save(path, json.dumps(state, ensure_ascii=True, indent=2))
+                last_written = state
+                save(out / "index.html", render(state, args.watch if i+1 < total else 0))
+                print("Open", out / "index.html", "•", state["updated"], flush=True)
+                for item in state["changes"]:
+                    print(item["sha"][:10], item["status"], flush=True)
+                for error in state["errors"]:
+                    print(error, file=sys.stderr)
+                if i+1 < total:
+                    time.sleep(args.watch)
+        except (KeyboardInterrupt, ValueError, TypeError, KeyError, RuntimeError, OSError):
+            # Stop reloading a dead monitor. Save only an already completed observation.
+            if last_written is not None and args.watch:
+                save(out / "index.html", render(last_written))
+            raise
         return 1 if state["errors"] or any(x["status"] == "Incomplete" for x in state["changes"]) else 0
 
 

@@ -16,6 +16,8 @@ Use Python 3.11 or later on Linux or macOS. Open the printed **index.html**. The
 |---|---|---|
 | Learn the workflow with a teammate | [20-minute lab](docs/onboarding.md) | Make a plausible fix fail, then preserve the behavior it broke. |
 | Develop in Claude Code | [Five project commands](docs/claude-code.md) | Draft a design, write an isolated candidate and ask a fresh agent to review evidence. |
+| Keep multiple tasks open | [Git worktrees](docs/worktrees.md) and [Herdr tabs](docs/herdr.md) | Use one branch per writer, with separate research, review and observation tabs. |
+| Verify the installation | [Release checks](docs/validation.md) | See which checks ran and reproduce a failed change. |
 | Run several changes | [Release planner](docs/release.md) and [parallel builds](docs/parallel.md) | Separate independent changes and stop when inputs overlap. |
 | Improve a slow build | [Research](docs/experiments.md) and [40 trials](docs/iterations.md) | Compare the original with a candidate on unseen data, including slow cases. |
 | Check a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Verify the actual merge revision, environment and outstanding reviews. |
@@ -42,6 +44,18 @@ Inside Claude Code, try one line at a time.
 
 To try `/factory-build demo hello-01`, first follow the [candidate lab](docs/claude-code.md#write-a-candidate-and-check-it) to reserve a fresh folder. Check its output separately in Docker. These commands use the interactive Claude session, with normal account charges or limits. No OpenAI key is needed. For an approved API-backed builder and reviewers, see the separate [Claude Code transport](docs/claude-transport.md).
 
+## Run two changes side by side
+
+In a Git clone, preview a workspace for a CSV export and an independent cost test. These commands create only the local report. They work without Herdr.
+
+```sh
+mkdir -p reports
+python3 worktrees.py plan examples/worktrees.json --repo . > reports/worktrees.json
+python3 herdr.py preview reports/worktrees.json
+```
+
+The layout has five tabs. **Research** compares approaches. **Build csv-export** and **Build cost-rounding** each use their own branch and working files. **Review** checks scope and tests. **Observe** follows the release. Use the [worktree instructions](docs/worktrees.md) to create the branches, then [open the reviewed layout](docs/herdr.md) or use normal terminal tabs. Starting shells launches no model or monitoring job. Git worktrees share repository metadata and permissions.
+
 ## Follow a push through deployment
 
 ```sh
@@ -51,6 +65,8 @@ python3 pipeline.py --repo OWNER/REPO --branch main --target production --watch 
 ```
 
 Open the output folder’s `index.html`. Pick a push, then **Open in separate tab** to pin the revision. Use `--pr 42` to follow a pull request through a squash or merge. The [tracker guide](docs/pipeline.md) explains direct commit selection, CI receipts and incomplete evidence. No service is started on installation.
+
+![Delivery tracker showing six example revisions and the failing test for PR 219](docs/images/delivery-tracker.png)
 
 ## Explore the included reports
 
@@ -95,7 +111,7 @@ Try trimming **every** name. The named greeting still passes, but the padded-nam
 | Generate a candidate for an approved issue | `factory.py plan`, then `build` | Read GitHub, submit scoped data to the chosen provider, write local evidence |
 | Get a change into the review queue | `factory.py draft` | Revalidate the inputs, run checks again, create a branch and draft PR |
 | Iterate against an approved function design | [agent.py](docs/agent.md) | Up to three proposals, followed by separate tests and reviews. No remote writes |
-| Run independent approved builds | [parallel.py](docs/parallel.md) | Check conflicts, isolate outputs and cap concurrent work and model requests |
+| Run independent approved builds | [parallel.py](docs/parallel.md) | Check conflicts, isolate outputs and cap concurrent work and factory invocations |
 | Follow a push or PR into an environment | [pipeline.py](docs/pipeline.md) | Read-only per-change workstreams with commit-specific evidence and observed transitions |
 | Test a numerical optimization | [research.py](docs/experiments.md), [iterate.py](docs/iterations.md) | Offline solver comparison and adaptive 40-trial search. Optional paid proposals in research.py |
 | Review costs and evidence for autonomy | [cost.py](docs/cost.md), [readiness.py](docs/readiness.md) | Reconcile recorded usage, flag missing data and test agreed promotion criteria |
@@ -119,6 +135,16 @@ Keep credentials, actual plans, customer data, internal URLs, snapshots and sens
 - [Agent design choices](docs/agent-references.md) explain when to use a specialist tool and how the design gate and experiment loop draw on Helmick and Karpathy.
 - [The 40-round ledger](examples/iterations/ci/rounds.csv) records the selected and rejected strategies. The strongest candidate regressed under accurate estimates. Read the [sensitivity analysis](docs/iterations.md) before considering a shadow trial.
 - For large projects use approved CI, your existing human review and the release process for the whole service. A small fixture cannot predict a team's savings, defect rate or staffing needs.
+
+## Verify your setup
+
+```sh
+python3 verify.py
+# Optional when Claude Code and the reviewed Docker image are installed
+python3 verify.py --claude --docker
+```
+
+The [validation guide](docs/validation.md) distinguishes native tool checks, synthetic scenarios and live read-only observations. The default suite needs Git. The Docker exercise must both accept the right patch and reject a wrong one.
 
 ## Design and maintenance
 

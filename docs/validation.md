@@ -1,0 +1,42 @@
+# Verify your installation
+
+Run these checks on a trusted copy before the first exercise, after updates and whenever you change a release check. The default requires Python 3.11+ and a recent Git on Linux or macOS. It uses temporary repositories. It neither signs in to a provider nor starts a service.
+
+```sh
+python3 verify.py
+python3 -m unittest -v test_pipeline test_tracker_github
+```
+
+The first command prints a result for each group. **SKIPPED** means that optional dependency has not been verified. A failed requested check returns a nonzero exit. For a full test name and traceback, run `python3 -m unittest discover -v`.
+
+## Check the components you actually use
+
+| Command | Prerequisite | What success establishes |
+|---|---|---|
+| `python3 verify.py --claude` | A trusted native Claude Code CLI on PATH | Claude's strict validator accepts both project directories. No provider prompt is sent. |
+| `python3 verify.py --docker` | Docker running with the reviewed [pinned image](../pilot.json) already present | A correct greeter patch passes. A tempting edit that trims valid names fails for the intended reason. |
+| `python3 verify.py --claude --docker --json` | Both dependencies | Prints the combined result, including timings. Keep any saved diagnostics private. |
+| `python3 worktrees.py plan examples/worktrees.json --repo .` | A Git clone with local main | Resolves real paths and a base revision. Preview the [Herdr layout](herdr.md) separately before opening it. |
+
+If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
+
+## What the release checks covered
+
+These results describe the tested examples. Repeat the relevant checks on your own installation.
+
+| Surface | What ran | What still requires your service |
+|---|---|---|
+| Python and Git | The offline suite, including temporary Git repositories, overlapping work detection, branch drift, repeated tasks and failed approvals. | Actual repository rules, service dependencies and supported tool versions. |
+| Docker | Network-disabled checks of a correct and an incorrect patch, plus the three-proposal agent rehearsal. | Independently reviewed image contents, real tests, CI containment and integration contracts. |
+| Claude Code 2.1.346 | Strict validation. The native CLI loaded five commands against an isolated local response fixture. The writing command had Read and Write. The other commands had Read. The headless adapter received only the structured output tool. | Live model quality, billing, retention, account permissions and organization settings. |
+| Build to draft | Two concurrent factory builds plus a design-gated build used the real CLI and Docker with local simulated provider and GitHub responses. The checks covered usage recording, both reviews, the draft request and the resulting tracking command. | Live access, model decisions, branch permissions, Actions triggered on push and human approval. |
+| Herdr 0.9.5 on Linux | A disposable local session opened five tabs for two synthetic worktrees. Repeating the request reused the verified workspace. | Your shell startup scripts, local session and machine configuration. |
+| Delivery tracker | Live read-only observations of a GitHub Pages success, a merged PR with no corresponding release record and pushes without CI. Synthetic tests cover stale results, failures, retries, competing reports and incomplete evidence. | Your deployment provider, artifacts, rollout stages, alert thresholds and customer journey. |
+| Browser | Checked filters, pinned tabs, reload behavior and narrow screens. Synthetic examples were served on loopback where local file URLs were restricted. | Your browser's treatment of downloaded HTML and your data-sharing rules. |
+| Research | [Forty distinct scheduling policies](iterations.md), holdout checks and a [controlled comparison](comparison.md) of two local test harnesses. | Effects on your real costs, waiting time, quality and delivery outcomes. |
+
+No live paid model, remote issue creation, PR publication, merge or deployment was needed for these checks. A local result cannot authorize a release.
+
+## Teach by reproducing failure
+
+Have the reviewer write down the expected outcome for a blank name, a padded name and a nonbreaking space. Give the author only the public requirements. Run the [pair exercise](onboarding.md). Ask the reviewer to explain how a patch could satisfy a weak test and still harm a user. End with one observed failure, a reproducible repair, and an explicit list of risks left to staging.

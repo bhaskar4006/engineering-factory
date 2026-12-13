@@ -323,7 +323,8 @@ def _checks(repo, sha, covered):
             else:
                 key = f"orphan:{suite_id or ident}:{name}"
         else:
-            key = f"check:{_id(app['id'])}:{name}"
+            # The same app can run distinct suites with identical check names.
+            key = f"check:{_id(app['id'])}:{suite_id or ident}:{name}"
         if key not in latest or ident > latest[key]["id"]:
             created = _time(row.get("started_at") or row.get("created_at") or row["completed_at"])
             current = _time(row["completed_at"]) if row.get("completed_at") else created

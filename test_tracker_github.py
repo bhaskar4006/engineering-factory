@@ -172,7 +172,7 @@ class TrackerGitHubTests(unittest.TestCase):
         self.assertEqual(result["errors"], [])
         self.assertEqual({r["key"]: r["state"] for r in result["runs"]}, {
             "workflow:5:push:main": "failure", "workflow:5:pull_request:main": "success",
-            "workflow:77:push:main": "pending", "check:44:Build": "success"})
+            "workflow:77:push:main": "pending", "check:44:1010:Build": "success"})
         self.assertEqual(result["runs"][0]["attempt"], 2)
         self.assertEqual(result["runs"][0]["created"], TIME)
         self.assertTrue(all(r["url"].startswith("https://github.com/") for r in result["runs"]))
@@ -212,7 +212,7 @@ class TrackerGitHubTests(unittest.TestCase):
         info = self.inspect(runs(action()), checks(check()), [], legacy_page=page)
         self.assertEqual(info["errors"], [])
         self.assertEqual({r["key"]: r["state"] for r in info["runs"]}, {
-            "workflow:5:push:main": "success", "check:44:Build": "success",
+            "workflow:5:push:main": "success", "check:44:1010:Build": "success",
             "status:build": "failure", "status:external": "pending"})
         self.assertIn(f"commits/{HEAD}/status?", self.api.call_args.args[0])
 
@@ -226,6 +226,12 @@ class TrackerGitHubTests(unittest.TestCase):
                 info = self.inspect(runs(), checks(), [deployment()], [status()], legacy_page=page)
                 self.assertTrue(info["errors"])
                 self.assertNotIn("PRIVATE", json.dumps(info))
+
+    def test_same_check_name_in_two_external_suites_cannot_hide_failure(self):
+        first = check(10, check_suite=dict(id=600), conclusion="failure")
+        second = check(11, check_suite=dict(id=601))
+        result = self.inspect(runs(), checks(first, second), [])
+        self.assertEqual({r["state"] for r in result["runs"]}, {"failure", "success"})
 
     def test_normalized_states(self):
         for raw, expected in [

@@ -30,6 +30,7 @@ Expect a review that labels simulated judgments, a dated synthetic snapshot, an 
 Use a fresh Claude session if you previously opened withheld scenarios or unrelated material. The demo task uses the [synthetic design](../examples/design.json) and [greeter policy](../pilot.json). In a second terminal at the same root, reserve a **new** directory. Confirm `runs/` is trusted and free of symlinks. Stop if the ID already exists and choose a fresh ID instead.
 
 ```sh
+mkdir -p runs
 mkdir -m 700 runs/hello-01
 ```
 
@@ -54,6 +55,12 @@ If the check fails, keep the failure for a person to inspect. Do not relax the e
 ```
 
 The trusted baseline should pass regression and fail the new acceptance case for the expected reason. The proposed code should pass both. Only declared editable files from the candidate are covered. Local evidence cannot authorize a factory draft. An independent human reviews the full change and the user journey.
+
+## Use more than one Claude terminal
+
+Preview the [Git worktree plan](worktrees.md) before opening [Herdr tabs](herdr.md). Reserve one editable worktree for each change. Check `git status --short --branch` in each tab before starting a Claude session. Each worktree contains the tracked skills from its starting commit. A different project's worktree may lack them. Keep these skills in a trusted factory checkout and follow the private baseline flow below for that case.
+
+Use the Research tab for a bounded question and the Review tab to challenge a saved result. The three shared tabs start in the original checkout, so they do not see uncommitted files from other worktrees. For an evidence review, start a fresh session in the worktree containing the relevant relative `runs/` path. Use the Observe tab for `pipeline.py` and open separate browser tabs for the revisions you want to follow. Give each run a fresh ID. Keep high-risk work and all release decisions with the responsible people.
 
 ## Use a private project
 

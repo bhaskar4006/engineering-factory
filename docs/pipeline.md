@@ -17,6 +17,8 @@ Open **reports/tour/index.html** in a browser. Or download and open [the ready-m
 3. Clear the filter. Look at **Waiting**. The staging deployment succeeded. The production gate still needs its owner. A successful build alone gives no evidence of deployment.
 4. Compare **No evidence** with **Failed**. The first needs a source or correlation check. The second has an observed failure to investigate. The example uses synthetic records throughout.
 
+If a managed browser blocks downloaded HTML, use an approved local viewer. For the synthetic example alone, you can run `python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/pipeline`, visit `http://127.0.0.1:8000/demo.html` and stop the server with Ctrl+C when finished. Keep live and private reports out of that directory.
+
 ## Watch one real change
 
 Use an approved GitHub.com identity with read access to repository metadata, contents, pull requests, Actions, checks, commit statuses and deployments. Confirm the repository and environment. Keep the output on a private local disk. Substitute real values for the uppercase placeholders and the sample number.

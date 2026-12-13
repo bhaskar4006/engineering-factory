@@ -311,6 +311,14 @@ class Receipts(unittest.TestCase):
         self.assertIn("refresh=0", text)
         self.assertEqual((self.out / "state.json").stat().st_mode & 0o777, 0o600)
 
+    def test_keyboard_interrupt_leaves_last_report_static(self):
+        with patch("pipeline.time.sleep", side_effect=KeyboardInterrupt), redirect_stdout(StringIO()):
+            with self.assertRaises(KeyboardInterrupt):
+                p.main(self.args + ["--watch", "90", "--cycles", "2"])
+        html = (self.out / "index.html").read_text()
+        self.assertIn("refresh=0", html)
+        self.assertEqual(html, p.render(json.loads((self.out / "state.json").read_text())))
+
     def test_mixing_snapshots_refused(self):
         with redirect_stdout(StringIO()):
             p.main(self.args)
