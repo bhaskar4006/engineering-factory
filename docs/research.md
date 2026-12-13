@@ -1,5 +1,7 @@
 # Choosing a software factory
 
+[Research appendix](appendix.md) · [Developer quickstart](../README.md)
+
 **Start with a small, supervised GitHub workflow.** Keep issue ownership, code review and the final merge in the systems engineers already use. Let an agent attempt a reversible change. Give a second reviewer the acceptance criteria, the actual diff and a way to challenge it. The most valuable investment is usually a fast, trustworthy way to tell whether the result works. Test that premise locally.
 
 This recommendation draws on primary sources and upstream code inspection. No vendor was benchmarked head to head. The [repository README](../README.md) describes what the included software enforces.
@@ -54,7 +56,7 @@ team,pair,ticket_alias,assigned_workflow,status,manual_takeover,elapsed_min,auth
 [karpathy]: https://github.com/karpathy/autoresearch
 [gh]: https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/kick-off-a-task
 [symphony]: https://github.com/openai/symphony
-[spec]: https://github.com/openai/symphony/blob/main/SPEC.md
+[spec]: https://github.com/openai/symphony/blob/be10a1b79df723d6d7612b5651c8522704dafb2e/SPEC.md
 [field]: https://www.microsoft.com/en-us/research/publication/the-effects-of-generative-ai-on-high-skilled-work-evidence-from-three-field-experiments-with-software-developers/
 [metr]: https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/
 [follow]: https://metr.org/blog/2026-02-24-uplift-update/

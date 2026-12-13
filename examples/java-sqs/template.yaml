@@ -1,0 +1,11 @@
+# Review only. This SAM fragment belongs under an existing function's Properties.
+# OrdersQueue is an illustrative standard AWS::SQS::Queue resource.
+Events:
+  Orders:
+    Type: SQS
+    Properties:
+      Queue:
+        Fn::GetAtt: [OrdersQueue, Arn]
+      BatchSize: 3
+      FunctionResponseTypes:
+        - ReportBatchItemFailures

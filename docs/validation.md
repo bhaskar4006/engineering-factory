@@ -22,6 +22,19 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
+## Portable skills
+
+From the Factory root, run `python3 -m unittest -v test_portable`. The checks use temporary projects. They cover setup conflicts, a repeated install, link and path restrictions, interrupted writes, the three clients' instruction formats and the Kiro guide's explicit permissions. The optional local `--scope` check reads the selected files separately. It cannot control a model’s future reads.
+
+| Check | What ran | What remains |
+|---|---|---|
+| Codex | Installed the three project skills in a temporary Java project with no Factory docs. The native CLI selected the requested instructions in three separate sessions. A plain question selected none. | The local provider returned fixed responses. Verify actual model behavior under your policies. |
+| Claude Code | Both installed directories passed strict validation. In an isolated Java project the native CLI used a local test provider. The provider requested the two selected files and received their contents. The project stayed unchanged. | This tests the requested reads and transport. It cannot show how often a live model chooses the right files. |
+| Kiro | The [Agent Skills reference validator](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref) accepted all seven definitions and the installed three. Kiro CLI 3.10.2 identified the guide as V3-only in an offline upgrade dry run. | Full agent validation and chat require sign-in. No signed-in Kiro session or IDE test was run. Automatic selection is client-controlled. |
+| Java and AWS | Corretto 17 and OpenJDK 21 ran the [SQS model](../examples/java-sqs/README.md). A missing setting lost B. A separate offline SAM translation verified the event mapping with and without that setting. Selected [public sample files](appendix.md) passed path and text checks. | No live AWS service, throughput, delivery guarantee or cloud bill was evaluated. |
+
+For a signed-in Kiro acceptance check, run `kiro-cli agent validate --path .kiro/agents/factory-guide.json` in the trusted checkout. Select the guide, check the three commands, and try the [two prompts](kiro.md) in separate fresh sessions. The first should ask for no file reads. The second should request only the two named files. Decline any other access. A normal greeting should cause no Factory task, file access or edits.
+
 ## What the release checks covered
 
 These results describe the tested examples. Repeat the relevant checks on your own installation.

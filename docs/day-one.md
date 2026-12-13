@@ -1,39 +1,73 @@
-# Use the factory on your next change
+# Use three skills in your own project
 
-You can keep your language, test runner and repository. The factory is a separate trusted checkout. A small fix needs a convincing example and the existing release process. Bring in another tool when it answers a real question.
+**Keep your application where it is.** A skill is a short set of instructions for your coding assistant. Install the questions, research and design skills together, then use just the one you need.
 
-## A developer's first change
+## 1. Add them once
 
-Say a customer asks for blank names to show “Guest.” Before coding, write the input and expected output for one failure and one thing that must keep working.
+Use Python 3.11+ on Linux or macOS. Start in the Engineering Factory folder.
 
-| Input | Intended result | What this catches |
-|---|---|---|
-| Three spaces | “Guest” | Checking only empty strings |
-| A name with leading and trailing spaces | The original spaces and name | Calling trim on every name |
+<details>
+<summary>Need a copy first?</summary>
 
-If the second row is debatable, ask the product owner whether names are display text or normalized identity. The answer changes the implementation. Save it with the project test. If a shared package changes, [identify direct callers](catalog.md) and agree on the [compatibility example](spec.md) before parallel edits.
-
-## Follow one real branch
-
-Stay in the factory checkout for these two optional Git commands. Set `PROJECT` to your working checkout. On a fresh branch at the agreed starting commit, record the base **before** editing. If work has started, get the reviewed branch point instead. Keep its full SHA with your task.
+In a terminal, open the folder containing your application and run
 
 ```sh
-PROJECT=/path/to/your/project
-BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$PROJECT" rev-parse --verify HEAD)
+git clone https://github.com/bhaskar4006/engineering-factory.git
+cd engineering-factory
 ```
 
-1. Reproduce the failure in the project. Check that the other case already passes. Verify the test names and count. A setup failure or an empty suite cannot prove a product bug.
-2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout. Already produce JUnit XML? [Compare your reports](junit.md) or try [one Go service with a TypeScript client](../examples/welcome/README.md).
-3. After testing and committing in the project, open the [commit comparison](change.md) if a reviewer needs the context. Reuse the saved base to include the full branch.
+</details>
 
-   ```sh
-   python3 -B change.py --repo "$PROJECT" --base "$BASE_SHA" --details
-   ```
+In **both** terminal commands replace `../orders` with your existing application folder and `claude` with `codex`, `kiro` or `all` if needed.
 
-   Check both printed revisions. Only committed changes appear. Comparing just the latest commit can hide an earlier change to the service. A [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. The automated writer covers a constrained Python change.
+**Preview** the changes. This command only lists files.
 
-4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
-5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
+```sh
+python3 -IB skills.py ../orders --client claude
+```
+
+Check the project path. `ADD` means a new file and `SAME` means the file is already there. If the paths look right, **install** the missing files with other writers paused.
+
+```sh
+python3 -IB skills.py ../orders --client claude --install
+```
+
+Expect `Added 6 files` on a clean Claude Code or Codex project, 4 for Kiro and 16 for all three. Repeating the command adds zero. A conflict stops setup. [Resolve it without replacing local files](portable.md). Existing settings, project instructions and hooks stay in place.
+
+## 2. Ask one useful question
+
+Open **your application folder** in a fresh session. Type `/` in Claude Code or Kiro, or `$` in Codex. Pick one skill in chat. If you can't find it, [check the installation](portable.md#what-gets-copied).
+
+| If you're asking… | Try this in chat |
+|---|---|
+| What haven't we decided? | `/factory-grill Should successful orders ever run twice?` |
+| What should I measure? | `/factory-research Our Java worker retries the whole batch. How can we detect lost orders?` |
+| What do we intend to build? | `/factory-design Retry failed orders only. Keep one write per order. Preserve the API.` |
+
+In Codex the first command begins with `$factory-grill`. Give each command the relevant facts. Text questions ask for no file reads. If a single test settles the question, go straight to the test.
+
+### Research a specific file
+
+Use one to three small UTF-8 files (24 KiB each at most). Check each entire path for links and confirm your model may receive the contents. Substitute real project-relative filenames. Use `$factory-research` in Codex.
+
+```text
+/factory-research files src/Orders.java template.yaml -- What happens if only the Java handler changes?
+```
+
+Expect evidence from both files, an alternative, a test that could prove it wrong and a reason to stop. Missing context should remain explicit. [Try a complete example](../examples/java-sqs/README.md) or [check file selection](portable.md).
+
+## 3. Take the result to review
+
+Use your normal editor and project tests. Put the example, the result and one uncertainty in your pull request. For the [Java exercise](../examples/java-sqs/README.md), that might read as follows.
+
+> B fails once. Retrying only B preserves three orders in four attempts. Disabling partial retries loses B. Please test a second delivery and confirm the deployed setting.
+
+Follow [your review rules](review.md). After the next push [follow the release](pipeline.md) and verify the customer outcome with the owner.
+
+[Claude Code](claude-code.md) · [Codex](codex.md) · [Kiro](kiro.md) · [Setup and privacy](portable.md) · [All tools](tools.md)
+
+<details>
+<summary>Optional exercise with a local Python example</summary>
 
 ## Practice the local test in five minutes
 
@@ -72,17 +106,31 @@ def greet(name: str) -> str:
 
 Run `python3 -B -m unittest discover -s tests -v` again and check for three named passes. Return to the factory with `cd -`. A successful factory demo describes its own fixture. Only the tests in your project can tell you about your change. Keep untrusted code in your approved execution environment.
 
-## Work in parallel only where it helps
+</details>
 
-| Lane | Work | Stop or hand off |
-|---|---|---|
-| Author | One branch and [worktree](worktrees.md) for the smallest reversible slice | Return the diff, test evidence and remaining risks |
-| Researcher | A separate read-only question, such as how callers treat whitespace | Return one counterexample or a bounded measurement. Stop when the decision is clear |
-| Peer | Independently check the interface or a failure path using the reviewed revision | Ask for a specific failing case or confirm evidence under project rules |
-| Release owner | Keep [one tab per observed push](pipeline.md) | Confirm the actual merge revision, target and customer outcome or escalate missing evidence |
+<details>
+<summary>Optional Git commands to review an entire branch</summary>
 
-Use ordinary terminal tabs or [Herdr](herdr.md). Never give two writers the same checkout. A shared migration, lockfile or interface is a reason to sequence the work. Keep the worktree and resource budget small until you know the bottleneck.
+## Follow one real branch
 
-## Use a skill when you want a second context
+Stay in the factory checkout for these two optional Git commands. Set `PROJECT` to your working checkout. On a fresh branch at the agreed starting commit, record the base **before** editing. If work has started, get the reviewed branch point instead. Keep its full SHA with your task.
 
-In the trusted factory checkout, invoke **one** command directly. For example, run `$factory-grill` in [Codex](codex.md) or `/factory-grill` in [Claude Code](claude-code.md) and describe the disputed examples. Give it reviewed, minimal context. The other six skills are independent choices, including a fresh peer critique on request. Nothing runs on save or commit. If another tool adds friction, drop it and keep the test.
+```sh
+PROJECT=/path/to/your/project
+BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$PROJECT" rev-parse --verify HEAD)
+```
+
+1. Reproduce the failure in the project. Check that the other case already passes. Verify the test names and count. A setup failure or an empty suite cannot prove a product bug.
+2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout. Already produce JUnit XML? [Compare your reports](junit.md) or try [one Go service with a TypeScript client](../examples/welcome/README.md).
+3. After testing and committing in the project, open the [commit comparison](change.md) if a reviewer needs the context. Reuse the saved base to include the full branch.
+
+   ```sh
+   python3 -B change.py --repo "$PROJECT" --base "$BASE_SHA" --details
+   ```
+
+   Check both printed revisions. Only committed changes appear. Comparing just the latest commit can hide an earlier change to the service. A [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. The automated writer covers a constrained Python change.
+
+4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
+5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
+
+</details>

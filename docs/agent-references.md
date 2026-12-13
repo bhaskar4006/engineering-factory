@@ -1,5 +1,7 @@
 # Choosing how agents build a change
 
+[Research appendix](appendix.md) · [Developer quickstart](../README.md)
+
 **Combine a short design review, a fresh builder and an independently owned acceptance check.** Use a separate, fixed-budget experiment when several implementations satisfy the contract and you can objectively compare them. Save the cost of an experiment when there is one straightforward fix.
 
 The five projects below solve different parts of the problem. We inspected their published instructions and source code at the linked revisions. This comparison makes no claim about relative speed or success rates. None is a required dependency of the pilot.
@@ -28,7 +30,7 @@ The following are suggested responsibilities. The [runbook](runbook.md) and [par
 
 Team A owns a service that returns display names. Team B owns a client that caches them. A request to show “Guest” for blank names leaves one important decision open. Should the API change its stored value, or should only the client change its display?
 
-Choose display-only when existing clients must keep the original data. Have the service owner supply unchanged responses for a nonbreaking space, a padded name and a missing field. Give the client builder just the rendering change. The integration reviewer should exercise a cached response from the previous version and confirm that no normalized name is written back. One test at that boundary can be more valuable than another generated patch. The [local comparison](comparison.md) illustrates the narrower whitespace problem with eight implementations.
+Choose display-only when existing clients must keep the original data. Have the service owner supply unchanged responses for a nonbreaking space, a padded name and a missing field. Give the client builder just the rendering change. The integration reviewer should exercise a cached response from the previous version and confirm that no normalized name is written back. One test at that boundary can be more valuable than another generated patch. The [local comparison](comparison.md) illustrates the narrower whitespace problem with ten implementations, eight of them faulty.
 
 [design]: https://github.com/mikehelmick/design-process/blob/fee6100520cc448717dd8fb405404d0c8c17c25c/skills/design/SKILL.md
 [build]: https://github.com/mikehelmick/design-process/blob/fee6100520cc448717dd8fb405404d0c8c17c25c/skills/build/SKILL.md

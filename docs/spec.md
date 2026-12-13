@@ -1,11 +1,11 @@
 # When a change crosses a package boundary
 
-**Skip this workflow for a straightforward fix within a known contract.** A short issue, one counterexample, normal tests and the project's review rules usually suffice. If two engineers disagree about the expected outcome, ask the first question that changes the implementation. Stop asking when the answer and the test are clear.
+**Skip this workflow for a straightforward fix within a known contract.** A short issue, one counterexample, normal tests and the project's review rules usually suffice. If your team already uses a [Kiro Spec](kiro.md), keep the decision there. If two engineers disagree about the expected outcome, ask the first question that changes the implementation. Stop asking when the answer and the test are clear.
 
 | Situation | Smallest useful next step |
 |---|---|
 | A well-understood, reversible fix | Test the missing behavior and one thing that must stay the same. Use the [local check](onboarding.md) if it fits. |
-| The request is ambiguous | Ask one question directly, or use `$factory-grill GOAL` in [Codex](codex.md) or `/factory-grill GOAL` in [Claude Code](claude-code.md). Record the owner's actual decision. |
+| The request is ambiguous | Ask one question directly, or use `$factory-grill GOAL` in [Codex](codex.md) or `/factory-grill GOAL` in [Claude Code](claude-code.md) or [Kiro](kiro.md). Record the owner's actual decision. |
 | A shared contract changes | Check who calls it. Agree on a compatibility check for each direct caller. Use this optional packet to track a small compatible slice. |
 | A migration changes persistent data, identity, money or public compatibility | Ask the responsible engineers to design and approve stages, monitoring and recovery. The bounded implementation agent declines irreversible work. |
 
@@ -51,7 +51,7 @@ The map skill can read an inspected, limited context packet from either workflow
 
 ## Prepare a real change
 
-Keep private artifacts outside public version control. Follow the [design guide](agent.md) and [catalog guide](catalog.md). Set the catalog's package revision to the actual Git base. A [discovery draft](discovery.md) needs a human to supply owners, contracts and missing runtime relationships. Keep one authoritative specification. If your team already uses OpenSpec or Spec Kit, reference its decision from the short answers and reuse the same tests.
+Keep private artifacts outside public version control. Follow the [design guide](agent.md) and [catalog guide](catalog.md). Set the catalog's package revision to the actual Git base. A [discovery draft](discovery.md) needs a human to supply owners, contracts and missing runtime relationships. Keep one authoritative specification. Link the existing decision from the short answers and reuse the same tests.
 
 ```sh
 # Substitute your trusted paths and package ID.

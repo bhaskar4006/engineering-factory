@@ -26,6 +26,11 @@ PYTHON = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
 GO = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~-]*(?:/[A-Za-z0-9][A-Za-z0-9._~-]*)*")
 OWNERS = (".github/CODEOWNERS", "CODEOWNERS", "docs/CODEOWNERS")
 MANIFESTS = {"package.json": "npm", "pyproject.toml": "python", "go.mod": "go"}
+REVIEW_SEPARATELY = {
+    "go.work", "Cargo.toml", "pom.xml", "setup.py", "setup.cfg",
+    "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts",
+    "cdk.json", "samconfig.toml", "samconfig.yaml", "samconfig.yml",
+}
 MAX_REPOS = 16
 MAX_TREE = 16 * 1024 * 1024
 MAX_FILES = 300
@@ -212,7 +217,7 @@ def inspect_repo(root, commit, budget):
         parts = name.split("/")
         filename = parts.pop()
         if filename not in MANIFESTS:
-            if filename in ("go.work", "Cargo.toml", "pom.xml", "setup.py", "setup.cfg", "build.gradle"):
+            if filename in REVIEW_SEPARATELY:
                 gaps["other build or workspace file, verify separately"] += 1
             continue
         if mode not in ("100644", "100755") or kind != "blob":

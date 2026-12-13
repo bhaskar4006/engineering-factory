@@ -1,5 +1,7 @@
 # Choosing a requirements workflow and a repository map
 
+[Research appendix](appendix.md) · [Developer quickstart](../README.md)
+
 **Start with one consequential question, an example that would fail today and an example that must keep working.** Keep a living specification for shared behavior. Add a plan across repositories only when the change crosses an ownership, compatibility or release boundary. These are design recommendations drawn from the linked sources. The factory can use the practices without installing the tools.
 
 ## Interview for decisions

@@ -1,0 +1,47 @@
+# Project setup and privacy
+
+[First change](day-one.md) · [Source for the installer](../skills.py)
+
+## What gets copied
+
+Run the installer from a trusted Factory checkout. First omit `--install` to see the file list. Replace `../orders` with an **existing application directory** and keep it stable during setup.
+
+| Terminal command | Project files added |
+|---|---|
+| `python3 -IB skills.py ../orders --client claude --install` | Three `.claude/skills` folders and three agents in `.claude/agents` |
+| `python3 -IB skills.py ../orders --client codex --install` | Three `.agents/skills` folders, each including an explicit-invocation policy |
+| `python3 -IB skills.py ../orders --client kiro --install` | Three `.kiro/skills` folders and the optional `factory-guide` agent |
+| `python3 -IB skills.py ../orders --client all --install` | All 16 files above |
+
+No project build or model call runs during setup. You can use the three commands in a project without a Factory checkout afterward. No application runtime, test framework or AWS credential is required for the skills themselves.
+
+- **Repeat or update.** Identical files show `SAME`. Compare a conflict with your local copy and merge deliberately. The installer never upgrades existing content. It checks the listed locations, not every plugin or user-level alias.
+- **Share or remove.** Review the diff, keep the [MIT notice](../LICENSE) with redistributed copies and follow the project's own review process. To retire the skills, revert your installation commit or remove only the files you added. Leave unrelated settings and folders intact.
+- **If commands are missing.** Reopen the trusted root where you installed them. Confirm the hidden folders are present, check the selected skill path and respect managed restrictions. A different branch or worktree needs the same reviewed files.
+
+## Control the input
+
+The question-only path asks for no tools. For more evidence, select **one to three** small UTF-8 text files that your organization allows this model to read. Check the whole path for links and the content for credentials, customer data, raw logs or withheld tests. Your client can include previous messages, project instructions and other context. Start fresh in an approved workspace. Skill instructions are guidance, not a sandbox.
+
+Optional local check from the Factory folder, using the bundled example
+
+```sh
+python3 -IB skills.py . --scope examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml
+```
+
+It checks paths, regular files, the 24 KiB limit per file and text encoding. It prints a prompt suffix without the file contents. It cannot certify confidentiality. It rejects hidden paths, links, some sensitive names and complex filenames. Use a reviewed excerpt for large files or unusual paths. Keep the question on one line after ` -- `.
+
+## Change the evidence for your stack
+
+| Project | Choose together | What to ask |
+|---|---|---|
+| Java with Maven or Gradle | Handler and a matching test or build file | Does the existing test cover a second delivery? |
+| AWS Lambda and SQS | Handler and relevant SAM or CDK source | Will the queue integration honor a per-message failure? |
+| Go and TypeScript | Provider and client tests | Can an older client handle this response? |
+| Another stack | One public interface and a test | Which behavior could a seemingly faster change break? |
+
+Use the project’s actual test runner separately. Skill selection neither executes the test nor observes a live environment. Compare [JUnit output](junit.md) if your runner produces it. The numerical [research program](experiments.md) is a separate tool for scheduling CI checks.
+
+## One light check before a shared pilot
+
+A team can record this in the existing ticket. Pick one owner, permitted inputs, a spending limit and a stop rule. For example, the orders team allows two synthetic files, one research question and ten minutes of local checks. Stop on a missing or duplicate write. Host permissions and billing controls enforce access and spend. The prompt cannot enforce either.

@@ -47,7 +47,7 @@ Use [parallel.py](parallel.md) for batches of independent one-attempt builds. Th
 
 ## Why this shape
 
-[Helmick's design process](agent-references.md) motivated early sizing, explicit decisions, small phases and review of the end-to-end outcome. We ran its session-hook smoke test on revision `fee6100`. It passed. We did not install the Claude plugin or run paid evaluations. [Karpathy's autoresearch](https://github.com/karpathy/autoresearch/tree/228791fb499afffb54b46200aca536f79142f117) motivated an immutable evaluator, a baseline, a small mutable artifact and a record of rejected experiments. We inspected its program and training loop. We did not run GPU training. The [40-round experiment](iterations.md) explores a numerical objective separately from feature correctness.
+Size the task before building, keep an independent check and record discarded attempts. A [separate experiment](iterations.md) scores a numerical objective. A feature still has to preserve existing behavior. See the [design comparisons and acknowledgments](appendix.md).
 
 ## Further evidence
 

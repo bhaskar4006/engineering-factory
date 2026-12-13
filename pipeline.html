@@ -165,14 +165,19 @@ function render(edit=false){
   try{history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
   key='';x=rows[0];
  }
+ const wasOnLane=$('list').contains(document.activeElement);
  const scroll=[$('list').scrollLeft,$('list').scrollTop];$('list').replaceChildren();$('count').textContent=rows.length+' / '+changes.length;
  for(let v of rows){
  let b=txt($('list'),'button','lane');b.setAttribute('aria-current',String(x===v));
  let top=box(b,'row');tag(top,v.status);txt(top,'code',null,short(v.sha));txt(b,'b',null,v.subject);
  txt(b,'div','muted tiny',(v.number?'#'+v.number+' · ':'')+(v.branch||'Pinned revision')+(v.event_id?' · Push '+v.event_id:''));
- b.onclick=()=>{location.hash=v.key;if(innerWidth<890)$('detail').scrollIntoView({block:'start'})}
+ b.onclick=event=>{
+  location.hash=v.key;
+  if(innerWidth<890)(event.detail ? $('detail') : $('list')).scrollIntoView({block:'start'})
+ }
  }
  $('list').scrollTo(...scroll);
+ if(wasOnLane)$('list').querySelector('[aria-current=true]')?.focus({preventScroll:true});
  details(x,key&&!rows.includes(x));
  if(!x&&key){
   txt($('detail'),'p','quiet','The selected push is absent from this snapshot. Check its source and the retention limit.');

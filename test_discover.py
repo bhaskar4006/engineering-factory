@@ -106,6 +106,18 @@ class Repositories(unittest.TestCase):
         self.assertEqual(path.read_bytes(), (second / "catalog.json").read_bytes())
         self.assertEqual((self.out / "review.json").read_bytes(), (second / "review.json").read_bytes())
 
+    def test_java_and_aws_build_files_are_counted_as_gaps_without_parsing(self):
+        repo = self.base / "orders"
+        files = ["pom.xml", "settings.gradle", "sub/build.gradle.kts", "api/build.gradle",
+                 "sub/settings.gradle.kts", "infra/cdk.json", "samconfig.toml", "a/samconfig.yaml", "b/samconfig.yml"]
+        sha = commit(repo, {path: "verify-this-privately" for path in files} | {"other.yaml": "unrelated"})
+        self.assertEqual(1, self.run_cli([("org/orders", repo, sha)]))
+        raw = (self.out / "review.json").read_text()
+        gaps = json.loads(raw)["repositories"][0]["gaps"]
+        self.assertEqual(gaps["other build or workspace file, verify separately"], len(files))
+        self.assertNotIn("verify-this-privately", raw)
+        self.assertFalse((self.out / "catalog.json").exists())
+
     def test_exact_commit_no_replace_or_worktree_reads(self):
         repo = self.base / "mutable"
         old = commit(repo, {"package.json": package("pinned")})

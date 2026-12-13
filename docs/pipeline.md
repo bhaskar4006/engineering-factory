@@ -89,7 +89,7 @@ A typical poll reads the PR and four sources per SHA, plus environment status ca
 
 A release job can publish generated files or deploy a configuration commit in another repository. The source and destination then need separate workstreams. Observe each exact revision. For two repositories, give each watcher its own directory. Leave the source state alone until the release system supplies the missing evidence.
 
-A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull/702) found head `f95499efe8` merged as `fc5cc3ea21`. The tracker found **No evidence** of a Pages deployment for that merge. [Deployment 3379317096](https://api.github.com/repos/AutoResearch/autora/deployments/3379317096) recorded success for `9282c97fe9` in `github-pages` on November 27, 2025. The same revision showed **Awaiting target** for `production`. These historical observations do not establish what the site serves today or whether that deployment included the PR. The report shows when success was recorded separately from the latest check.
+In a [real deployment example](appendix.md#why-the-release-revision-matters), the merged pull request and deployed site had different commits. A successful site update alone could not confirm whether that change had shipped.
 
 For your own release, compare two records in the existing release system.
 

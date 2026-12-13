@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AqildPS4uBLH/lIEOO0WUuAWUsqFCIiPMsamG07Rl+Y='; base-uri 'none'; form-action 'none'">
+<title>Which order should retry? · Engineering Factory</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#102e38;--text:#385560;--line:#ccdcde;--good:#006658;--pale:#d8f4e8;--warn:#903b16;--amber:#ffeadb}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:#f4f7f7}
+main,header div{max-width:960px;margin:auto;padding:0 26px}
+header{background:var(--ink);color:white}
+header div,.between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header div{min-height:58px;padding-block:10px}
+header b{font-size:18px;letter-spacing:-.03em}
+small{font-weight:700;font-size:12px;letter-spacing:.055em;text-transform:uppercase}
+header small{color:#a0eddb}
+main{padding-block:32px 44px}
+h1,h2,p{margin:0}
+h1,h2,legend{line-height:1.13;letter-spacing:-.033em}
+h1{font-size:clamp(30px,5vw,46px)}
+p{color:var(--text)}
+.intro{margin:10px 0 24px;max-width:67ch;font-size:17px}
+h2,legend{font-weight:750;font-size:21px;padding:0}
+.panel{border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}
+.grid{display:grid;grid-template-columns:0.85fr 1.2fr}
+section,.grid>div{padding:24px;min-width:0}
+fieldset{min-width:0;border:0;margin:0;padding:0}
+.options{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 12px;gap:8px}
+label,select,button{cursor:pointer;font:inherit}
+input{accent-color:var(--good);height:19px;width:19px;flex:none;margin:0}
+label{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 5px;min-height:46px;font-weight:650;font-size:15px}
+.options label{border:1px solid #92aab0;border-radius:9px}
+.options label:has(:checked){border-color:var(--good);background:#eaf8f3;color:var(--good);box-shadow:inset 0 0 0 1px}
+label.switch{justify-content:start;border-top:1px solid #dce7e8;padding-inline:0}
+label.switch:has(:disabled){cursor:default;color:#526970}
+:focus-visible{outline:3px solid #145fe6;outline-offset:3px}
+.hint{font-size:14px;line-height:1.45;min-height:4.35em}
+#result{border-left:1px solid var(--line);background:#fafffd}
+#result[data-state="missing"]{background:#fffbf7}
+#result small{color:var(--good)}
+#result[data-state="missing"] small{color:var(--warn)}
+.orders{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:13px 0}
+.orders li{display:grid;gap:1px;text-align:center;padding:7px 3px 9px;background:var(--pale);color:var(--good);border-radius:9px;font-size:14px;font-weight:650}
+.orders b{font-size:20px}
+.orders li.lost{background:var(--amber);color:var(--warn)}
+#summary{font-weight:750;font-size:19px;letter-spacing:-.025em;margin-bottom:4px;color:var(--ink)}
+#why{min-height:4.5em}
+.next{margin-top:18px}
+.next p{margin:8px 0;font-size:15px}
+.next p:last-child{margin-bottom:0}
+select,button{padding:8px 12px;border:1px solid #92aab0;background:white;border-radius:8px;min-height:44px;color:var(--ink)}
+button{background:var(--good);border-color:var(--good);color:white;font-weight:700}
+button:hover{background:#06493f}
+#client{gap:10px;font-size:14px;padding:0}
+code,textarea{font:14px/1.48 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+textarea{display:block;resize:vertical;width:100%;padding:12px;border:none;background:#edf3f5;border-radius:9px;color:var(--ink);margin:12px 0}
+#copy-note{color:var(--good);font-size:14px;flex:1 1 180px}
+footer{font-size:14px;color:var(--text);margin-top:18px}
+[hidden]{display:none}
+@media(max-width:740px){
+  main,header div{padding-inline:16px}
+  main{padding-block:22px}
+  .grid{grid-template-columns:1fr}
+  #result{border-left:none;border-top:1px solid var(--line)}
+  section,.grid>div{padding:17px}
+  .hint,#why{min-height:0}
+  .intro{font-size:16px;margin-bottom:16px}
+  .orders{margin:10px 0}
+  .orders li{font-size:13px}
+  .next .between:first-child{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:500px){textarea{min-height:154px}}
+@supports(field-sizing:content){textarea{field-sizing:content;min-height:66px}}
+@media(max-width:380px){label{font-size:14px;gap:5px}header b{font-size:16px}header small{font-size:10px}.options{gap:6px}}
+</style>
+</head>
+<body>
+<header><div><b>Engineering Factory</b><small>Offline simulation</small></div></header>
+<main>
+<h1>Three orders. One fails.</h1>
+<p class="intro">A Java worker receives A, B and C. It saves A and C, but B fails once. Can you save all three with fewer attempts?</p>
+<noscript><p>This interactive example needs JavaScript. See the results in the README in this folder or run the Java example from the Factory root.</p></noscript>
+<div class="grid panel" id="experiment" hidden>
+<div>
+<fieldset>
+<legend>How should the worker respond?</legend>
+<div class="options">
+<label><input type="radio" name="mode" value="whole" checked>Fail batch</label>
+<label><input type="radio" name="mode" value="report">Report B</label>
+</div>
+</fieldset>
+<label class="switch"><input type="checkbox" id="partial" checked disabled aria-describedby="hint">Allow partial retries</label>
+<p class="hint" id="hint"></p>
+</div>
+<section id="result" aria-live="polite" aria-atomic="true" aria-labelledby="summary">
+<small id="decision"></small>
+<ul class="orders" aria-label="Orders after the retry opportunity">
+<li><b>A</b><span>Saved</span></li><li id="order-b"><b>B</b><span>Saved</span></li><li><b>C</b><span>Saved</span></li>
+</ul>
+<p id="summary"></p>
+<p id="why"></p>
+</section>
+</div>
+<section id="assistant" class="panel next" hidden>
+<div class="between">
+<h2>Ask for a test that catches it</h2>
+<label id="client">In chat
+<select id="tool"><option>Claude Code</option><option>Codex</option><option>Kiro</option></select>
+</label>
+</div>
+<p>Open Engineering Factory in your assistant. Check both example files first. Pasting this prompt asks your model to read them. Model charges may apply.</p>
+<textarea id="prompt" readonly rows="3" aria-label="Research prompt" spellcheck="false"></textarea>
+<div class="between"><button type="button" id="copy">Copy prompt</button><span id="copy-note" role="status"></span></div>
+<p><b>Verify in a terminal</b> from the Factory root using JDK 17+<br><code>java examples/java-sqs/RetryLab.java</code></p>
+<p>The final <code>REJECT</code> means the test caught a lost order. See <code>docs/day-one.md</code> to try the skills in your project.</p>
+</section>
+<footer>Local model of a standard SQS queue, one retry and a check against duplicate writes. The browser and Java examples simulate the AWS setting. Neither reads your cloud configuration.</footer>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const partial = get('partial');
+function showOutcome() {
+  const reports = document.querySelector('input[name=mode]:checked').value === 'report';
+  partial.disabled = !reports;
+  const retries = !reports ? ['A', 'B', 'C'] : partial.checked ? ['B'] : [];
+  const lost = !retries.includes('B');
+  get('result').dataset.state = !reports ? 'whole' : lost ? 'missing' : 'partial';
+  get('hint').textContent = !reports
+    ? 'Throwing an error fails the entire batch. Select Report B to try returning only the failed message.'
+    : 'This setting tells Lambda to use the list of failed messages. Switch it ' + (partial.checked ? 'off' : 'on') + ' to compare.';
+  get('decision').textContent = !reports ? 'Retry A, B and C' : lost ? 'Reject · no retry' : 'Retry B only';
+  get('order-b').classList.toggle('lost', lost);
+  get('order-b').querySelector('span').textContent = lost ? 'Lost' : 'Saved';
+  get('summary').textContent = (3 + retries.length) + ' attempts · ' + (lost ? 2 : 3) + ' orders saved';
+  get('why').textContent = !reports
+    ? 'The worker repeats all three attempts. A duplicate check prevents a second write for A and C.'
+    : lost ? 'The worker returns normally. Without partial retries, Lambda ignores the list and treats the batch as complete. Order B is lost.'
+    : 'The worker reports B and Lambda honors that response. Only B needs a second attempt. Now try switching the setting off.';
+}
+function showPrompt() {
+  const prefix = get('tool').value === 'Codex' ? '$' : '/';
+  get('prompt').value = prefix + 'factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Which retry loses B?';
+  get('copy-note').textContent = '';
+}
+async function copyPrompt() {
+  const text = get('prompt').value;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (get('prompt').value === text) get('copy-note').textContent = 'Copied. Paste into ' + get('tool').value + ' chat.';
+  } catch {
+    get('prompt').focus();
+    get('prompt').select();
+    get('copy-note').textContent = 'Prompt selected. Use your device’s Copy command.';
+  }
+}
+get('experiment').addEventListener('change', showOutcome);
+get('tool').addEventListener('change', showPrompt);
+get('copy').addEventListener('click', copyPrompt);
+showOutcome();
+showPrompt();
+get('experiment').hidden = false;
+get('assistant').hidden = false;
+</script>
+</body>
+</html>

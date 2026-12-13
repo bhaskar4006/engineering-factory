@@ -2,6 +2,8 @@
 
 Use `discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. **A developer must review the draft before using it for change impact.** Matching package names can miss a real dependency or suggest one that resolves to a different package.
 
+The scanner reads npm, Python project and Go module declarations. It counts Maven, Gradle (including Kotlin), CDK and SAM settings files as gaps. For Java or AWS, [select a handler, test or configuration](portable.md) and confirm dependencies with the service owner. You can also [describe packages by hand](catalog.md).
+
 ## Try it
 
 From the trusted factory checkout, use Python 3.11+ and a local Git that supports `--no-lazy-fetch` on Linux or macOS. The tests build temporary Git objects with synthetic manifests. They need no network, package installation or project build.
@@ -49,12 +51,12 @@ An optional extension or development tool can need a test even when the deployed
 
 The scanner checks Python `optional-dependencies` and npm `devDependencies`, `peerDependencies` and `optionalDependencies`. It keeps simple declarations with one distinct local match. It skips self-references, ambiguous names, targets already linked directly and unsupported locators. Multiple sections for the same match appear together. More than 100 such matches on one package produce a count in `omitted.too_many_review_only` instead of a partial list.
 
-Only the review file changes. No candidate from these sections enters `depends_on` or changes the map, release order or review rules. A missing match is inconclusive. See [the AutoRA and Archon exercise](../benchmarks/package-maps.md) for two real examples.
+Only the review file changes. No candidate from these sections enters `depends_on` or changes the map, release order or review rules. A missing match is inconclusive. See [the package comparison](../benchmarks/package-maps.md) for two real examples.
 
 For a large draft, use the `package` ID from `catalog.py locate` on **the same draft**. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
 
 ```sh
-PACKAGE=pkg-archon-providers-1a4a07ec37  # Replace with the ID from your draft
+PACKAGE=pkg-example-service-0000000000  # Replace with the ID from your draft
 python3 -I - "$DRAFT/review.json" "$PACKAGE" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding="utf-8") as stream:
