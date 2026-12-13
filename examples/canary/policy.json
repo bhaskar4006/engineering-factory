@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "demo",
+  "deployment": {
+    "repo": "example/checkout",
+    "target": "production",
+    "key": "fc281cdfc281cdfc281cdfc281cdfc281cdfc281-658504bc507f",
+    "release": "ab8926efab8926efab8926efab8926efab8926ef",
+    "deployment_id": 33,
+    "deployed_at": "2026-12-10T15:33:00Z"
+  },
+  "control_release": "7c345e0a7c345e0a7c345e0a7c345e0a7c345e0a",
+  "measurement": "checkout-http-v1",
+  "journey": "receipt-total",
+  "warmup_seconds": 30,
+  "window_seconds": 120,
+  "max_age_seconds": 900,
+  "min_requests": 10000,
+  "canary_basis_points": 1000,
+  "split_tolerance_basis_points": 100,
+  "ceilings": {
+    "error_ppm": 2000,
+    "p95_ms": 170,
+    "p99_ms": 350
+  },
+  "increases": {
+    "error_ppm": 500,
+    "p95_ms": 40,
+    "p99_ms": 80
+  }
+}

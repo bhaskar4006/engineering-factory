@@ -26,7 +26,7 @@ Use Python 3.11+ on Linux or macOS. From an extracted ZIP, run only the last com
 | Run several changes | [Worktrees](docs/worktrees.md), [Herdr](docs/herdr.md) and [parallel builds](docs/parallel.md) | Give each writer a separate branch and avoid shared mutable inputs. |
 | Decide who needs to review | [Risk guide](docs/review.md) | Follow repository rules. Send uncertain, consequential or complex work to an independent peer. |
 | Explain a branch in any language | [Local change summary](docs/change.md) | Compare two commits, check affected packages and bring up to three questions to a peer. |
-| Follow a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Check the actual merge revision, target environment and service journey. |
+| Follow a release | [Delivery tracker](docs/pipeline.md), [service window](docs/canary.md) and [review queue](docs/dashboard.md) | Check the actual merge revision, target environment and service journey. |
 | Improve a slow build | [Research lab](docs/experiments.md) and [40 trials](docs/iterations.md) | Test a specific hypothesis against a baseline on fresh data. Keep the current approach if it wins. |
 | Try a provider-backed build | [Private pilot](docs/runbook.md) and [implementation agent](docs/agent.md) | Set a call budget, approve scoped data, inspect tests and independent critiques, then decide whether to publish a draft. |
 

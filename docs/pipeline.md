@@ -97,3 +97,7 @@ For a live GitHub PR whose external CI is missing from GitHub, use `--repo OWNER
 `state.json` holds the current workstreams and recent transitions. The standalone `index.html` embeds all changes, including titles, branches and GitHub metadata. The search box and filters are visual aids. Treat both files as private. The lock prevents simultaneous refreshes of the same report. Preserve an earlier snapshot separately before rotating or changing selections.
 
 Exit 0 means the final observation completed without collection or completeness errors. A reported **Failed** change can still have exit 0. Inspect the recorded status. Exit 1 indicates a collection problem or invalid run. Never wire this command directly to merge or production approval.
+
+## After a successful deployment
+
+Run `python3 canary.py demo` to inspect the next decision for PR 218. The synthetic production rollout succeeded and a customer could still get a receipt. The slowest requests exceeded both latency limits. The [optional service check](canary.md) uses a fixed control and candidate window. It keeps missing observations, concerning results and verified deployment status separate. Nothing runs automatically.

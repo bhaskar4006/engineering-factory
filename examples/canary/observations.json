@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "deployment": {
+    "repo": "example/checkout",
+    "target": "production",
+    "key": "fc281cdfc281cdfc281cdfc281cdfc281cdfc281-658504bc507f",
+    "release": "ab8926efab8926efab8926efab8926efab8926ef",
+    "deployment_id": 33,
+    "deployed_at": "2026-12-10T15:33:00Z"
+  },
+  "policy_sha256": "12409ea0af5feeb8c070a2cf9f1d6f3e644bc693f72ba6a8a629630d731a9eae",
+  "measurement": "checkout-http-v1",
+  "start": "2026-12-10T15:33:30Z",
+  "end": "2026-12-10T15:35:30Z",
+  "exported_at": "2026-12-10T15:35:45Z",
+  "comparable": true,
+  "journey": {
+    "name": "receipt-total",
+    "release": "ab8926efab8926efab8926efab8926efab8926ef",
+    "at": "2026-12-10T15:35:05Z",
+    "outcome": "passed"
+  },
+  "control": {
+    "release": "7c345e0a7c345e0a7c345e0a7c345e0a7c345e0a",
+    "complete": true,
+    "requests": 90000,
+    "errors": 90,
+    "p95_ms": 120,
+    "p99_ms": 260
+  },
+  "canary": {
+    "release": "ab8926efab8926efab8926efab8926efab8926ef",
+    "complete": true,
+    "requests": 10000,
+    "errors": 11,
+    "p95_ms": 130,
+    "p99_ms": 430
+  }
+}

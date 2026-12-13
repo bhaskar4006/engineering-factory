@@ -37,6 +37,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Herdr 0.9.5 on Linux | A disposable local session opened five tabs for two synthetic worktrees. Repeating the request reused the verified workspace. | Your shell startup scripts, local session and machine configuration. |
 | Delivery tracker | Live read-only observations of a GitHub Pages success, a merged PR with no corresponding release record and pushes without CI. Synthetic tests cover stale results, failures, retries, competing reports and incomplete evidence. | Your deployment provider, artifacts, rollout stages, alert thresholds and customer journey. |
 | Browser | Checked filters, pinned tabs, reload behavior and narrow screens. Synthetic examples were served on loopback where local file URLs were restricted. | Your browser's treatment of downloaded HTML and your data-sharing rules. |
+| Service health | [PR 218](canary.md) deployed successfully but exceeded p99 limits. Offline tests cover all four outcomes, expired data, control mix and competing deployments. | Confirm the running versions and trusted telemetry in your own service. |
 | Research | [Forty distinct scheduling policies](iterations.md), holdout checks and a [controlled comparison](comparison.md) of two local test harnesses. | Effects on your real costs, waiting time, quality and delivery outcomes. |
 
 No live paid model, remote issue creation, PR publication, merge or deployment was needed for these checks. A local result cannot authorize a release.
