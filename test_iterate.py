@@ -109,6 +109,24 @@ class Trials(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     it.read_lock(Path(d), it.digest(data))
 
+    def test_full_37_trial_walkthrough_keeps_the_better_later_record(self):
+        lock = it.search(self.cases, "synthetic", 37)
+        self.assertEqual(lock["protocol"]["exploration"], 14)
+        self.assertEqual(len(lock["rounds"]), 37)
+        self.assertEqual(lock["secretary_first_record"], 15)
+        self.assertEqual(lock["selected_round"], 16)
+        self.assertLess(lock["rounds"][0]["score"]["worst_gain_pct"], -10)
+        seen = {it.grouping_digest([c["baseline"] for c in self.cases])}
+        for row in lock["rounds"]:
+            plans = it.schedules(it.Policy(**row["policy"]), self.cases)
+            seen.add(it.grouping_digest(plans))
+        self.assertEqual(len(seen), 38)
+        result = it.evaluate(lock, it.synthetic(it.FINAL_SEED))
+        self.assertEqual(result["primary"]["score"]["wins"], 40)
+        self.assertAlmostEqual(result["primary"]["score"]["median_gain_pct"], 8.07, places=2)
+        self.assertAlmostEqual(result["perfect_estimates"]["score"]["median_gain_pct"], -5.08, places=2)
+        self.assertTrue(result["perfect_estimates"]["gate_failures"])
+
     def test_secretary_example(self):
         odds = {r: r / 40 * sum(1 / k for k in range(r, 40)) for r in range(1, 40)}
         self.assertEqual(it.EXPLORE, max(odds, key=odds.get))

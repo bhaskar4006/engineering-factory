@@ -15,6 +15,7 @@ This prints a plan. Start with the current behavior, a success measure, a limit 
 | 5 | 2 | 3 |
 | 10 | 4 | 6 |
 | 20 | 8 | 12 |
+| 37 | 14 | 23 |
 | 40 | 15 | 25 |
 
 For example, compare four ways to group a slow test suite. Keep the same workers, tests and inputs. Count each distinct assignment you measured once. Exclude the current assignment and retries. Keep the best result that passes every check, including an early one. If you hit a limit before the minimum, stop and report **inconclusive**. Check any winner once on fresh examples.
@@ -44,6 +45,25 @@ This measures different ways to schedule the same checks on simulated builds. Us
 **Want to spend fewer trials?** Add `--stop-on-record` before starting. Only a new qualifying record **after** the minimum can stop the search early. Otherwise it uses the full budget. For the ten-trial simulation, round 4 qualifies, then round 9 improves on it. The early stop saves one trial. The [Python builder](agent.md) has its own limit of one to three patch attempts.
 
 Run `python3 iterate.py demo --budget 10` for the full simulation, including fresh checks. For real build history, use [separate windows](#reproduce-with-private-ci-data). No command here changes your pipeline.
+
+### Try 37 distinct schedules
+
+Choose a full run when trials are cheap and the decision matters. The number **37 trials** is a budget for this example. The **37% rule** sets the minimum to explore before focusing. You can use either idea without the other.
+
+```sh
+python3 iterate.py demo --budget 37
+```
+
+This offline search tries all 37 schedules. It explores broadly for 14 trials, then uses feedback to concentrate on promising ideas. Changing worker names or retrying an assignment cannot count as a new idea. See `rounds.csv` in the new report folder for each decision.
+
+| What happened in the simulation | Why it matters |
+|---|---|
+| Trial 1 reduced median time by 6.54%, but one build took 10.12% longer. | The agreed slowdown limit was 10%. The runner rejected it. |
+| Trial 15 set a new record after the initial 14. Trial 16 beat it. | With the full budget, the runner retained trial 16 through trial 37. |
+| On 40 fresh simulated builds, the chosen schedule reduced median time by 8.07%. | The time estimates in this example omitted setup work. |
+| With accurate estimates, it increased median time by 5.08%. | Adding setup twice hurt. Keep the existing pipeline and test any proposed change alongside it first. |
+
+This is an algorithmic search over simulated test assignments. It uses no model calls. The 40-trial report below reuses the same simulated builds, so it provides a different search path on the same problem. [Explore a goal with AI](ai-research.md) for work outside this example.
 
 ## Compare with the secretary problem
 

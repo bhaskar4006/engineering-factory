@@ -13,11 +13,25 @@ Run the installer from a trusted Factory checkout. First omit `--install` to see
 | `python3 -IB skills.py ../orders --client kiro --install` | Three `.kiro/skills` folders and the optional `factory-guide` agent |
 | `python3 -IB skills.py ../orders --client all --install` | All 16 files above |
 
-No project build or model call runs during setup. You can use the three commands in a project without a Factory checkout afterward. No application runtime, test framework or AWS credential is required for the skills themselves.
+**Optional fourth skill.** Include `--with-build` in both preview and install to add [project proposals](project-build.md). A fresh install then adds 8 files for Claude Code, 8 for Codex, 5 for Kiro or 21 for all clients. The installed builder proposes edits in chat only. It has no Factory run modes. Use the regular Kiro agent for this skill.
+
+No project build or model call runs during setup. You can use the installed commands in a project without a Factory checkout afterward. No application runtime, test framework or AWS credential is required for the skills themselves.
 
 - **Repeat or update.** Identical files show `SAME`. Compare a conflict with your local copy and merge deliberately. The installer never upgrades existing content. It checks the listed locations, not every plugin or user-level alias.
 - **Share or remove.** Review the diff, keep the [MIT notice](../LICENSE) with redistributed copies and follow the project's own review process. To retire the skills, revert your installation commit or remove only the files you added. Leave unrelated settings and folders intact.
 - **If commands are missing.** Reopen the trusted root where you installed them. Confirm the hidden folders are present, check the selected skill path and respect managed restrictions. A different branch or worktree needs the same reviewed files.
+
+### Upgrade without losing local changes
+
+The new research instructions differ from older copies. If a preview reports a conflict, compare against a clean installation in a temporary folder. From the trusted Factory checkout, choose the same client and options you want for your application. This example uses Claude Code and includes project proposals.
+
+```sh
+preview=$(mktemp -d) &&
+python3 -IB skills.py "$preview" --client claude --with-build --install &&
+printf 'New files to compare in %s\n' "$preview"
+```
+
+Compare the generated files with their counterparts in your project using your editor. For Claude Code, check the agent as well as the skill. Preserve local customizations. Review and merge each change through your normal process. When the files match, the regular installer can add any missing ones. Intentionally customized files will continue to show a conflict. Keep managing those manually.
 
 ## Control the input
 
@@ -44,7 +58,7 @@ Use the project’s actual test runner separately. Skill selection neither execu
 
 ## Plan an experiment
 
-By default, `factory-research` compares your current approach with one alternative. To explore more, give it a budget of 2 to 40 distinct options. Try this in Claude Code or Kiro. In Codex, start with `$factory-research`.
+By default, [`factory-research`](ai-research.md) develops and challenges one alternative to your current approach. To explore more, give it a budget of 2 to 40 distinct options. Try this in Claude Code or Kiro. In Codex, start with `$factory-research`.
 
 ```text
 /factory-research Budget 10 options. How could we cut time to the first failing test while still running every check?

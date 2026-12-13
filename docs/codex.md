@@ -24,7 +24,9 @@ The assistant should connect the per-record response with the event mapping. Use
 | `$factory-research How can we detect missing orders?` | A comparison with a test |
 | `$factory-design Retry failed messages and preserve successful orders.` | A draft to review |
 
-The other four skills use **Factory-specific inputs**. [Prepare these examples](cli-lab.md) before using them.
+For a small change in your project's language, [add `--with-build`](project-build.md) and use `$factory-build files PATH -- GOAL`. It proposes an edit and test in chat. You apply and test the change.
+
+For the full Factory checkout, [prepare these examples](cli-lab.md) before using them.
 
 | In Engineering Factory | Scope |
 |---|---|

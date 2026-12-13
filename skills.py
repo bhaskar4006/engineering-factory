@@ -1,4 +1,4 @@
-"""Preview or add three manual project skills. Run from a trusted Factory copy."""
+"""Preview or add three planning skills and an optional chat-only builder."""
 import argparse
 import os
 from pathlib import Path
@@ -9,6 +9,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 SPECIALISTS = {"grill": "requirements-coach", "research": "researcher", "design": "design-reviewer"}
+# Project copies must never inherit a Factory run's file-writing instructions or agent.
+PROJECT_SOURCES = {
+    ".agents/skills/factory-build/SKILL.md": "portable/codex-build.md",
+    ".claude/skills/factory-build/SKILL.md": "portable/claude-build.md",
+    ".claude/agents/factory-project-builder.md": "portable/factory-project-builder.md",
+    ".kiro/skills/factory-build/SKILL.md": "portable/kiro-build.md",
+}
 PATH = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*")
 LIMIT = 24 * 1024
 
@@ -24,9 +31,13 @@ def project(path):
     return root
 
 
-def members(client):
+def specialists(with_build):
+    return {**SPECIALISTS, "build": "project-builder"} if with_build else SPECIALISTS
+
+
+def members(client, with_build=False):
     # Install each manual invocation policy or agent before its command.
-    for name, agent in SPECIALISTS.items():
+    for name, agent in specialists(with_build).items():
         if client in ("codex", "all"):
             folder = f".agents/skills/factory-{name}"
             yield folder + "/agents/openai.yaml"
@@ -59,28 +70,30 @@ def inspect(root, relative):
     return current
 
 
-def plan(root, client):
+def project_content(relative):
+    source = inspect(ROOT, PROJECT_SOURCES.get(relative, relative))
+    if source is None:
+        raise ValueError(f"Missing source for {relative} in the Factory copy")
+    return source.read_bytes()
+
+
+def plan(root, client, with_build=False):
     if client in ("claude", "all"):
-        for name in SPECIALISTS:
+        for name in specialists(with_build):
             if inspect(root, f".claude/commands/factory-{name}.md"):
                 raise ValueError(f"Existing Claude command factory-{name}. Resolve the conflict first.")
     if client in ("kiro", "all"):
         if inspect(root, ".kiro/agents/factory-guide.md"):
             raise ValueError("Existing Kiro factory-guide agent. Resolve the conflict first.")
         # Kiro CLI also discovers .agents and prefers .kiro when names collide.
-        for name in SPECIALISTS:
+        for name in specialists(with_build):
             relative = f".agents/skills/factory-{name}/SKILL.md"
             found = inspect(root, relative)
-            if found:
-                original = inspect(ROOT, relative)
-                if not original or found.read_bytes() != original.read_bytes():
-                    raise ValueError(f"Kiro would shadow a different skill at {relative}")
+            if found and found.read_bytes() != project_content(relative):
+                raise ValueError(f"Kiro would shadow a different skill at {relative}")
     additions = {}
-    for relative in members(client):
-        source = inspect(ROOT, relative)
-        if source is None:
-            raise ValueError(f"Missing {relative} in the Factory copy")
-        content = source.read_bytes()
+    for relative in members(client, with_build):
+        content = project_content(relative)
         target = inspect(root, relative)
         if relative.endswith("/SKILL.md"):
             folder = (root / relative).parent
@@ -156,19 +169,23 @@ def main(argv=None):
     cli.add_argument("project", type=Path, help="Trusted local application root")
     cli.add_argument("--client", choices=("codex", "claude", "kiro", "all"),
                      help="Choose a project client to preview or install")
+    cli.add_argument("--with-build", action="store_true",
+                     help="Include factory-build proposals for selected files in chat only")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--install", action="store_true", help="Create missing files. Default is a preview.")
-    mode.add_argument("--scope", nargs="+", metavar="PATH", help="Check selected research inputs locally")
+    mode.add_argument("--scope", nargs="+", metavar="PATH", help="Check selected research or build inputs locally")
     args = cli.parse_args(argv)
     if bool(args.client) == bool(args.scope):
         cli.error("choose --client for setup or --scope for a local input check")
+    if args.with_build and not args.client:
+        cli.error("--with-build requires --client")
     root = project(args.project)
     if args.scope:
         scope(root, args.scope)
         return
-    additions = plan(root, args.client)
+    additions = plan(root, args.client, args.with_build)
     print("Project", ascii(str(root)))
-    for name in members(args.client):
+    for name in members(args.client, args.with_build):
         print("ADD " if name in additions else "SAME", name)
     if args.install:
         install(root, additions)

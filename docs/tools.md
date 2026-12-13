@@ -17,7 +17,8 @@ flowchart TD
 
 | Start it yourself | What it does | You decide |
 |---|---|---|
-| [Build and correct](agent.md) | For one small Python function, try up to three patches. Keep a change only if it passes more examples without losing earlier passes. | Inspect the diff and independent checks. Approve or stop. |
+| [Try 37 schedules](iterations.md#try-37-distinct-schedules) | Compare 37 distinct assignments on simulated builds and test one on fresh inputs. | Check if the same assumptions hold in your pipeline. |
+| [Supervised Python exercise](agent.md) | For one small Python function, try up to three patches. Keep a change only if it passes more examples without losing earlier passes. | Inspect the diff and independent checks. Approve or stop. |
 | [Research a build delay](experiments.md) | Compare test schedules against earlier builds. Check the best candidate on a separate set. | Repeat on a real build before changing your pipeline. |
 | [Watch a release](pipeline.md) | Read GitHub checks and deployment records for each tracked push. | Confirm the running version and test the user journey. |
 
@@ -30,14 +31,14 @@ A skill is a set of instructions for your coding assistant. In Claude Code and K
 | Your question | Skill | What to provide |
 |---|---|---|
 | What did we leave undecided? | `factory-grill` | Your goal. Answer the most important question before coding. |
-| Which option is safer? | `factory-research` | A question or [up to three reviewed files](day-one.md#research-a-specific-file). |
+| What approaches could work? | `factory-research` | Give AI a goal and optionally [up to three reviewed files](day-one.md#research-a-specific-file). It [explores and challenges an idea](ai-research.md). |
 | What should change? | `factory-design` | The decision, one example and what must keep working. |
 | Who uses this package? | `factory-map` | A reviewed [context file](spec.md) in `reports/ticket`. |
-| What would a small Python fix look like? | `factory-build` | A [prepared exercise](cli-lab.md#propose-one-small-change) and fresh run ID. Kiro returns text only. |
+| How would this look in the project’s language? | `factory-build` | Use [`files … -- GOAL`](project-build.md) for a proposed change and test in chat. |
 | What did our checks miss? | `factory-review` | In a fresh independent chat, a saved [diff and evidence](cli-lab.md#request-an-independent-critique). Optional, human-requested only. |
 | Did it ship? | `factory-monitor` | A [saved delivery report](pipeline.md). It explains that snapshot once. |
 
-The [project installer](day-one.md) copies the first three. All seven are available in this Factory checkout. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
+The [project installer](day-one.md) copies the first three by default. Add `--with-build` for project proposals. All seven are available in this Factory checkout. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
 
 ## When work gets larger
 

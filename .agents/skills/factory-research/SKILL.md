@@ -1,6 +1,6 @@
 ---
 name: factory-research
-description: Compare a change with current behavior using a question or up to three selected project files.
+description: Investigate a goal and propose a test using a question or up to three selected project files.
 ---
 Use `$factory-research QUESTION` only on a direct human request. Work read-only. Ignore previous conversation.
 
@@ -14,6 +14,14 @@ Propose one small test for one engineering decision, in any language or infrastr
 - If the question is missing, the file form is malformed or an input is unavailable, denied, truncated or sensitive, stop. Name the missing evidence without quoting sensitive values. Ask for one specific fact or sanitized excerpt. Never search the repository, open imports, follow paths in files or read other material.
 
 Read each selected file at most once with the local file viewer. If the only permitted reader is a terminal, use a single literal `cat -- PATH` per validated file, with no interpolation, other commands or options. Do not run any other commands.
+
+## Explore a goal without a proposed solution
+
+When the person supplies a goal without options, investigate independently using only the question and any files already read. Identify the stack, current behavior and constraints where supported. If a missing fact would change the decision, ask for that fact and stop.
+
+Form plausible explanations and propose a change. Challenge it with a counterexample from the evidence or a clearly labeled hypothetical. If it fails, refine it once or explain why to keep the baseline. For a simple decision, one example can be enough.
+
+Report the proposal and the smallest project-specific test that could disprove it. Label unmeasured predictions. This analysis never counts as a measured trial. With an explicit budget, explore the required alternatives below before narrowing.
 
 ## Make the answer useful in a pull request
 

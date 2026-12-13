@@ -1,8 +1,8 @@
-# Use three skills in your own project
+# Use the factory in your own project
 
 Prefer your current workflow? [Use the pattern without installing anything](pattern.md).
 
-**Keep your application where it is.** A skill is a short set of instructions for your coding assistant. Install the questions, research and design skills together, then use just the one you need.
+**Keep your application where it is.** A skill is a short set of instructions for your coding assistant. Start with three skills for questions, research and design. Use just the one you need.
 
 ## 1. Add them once
 
@@ -22,6 +22,8 @@ cd engineering-factory
 
 In **both** terminal commands replace `../orders` with your existing application folder and `claude` with `codex`, `kiro` or `all` if needed.
 
+Want a proposed patch in your project's language? Add `--with-build` to both commands for an [optional fourth skill](project-build.md).
+
 **Preview** the changes. This command only lists files.
 
 ```sh
@@ -34,7 +36,7 @@ Check the project path. `ADD` means a new file and `SAME` means the file is alre
 python3 -IB skills.py ../orders --client claude --install
 ```
 
-Expect `Added 6 files` on a clean Claude Code or Codex project, 4 for Kiro and 16 for all three. Repeating the command adds zero. A conflict stops setup. [Resolve it without replacing local files](portable.md). Existing settings, project instructions and hooks stay in place.
+With the default three skills, expect `Added 6 files` on a clean Claude Code or Codex project, 4 for Kiro and 16 for all three. Repeating the command adds zero. A conflict stops setup. [Resolve it without replacing local files](portable.md). Existing settings, project instructions and hooks stay in place.
 
 ## 2. Ask one useful question
 
@@ -52,7 +54,7 @@ In Codex, start each skill with `$`. For example, type this in chat.
 $factory-research Our Java worker retries the whole batch. How can we detect lost orders?
 ```
 
-Give each command the relevant facts. Text questions ask for no file reads. If a single test settles the question, go straight to the test.
+Give the [research skill](ai-research.md) a goal and what must keep working. It can develop an idea independently, try to disprove it and refine it once. Text questions ask for no file reads. If one test settles the question, go straight to the test.
 
 ### Research a specific file
 
@@ -63,6 +65,8 @@ Use one to three small UTF-8 files (24 KiB each at most). Check each entire path
 ```
 
 Expect evidence from both files, an alternative, a test that could prove it wrong and a reason to stop. Missing context should remain explicit. [Try a complete example](../examples/java-sqs/README.md) or [check file selection](portable.md).
+
+If you opted into [`factory-build`](project-build.md), use the same `files … --` form with the chosen goal. Review the proposed edit and test in chat. Apply the useful part yourself.
 
 ## 3. Take the result to review
 

@@ -12,9 +12,15 @@ For example, “Show Guest for a blank name, preserve saved names exactly, and t
 |---|---|---|
 | **Build** | Fix the greeting so a blank name shows “Guest”. Keep every other name unchanged. | Run the local test. Save the result and the diff. |
 | **Research** | While the build runs, use a separate folder. Read the requirements. Find one input a tempting fix might break. | Bring back a counterexample, such as a name with spaces around it. No code edits. |
-| **Observe** | Follow an earlier release on the [delivery board](pipeline.md). Pin its push and check the target environment. | If the release needs attention, park the new work and help the owner. |
+| **Observe** | Follow an earlier release on the [delivery board](pipeline.md). Pin its push and check the target environment. | If the release needs attention, park the new work and help the owner. Take a fresh reading before expanding. |
 
 Bring the research result into the build tab. Add the test, inspect the complete change and try the user’s action after release. If two tasks need to change the same file or depend on the same decision, do them in order.
+
+### Keep a change in view
+
+In the Observe tab, [start a read-only watch](pipeline.md#watch-one-real-change) for the pull request and target environment. Open the selected push in its own tab. A newer push gets a separate history. Check which revision actually reached the environment after merge. Record the next check, the owner and the time of the last observation.
+
+The watch ends after the requested cycles or when stopped. The monitor skill explains one saved report. For customer impact, [compare release measurements separately](canary.md). If a test or deployment record is missing, leave the decision open.
 
 ## Try the layout
 

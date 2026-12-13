@@ -26,7 +26,11 @@ Check the requested reads. Look for the connection between the response and even
 
 Each invocation starts in a fresh context with the supplied text and applicable project instructions. Include the decisions you want carried forward. Review [input limits](portable.md) before using sensitive projects.
 
-The other four commands require [prepared Factory inputs](cli-lab.md).
+For a small change in your project's language, [add `--with-build`](project-build.md) and use `/factory-build files PATH -- GOAL`. The installed specialist requests only Read. Review the suggested edit and test in chat. You apply and test the change.
+
+Inside the Factory checkout, the same command shares a worker with the Python exercise. That worker also has Write for the exercise. Decline any write request for `files`. Use the separately installed specialist when you want only Read available.
+
+The following examples require [prepared Factory inputs](cli-lab.md).
 
 | In Engineering Factory | Scope |
 |---|---|

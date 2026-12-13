@@ -7,7 +7,8 @@ Use Claude Code from this trusted checkout. The interactive path uses your Claud
 - `/factory-grill GOAL` asks the next critical requirements question. Each round is fresh. Bring the previous summary and your answer. No file access is needed.
 - `/factory-map reports/ticket` reads only the operator-approved `context.json` in that link-free folder. It separates package boundaries, upstream dependencies and downstream consumers.
 - `/factory-design GOAL` drafts a small contract from supplied text alone.
-- `/factory-build demo hello-01` prepares a separate greeter candidate. The operator first reserves a fresh run directory and checks for links. Private mode additionally requires an independently reviewed design and the final word `reviewed`.
+- `/factory-build files PATH [PATH] [PATH] -- GOAL` proposes a change and test in the project's language. Read only one to three explicitly selected, reviewed files. Return the proposal in chat only.
+- For the separate Python exercise, `/factory-build demo hello-01` prepares a greeter candidate. The operator first reserves a fresh run directory and checks for links. Private mode additionally requires an independently reviewed design and the final word `reviewed`.
 - `/factory-review runs/hello-01/evidence` offers an optional, independent critique only on an explicit human request. Require evidence or a justified N/A. A human handles risk routing.
 - `/factory-research QUESTION` proposes a test from text alone. The explicit `files PATH -- QUESTION` form accepts up to three selected files.
 - `/factory-monitor reports/tour` explains a delivery snapshot once.
@@ -16,6 +17,6 @@ Use the specialist agents only for explicitly requested factory tasks. Never tri
 
 ## Boundaries for these tasks
 
-Keep the trusted baseline, tests, policy and approvals immutable. The builder may propose new files only below a fresh `runs/RUN-ID/candidate/`. The operator runs verification separately. Never execute generated code on the host. Do not launch another model CLI, change settings, create a timer, publish, merge, deploy or access a remote service from these skills.
+Keep the trusted baseline, tests, policy and approvals immutable. Only the `demo` and `private` builder modes may create one file under a fresh `runs/RUN-ID/candidate/`. The operator runs verification separately. Never execute generated code on the host. Do not launch another model CLI, change settings, create a timer, publish, merge, deploy or access a remote service from these skills.
 
 A test result, agent opinion or digest cannot grant approval. Report missing evidence and simulated work explicitly. A trusted policy may make the author eligible for a low-risk human decision. Otherwise seek the required independent human review. People own release decisions.

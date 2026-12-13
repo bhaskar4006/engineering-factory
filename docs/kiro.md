@@ -36,6 +36,8 @@ python3 -IB skills.py ../orders --client kiro --install
 
 Reopen the **orders** project. Replace the example paths with its own files. Use `/factory-grill` for one missing requirement, `/factory-research` to compare options or `/factory-design` to draft the change. The guide requests `disclose_context` to load a selected skill and `read_file` for approved files. Its rules ask before access. Confirm the skill name and decline any extra context. It excludes MCP configuration and Powers. It sets no default agent or global permissions.
 
+**Want a patch suggestion?** Add `--with-build` to preview and install. This adds a fifth file. Use the regular Kiro agent for [`/factory-build files … -- GOAL`](project-build.md). The assistant proposes an edit and test in your project's language, in chat only.
+
 **Already using Kiro Specs?** Keep the existing Spec as the source of truth. A person can take the output into three places.
 
 | Spec | Example to keep |
@@ -46,7 +48,7 @@ Reopen the **orders** project. Replace the example paths with its own files. Use
 
 ## In the full Factory checkout
 
-The regular Kiro agent can also use `/factory-map`, `/factory-monitor`, `/factory-review` and `/factory-build` with the [prepared inputs](tools.md). Use a fresh, independent chat for a human-requested critique. The Kiro builder returns a Python proposal **in chat only**. Inspect and save it separately before using the [local check](onboarding.md#3-bring-your-own-patch). Keep the planning guide for the three planning skills.
+The regular Kiro agent can also use `/factory-map`, `/factory-monitor`, `/factory-review` and `/factory-build` with the [prepared inputs](tools.md). Use a fresh, independent chat for a human-requested critique. The separate `demo` and `private` exercises return a Python proposal **in chat only**. Inspect and save it separately before using the [local check](onboarding.md#3-bring-your-own-patch). Keep the planning guide for the three planning skills.
 
 ## Check discovery
 
