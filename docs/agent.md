@@ -33,6 +33,8 @@ python3 factory.py --policy pilot.local.json draft runs/candidate-1 \
   --design design.local.json --approve 'EVIDENCE_SHA256'
 ```
 
+For a change to a shared contract, the [optional specification](spec.md) binds the reviewed callers and the two example indices to this plan, run and draft. Omit those flags for a contained change. The two model critiques are part of this supervised command only. If you want to run tests without a provider, follow [the local lab](onboarding.md).
+
 ## What the loop can decide
 
 - Confirm the baseline regression passes and the holdout fails as expected before paying for generation. Establish the passing set on the visible examples.

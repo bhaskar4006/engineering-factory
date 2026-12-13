@@ -1,6 +1,8 @@
 # Engineering Factory
 
-Plan a small change, run a controlled experiment alongside it, verify the result, and follow the pull request to its deployment. The factory gives engineers the same evidence to inspect whether a person, Claude Code or another approved model proposed the patch. A person decides what to publish and release.
+**Make a small change, prove what still works, and follow the exact revision into an environment.** Use your usual editor, Codex or Claude Code. Start with the smallest useful check. Add a shared specification, more builders or a research experiment only when they help a decision.
+
+[First lab](docs/onboarding.md) · [Codex](docs/codex.md) · [Claude Code](docs/claude-code.md) · [What is different](docs/why.md) · [Validation](docs/validation.md)
 
 ## Start here
 
@@ -10,39 +12,53 @@ cd engineering-factory
 python3 start.py
 ```
 
-Use Python 3.11 or later on Linux or macOS. Open the printed **index.html**. The rehearsal runs offline in a new folder each time. It needs no keys, model subscription, Docker or GitHub write access. From a downloaded ZIP, open the extracted directory and run just the last command.
+Open the printed **index.html**. Two patches pass three of four tests. Choose which one to keep, then reveal the answer and the final diff. The checks run locally against synthetic examples. Code proposals, reviews and pipeline events are scripted.
 
-| What you want to do | Where to start | What to look for |
+Use Python 3.11+ on Linux or macOS. From an extracted ZIP, run only the last command. The exercise requires no keys, model subscription, GitHub account, Docker or server. It adds no hooks, scheduled jobs or background agents.
+
+## Choose a path
+
+| Today’s work | Start here | Keep it small |
 |---|---|---|
-| Learn the workflow with a teammate | [20-minute lab](docs/onboarding.md) | Make a plausible fix fail, then preserve the behavior it broke. |
-| Develop in Claude Code | [Five project commands](docs/claude-code.md) | Draft a design, write an isolated candidate and ask a fresh agent to review evidence. |
-| Keep multiple tasks open | [Git worktrees](docs/worktrees.md) and [Herdr tabs](docs/herdr.md) | Use one branch per writer, with separate research, review and observation tabs. |
-| Verify the installation | [Release checks](docs/validation.md) | See which checks ran and reproduce a failed change. |
-| Run several changes | [Release planner](docs/release.md) and [parallel builds](docs/parallel.md) | Separate independent changes and stop when inputs overlap. |
-| Improve a slow build | [Research](docs/experiments.md) and [40 trials](docs/iterations.md) | Compare the original with a candidate on unseen data, including slow cases. |
-| Check a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Verify the actual merge revision, environment and outstanding reviews. |
-| Try a real private change | [Pilot runbook](docs/runbook.md) and [implementation agent](docs/agent.md) | Approve scope, collect test evidence and inspect a draft before human review. |
+| Fix a known behavior | [20-minute lab](docs/onboarding.md) | Show the original failure, the correction and one preserved case. Continue with the project's usual tests. |
+| Clarify a disputed requirement | [A short interview](docs/spec.md) | Ask the question that would change the implementation. Stop when the answer and its test are clear. |
+| Change a shared contract | [System map](docs/architecture.md) and [optional specification](docs/spec.md) | Name direct callers and their checks. A relevant change invalidates the plan. |
+| Run several changes | [Worktrees](docs/worktrees.md), [Herdr](docs/herdr.md) and [parallel builds](docs/parallel.md) | Give each writer a separate branch and avoid shared mutable inputs. |
+| Decide who needs to review | [Risk guide](docs/review.md) | Follow repository rules. Send uncertain, consequential or complex work to an independent peer. |
+| Follow a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Check the actual merge revision, target environment and service journey. |
+| Improve a slow build | [Research lab](docs/experiments.md) and [40 trials](docs/iterations.md) | Test a specific hypothesis against a baseline on fresh data. Keep the current approach if it wins. |
+| Try a provider-backed build | [Private pilot](docs/runbook.md) and [implementation agent](docs/agent.md) | Set a call budget, approve scoped data, inspect tests and independent critiques, then decide whether to publish a draft. |
 
-## If you use Claude Code
+**For a routine edit**, follow your normal development loop. If the [local check](docs/onboarding.md#3-bring-your-own-patch) fits, run it on the selected files in Docker. No model or GitHub calls occur. A complete design document, system catalog, AI critic and extra review tool are all optional.
 
-In a trusted clone, run these commands in a terminal. Use fresh names for new runs.
+## Use one skill in Codex or Claude Code
+
+Start `codex` or `claude` inside a trusted checkout. Type **one** of the following inside the interactive client. These are independent requests. Normal provider charges and organization policies apply. No global plugin installation is needed.
+
+| Intent | Codex | Claude Code |
+|---|---|---|
+| Challenge one assumption | `$factory-grill Show Guest for blank names` | `/factory-grill Show Guest for blank names` |
+| Draft a short contract | `$factory-design Preserve all nonblank names` | `/factory-design Preserve all nonblank names` |
+| Explain a reviewed packet | `$factory-map reports/ticket` | `/factory-map reports/ticket` |
+| Propose one isolated candidate | `$factory-build demo hello-01` | `/factory-build demo hello-01` |
+| Ask for a fresh independent critique | `$factory-review runs/hello-01/evidence` | `/factory-review runs/hello-01/evidence` |
+| Compare research approaches | `$factory-research Which CI check first?` | `/factory-research Which CI check first?` |
+| Explain a saved observation | `$factory-monitor reports/tour` | `/factory-monitor reports/tour` |
+
+The file-based commands require preparation. Follow the [Codex walkthrough](docs/codex.md) or [Claude Code walkthrough](docs/claude-code.md) to reserve a fresh folder, run the tests separately and inspect the saved evidence. Only the builder is instructed to write one new candidate file. The other six skills are read-only. Instructions alone cannot enforce isolation. The optional [Claude Code transport](docs/claude-transport.md) is a separate API-backed route.
+
+**Review policy.** No skill chains itself or runs at session start, file save, commit or push. A person can request an independent critique in a fresh context. A small change may be eligible for an explicit human author's decision only when the maintainer's policy and repository rules permit it. No agent approves, merges or deploys. The [factory retrospective](docs/retrospective.md) is started manually once a month by default, with a weekly option. It can suggest one experiment. It cannot update its own instructions.
+
+## See which packages could break
 
 ```sh
-python3 factory.py demo --out runs/hello-demo
-python3 pipeline.py --demo --out reports/tour
-claude
+python3 spec.py demo --out reports/ticket
+python3 architecture.py --demo --output reports/map.html
 ```
 
-Inside Claude Code, try one line at a time.
+Open `reports/map.html` and select **greeter**. Follow the path from a shared package to a receipt or the storefront. To prepare your own local map, start with [manifest discovery](docs/discovery.md). Keep code in its original repositories. Record revisions and ownership in a [small private catalog](docs/catalog.md), with optional digest-pinned child catalogs. Have owners check missing runtime dependencies before acting.
 
-```text
-/factory-review runs/hello-demo
-/factory-monitor reports/tour
-/factory-design Preserve nonblank names and show Guest for blank names.
-/factory-research Which CI check should run first?
-```
-
-To try `/factory-build demo hello-01`, first follow the [candidate lab](docs/claude-code.md#write-a-candidate-and-check-it) to reserve a fresh folder. Check its output separately in Docker. These commands use the interactive Claude session, with normal account charges or limits. No OpenAI key is needed. For an approved API-backed builder and reviewers, see the separate [Claude Code transport](docs/claude-transport.md).
+![Example system map tracing the greeter to two direct consumers and two indirect consumers](docs/images/system-map.png)
 
 ## Run two changes side by side
 
@@ -72,11 +88,12 @@ Open the output folder’s `index.html`. Pick a push, then **Open in separate ta
 
 For a quick tour, open these local HTML files from the downloaded source. They contain only synthetic data. On GitHub, download them before opening.
 
+- [System map](examples/architecture/demo.html) — browse two domains, four repositories and ten connected packages.
 - [Delivery tracker](examples/pipeline/demo.html) — follow each revision through checks, merge and deployment in a separate tab.
 - [Review queue](examples/dashboard/demo.html) — rehearse a team handoff.
 - [Interactive trial record](examples/iterations/report.html) — inspect all 40 schedule proposals and the fresh evaluations.
 
-## What the rehearsal proves
+## Reproduce an individual step
 
 The rehearsal runs two isolated copies of the greeter exercise while a separate research job compares CI schedules. Tests run on local fixtures. Candidate code, model reviews and delivery events are scripted. These exercises cover different stages and use independent synthetic datasets. They cannot publish anything.
 
@@ -107,7 +124,7 @@ Try trimming **every** name. The named greeting still passes, but the padded-nam
 | Need | Entry point | Authority |
 |---|---|---|
 | Group tickets into waves and identify conflicts | `release.py` | Local preview. Optional explicit issue creation in a private repo |
-| Verify an edit from a human or a different coding tool | `factory.py check` | Four local Docker runs on selected files. No provider or GitHub calls |
+| Verify an edit from a human or a different coding tool | `factory.py check` | Four Docker checks, plus two optional design example runs. No provider or GitHub calls |
 | Generate a candidate for an approved issue | `factory.py plan`, then `build` | Read GitHub, submit scoped data to the chosen provider, write local evidence |
 | Get a change into the review queue | `factory.py draft` | Revalidate the inputs, run checks again, create a branch and draft PR |
 | Iterate against an approved function design | [agent.py](docs/agent.md) | Up to three proposals, followed by separate tests and reviews. No remote writes |
@@ -131,6 +148,7 @@ Keep credentials, actual plans, customer data, internal URLs, snapshots and sens
 
 ## Evidence and limits
 
+- [How these choices differ](docs/why.md) connects the experiments, fast path and stop conditions to the underlying code. [Requirements research](docs/spec-research.md) covers Spec Kit, OpenSpec and when to build a catalog.
 - [A controlled comparison with the Archon reference](docs/comparison.md) exposed an incomplete Unicode check. After improving the fixture both runners rejected six known faults and accepted two valid changes. The comparison concerns test design. It did not run a head-to-head trial of coding models.
 - [Agent design choices](docs/agent-references.md) explain when to use a specialist tool and how the design gate and experiment loop draw on Helmick and Karpathy.
 - [The 40-round ledger](examples/iterations/ci/rounds.csv) records the selected and rejected strategies. The strongest candidate regressed under accurate estimates. Read the [sensitivity analysis](docs/iterations.md) before considering a shadow trial.

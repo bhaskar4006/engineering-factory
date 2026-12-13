@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "imports": [
+    {
+      "path": "commerce/catalog.json",
+      "sha256": "d47ad175a0f79b8e3f8e3f8d6a806d742501c15d3fb0976616acaf1c81a85d8a"
+    },
+    {
+      "path": "platform/catalog.json",
+      "sha256": "dde4c2d14690aac557fa4181e18f5ede8ce751dca431b1b551a103e543f7d99a"
+    }
+  ]
+}

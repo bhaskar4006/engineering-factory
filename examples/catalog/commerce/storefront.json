@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "storefront",
+      "domain": "commerce",
+      "owner": "team-storefront"
+    }
+  ],
+  "repositories": [
+    {
+      "repo": "example/storefront",
+      "system": "storefront",
+      "owner": "team-storefront",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "packages": [
+    {
+      "id": "checkout-web",
+      "owner": "team-basket",
+      "root": "web/checkout",
+      "depends_on": [
+        "welcome-api",
+        "receipt-view"
+      ],
+      "contract": "web/checkout/README.md",
+      "test": "web/checkout/tests/contract.py",
+      "repo": "example/storefront"
+    },
+    {
+      "id": "navigation",
+      "owner": "team-storefront",
+      "root": "web/navigation",
+      "depends_on": [
+        "locale-data"
+      ],
+      "contract": "web/navigation/README.md",
+      "test": "web/navigation/tests/contract.py",
+      "repo": "example/storefront"
+    },
+    {
+      "id": "storefront",
+      "owner": "team-storefront",
+      "root": ".",
+      "depends_on": [
+        "checkout-web",
+        "navigation"
+      ],
+      "contract": "README.md",
+      "test": "tests/contract.py",
+      "repo": "example/storefront"
+    }
+  ]
+}

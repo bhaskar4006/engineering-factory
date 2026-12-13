@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "domains": [
+    {
+      "id": "platform",
+      "owner": "team-platform"
+    }
+  ],
+  "imports": [
+    {
+      "path": "foundations.json",
+      "sha256": "fe33d1493d5c7755297529838fa0bd405de0d9d1e39f12c3f5dffc2d1ae5e9ba"
+    },
+    {
+      "path": "localization.json",
+      "sha256": "7128027b87544b58e0100dd01b961ceb9ddf925b3a3e10f471e6d945298d8b5a"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "baseline_minutes": 240,
+  "both": 2,
+  "fixed": 6,
+  "fresh_cases": true,
+  "introduced": 1,
+  "other_regressions": 0,
+  "pairs": 18,
+  "same_checks": true,
+  "selection_sha256": "e013c5d9f1941b03af9ed83de8d8cfbbed94430e7b5a2f1469ff7bcdf90a31a2",
+  "trial_minutes": 248
+}

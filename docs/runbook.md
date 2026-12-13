@@ -2,7 +2,7 @@
 
 **Decide first who owns the outcome.** Choose an engineer, a different reviewer and a release owner. Keep one active issue. Make the first exercise synthetic. Hold production credentials, personal data, access-control changes, infrastructure, schema migrations, payment logic and irreversible operations outside this pilot.
 
-For interactive work from Claude Code, start with [the CLI lab](claude-code.md). It uses your normal Claude session and a separate local Docker check. For provider-driven builds, choose the model for each role before planning. This runbook describes the default OpenAI configuration. The optional [Claude Code API route](claude-transport.md) sends the selected context to Anthropic and uses a separate provider key, limits and accounting. Each CLI invocation can make multiple provider requests.
+For ordinary work start with a [local Docker check](onboarding.md#3-bring-your-own-patch). Use your existing tools, [Codex](codex.md) or [Claude Code](claude-code.md). The commands below are a separate, supervised experiment with explicit provider access. A live build asks a builder for a patch and two fresh reviewers for critiques. These invocations can incur charges. No skill or hook starts them. For provider-driven builds, choose the model for each role before planning. This runbook describes the default OpenAI configuration. The optional [Claude Code API route](claude-transport.md) sends the selected context to Anthropic and uses a separate provider key, limits and accounting. Each CLI invocation can make multiple provider requests.
 
 ## Before any live run
 
@@ -51,28 +51,51 @@ python3 factory.py demo --docker
 python3 release.py examples/release.json --repo "$TARGET" --limit 1
 ```
 
-When the preview is correct, the next block creates one issue. Create the readiness label only if missing. Set `N` to the issue number GitHub returned. A reviewer checks scope, reversibility, acceptance and probe before applying it.
+### 1. Inspect the issue
+
+The following command creates one issue. Run it only after checking the preview, repository and permissions.
 
 ```sh
 python3 release.py examples/release.json --repo "$TARGET" --limit 1 --publish
-gh label create factory:ready --repo "$TARGET" --color 187861
-N=1
+```
+
+Set `N` to the actual number returned by GitHub. Inspect the title, body, labels and URL. Stop on a mismatch. Check the project already has a readiness label. If missing, a maintainer can create it with `gh label create factory:ready --repo "$TARGET" --color 187861`.
+
+```sh
+N='REPLACE_WITH_ACTUAL_NUMBER'
+gh issue view "$N" --repo "$TARGET" --json number,url,title,body,labels
+```
+
+### 2. Approve the scope
+
+Only a reviewer who checked the exact issue, reversibility, acceptance and probe should apply the label. Run the plan separately from the build.
+
+```sh
 gh issue edit "$N" --repo "$TARGET" --add-label factory:ready
 python3 factory.py --policy pilot.local.json plan "$N"
 ```
 
-Read **all** displayed content. A SHA-256 is a fingerprint of reviewed inputs, never an identity or a signature. Do not automate copying approvals. Treat the local operator, policy, base tests and evidence directory as trusted. Keep artifacts in a private directory.
+Read **all** displayed content, including the two configured model roles. A SHA-256 fingerprint identifies the reviewed inputs. It cannot verify a person's identity. Never automate approval. Use a trusted operator, policy, baseline tests and private evidence directory. For behavior shared across packages, stop here and use [the optional spec route](spec.md) to bind a design to the approved package map.
+
+### 3. Authorize one provider-backed build and its two independent critiques
+
+Skip this step for locally developed changes. It sends the scoped issue and code to the approved provider. Review the [cost limits](cost.md) first.
 
 ```sh
-# Replace each quoted placeholder only after checking the corresponding evidence.
 OUT="runs/issue-$N-attempt-1"
 python3 factory.py --policy pilot.local.json build "$N" --approve 'PLAN_SHA256' --out "$OUT"
 cat "$OUT/change.diff" "$OUT/evidence.json"
-# A separate explicit operation writes a branch and a draft PR.
+```
+
+### 4. Decide whether to publish a draft
+
+Stop to inspect the source, both review reasons and the checks. Remove provider credentials from this process. The next command needs no model key. It reruns the four checks, then creates a branch and a draft PR. It refuses to overwrite an existing branch.
+
+```sh
 python3 factory.py --policy pilot.local.json draft "$OUT" --approve 'EVIDENCE_SHA256'
 ```
 
-Before running draft, remove model credentials from this process. The draft step needs no model key. It reruns the four tests. It will not overwrite an existing branch. Compare the PR's head and base with the reported evidence and resulting commit. The check and remote write are separate operations. Revalidate at merge time, especially after a rebase.
+Compare the PR head and base with the reported evidence and resulting commit. The local check and remote write are separate operations. Revalidate at merge time, especially after a rebase.
 
 ## Adapt to a real project
 

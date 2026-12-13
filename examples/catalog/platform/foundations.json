@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "foundations",
+      "domain": "platform",
+      "owner": "team-foundations"
+    }
+  ],
+  "repositories": [
+    {
+      "repo": "example/foundation",
+      "system": "foundations",
+      "owner": "team-foundations",
+      "revision": "cccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "packages": [
+    {
+      "id": "text-utils",
+      "owner": "team-foundations",
+      "root": "lib/text",
+      "depends_on": [
+        "unicode-data"
+      ],
+      "contract": "lib/text/README.md",
+      "test": "lib/text/tests/contract.py",
+      "repo": "example/foundation"
+    },
+    {
+      "id": "unicode-data",
+      "owner": "team-standards",
+      "root": "lib/unicode",
+      "depends_on": [],
+      "contract": "lib/unicode/README.md",
+      "test": "lib/unicode/tests/contract.py",
+      "repo": "example/foundation"
+    },
+    {
+      "id": "money-format",
+      "owner": "team-foundations",
+      "root": "lib/money",
+      "depends_on": [
+        "locale-data"
+      ],
+      "contract": "lib/money/README.md",
+      "test": "lib/money/tests/contract.py",
+      "repo": "example/foundation"
+    }
+  ]
+}

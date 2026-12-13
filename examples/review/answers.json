@@ -1,0 +1,9 @@
+{
+  "contract": "The empty and whitespace cases now return Hello, Guest! The named and padded examples retain the original string. The local regression and fallback checks cover both sides.",
+  "alternative": "Trimming the displayed value also fixes blanks but destroys intentional padding. Testing blankness once preserves the existing API and keeps the fallback visible.",
+  "complexity": "O(n) time to scan and format n characters. O(n) peak additional space for the stripped value and output. There is no repeated scan inside a loop.",
+  "behavior": "verified",
+  "risk": "pure-local",
+  "ci": "pre-pr",
+  "ci_evidence": ""
+}

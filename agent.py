@@ -16,31 +16,41 @@ FIELDS = ("issue status size owner reviewer goal non_goals choice rollback stagi
 
 
 def design(path, cfg):
-    f.require(path.stat().st_size <= 10000, "Split the design into smaller changes")
+    f.require(path.is_file() and not path.is_symlink() and path.stat().st_size <= 10000,
+              "Use a small regular design file of up to 10,000 bytes")
     d = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique_fields)
-    f.require(set(d) == set(FIELDS), "Use the design template fields")
+    return validate_design(d, cfg)
+
+
+def validate_design(d, cfg=None):
+    f.require(isinstance(d, dict) and set(d) == set(FIELDS), "Use the design template fields")
     f.require(type(d["issue"]) is int and d["issue"] > 0, "Check issue number")
     f.require(d["size"] == "small" and d["status"] == "approved", "Split and approve a reversible slice")
     f.require(d["one_way_changes"] == [] and d["unresolved"] == [],
               "Resolve open decisions and route irreversible work to a human")
     for key in ("owner", "reviewer", "goal", "non_goals", "choice", "staging", "rollback"):
         value = d[key]
-        f.require(isinstance(value, str) and value.strip() and value.isprintable(), "Check " + key)
+        f.require(isinstance(value, str) and value.strip() and value.isprintable()
+                  and value.strip().casefold().rstrip(".?!") not in
+                  {"", "-", "tbd", "todo", "unknown", "pending", "n/a", "none", "unassigned",
+                   "placeholder", "to be determined", "to be confirmed"}, "Check " + key)
     f.require(d["owner"].strip().casefold() != d["reviewer"].strip().casefold(), "Name a separate reviewer")
     f.require(type(d["attempts"]) is int and 1 <= d["attempts"] <= 3, "Use 1 to 3 attempts")
     entry = d["entrypoint"]
-    f.require(re.fullmatch(r"src(?:\.[a-zA-Z][a-zA-Z_0-9]*){2,}", entry), "Use src.module.function")
-    source = cfg["cwd"] + "/" + entry.rsplit(".", 1)[0].replace(".", "/") + ".py"
-    f.require(cfg["editable"] == [source], "Design must match the single editable module")
+    f.require(isinstance(entry, str) and re.fullmatch(r"src(?:\.[a-zA-Z][a-zA-Z_0-9]*){2,}", entry),
+              "Use src.module.function")
+    if cfg is not None:
+        source = cfg["cwd"] + "/" + entry.rsplit(".", 1)[0].replace(".", "/") + ".py"
+        f.require(cfg["editable"] == [source], "Design must match the single editable module")
     cases = d["cases"]
     f.require(isinstance(cases, list) and 2 <= len(cases) <= 30, "Supply 2 to 30 development examples")
     args = set()
     for case in cases:
-        f.require(set(case) == {"args", "expected"} and isinstance(case["args"], list),
+        f.require(isinstance(case, dict) and set(case) == {"args", "expected"} and isinstance(case["args"], list),
                   "Each case needs positional args and expected JSON")
         args.add(f.digest(case["args"]))
     f.require(len(args) == len(cases), "Examples must have distinct inputs")
-    f.encode(d)
+    f.require(len(f.encode(d)) <= 10000, "Split the design into smaller changes")
     return d
 
 
@@ -91,7 +101,7 @@ def log(folder, record):
         stream.write(f.encode(record) + b"\n")
 
 
-def experiment(cfg, snap, d, folder, demo=False, host=False):
+def experiment(cfg, snap, d, folder, demo=False, host=False, binding=None):
     f.require(not host or demo, "Live code requires isolation")
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     f.write(folder / "design.json", d)
@@ -99,6 +109,9 @@ def experiment(cfg, snap, d, folder, demo=False, host=False):
     best = score(cfg, snap["files"], d, host)
     f.require(best is not None and 0 < len(best) < len(expected),
               "Need a passing invariant and a missing behavior on the base")
+    if binding is not None:
+        f.require(binding["preserved_case"] in best and binding["changed_case"] not in best,
+                  "Baseline contradicts the preserved or changed example. Discuss it before building.")
     log(folder, dict(attempt=0, verdict="baseline", passed=sorted(best), source=f.digest(snap["files"])))
     incumbent = {}
     seen = set()
@@ -130,6 +143,8 @@ def experiment(cfg, snap, d, folder, demo=False, host=False):
     # No adaptive retries on the independent check or either review.
     context = dict(design_sha256=f.digest(d), attempts_used=i+1,
                    model_calls=0 if demo else i+3, trajectory=f.digest((folder / "trials.jsonl").read_text()))
+    if binding is not None:
+        context["spec"] = binding
     return f.assemble(cfg, snap, incumbent, folder, demo, host, reserved=True, agent=context,
                       review_brief=brief)
 
@@ -144,6 +159,8 @@ def main():
         cmd = sub.add_parser(mode)
         cmd.add_argument("design", type=Path)
         cmd.add_argument("--policy", type=Path, required=True)
+        cmd.add_argument("--spec", type=Path, help="Optional reviewed cross-package spec")
+        cmd.add_argument("--catalog", type=Path, help="Pinned root catalog for --spec")
         if mode == "run":
             cmd.add_argument("--approve", required=True)
             cmd.add_argument("--out", required=True, type=Path)
@@ -163,6 +180,9 @@ def main():
     d = design(args.design, cfg)
     snap = f.snapshot(cfg, d["issue"])
     plan = {"design": d, "snapshot": snap, "max_calls": d["attempts"] + 2}
+    if args.spec or args.catalog:
+        import spec
+        plan["spec"] = spec.guard(args.spec, args.catalog, d, cfg, snap["base"])
     if args.mode == "plan":
         print(json.dumps(plan, indent=2))
         print("Builder", cfg["builder"], "Reviewer", cfg["reviewer"])
@@ -172,7 +192,7 @@ def main():
     f.require(not args.out.exists(), "Choose a new directory")
     f.verify(cfg, snap, {}, base_only=True)
     with Usage(args.out):
-        result = experiment(cfg, snap, d, args.out)
+        result = experiment(cfg, snap, d, args.out, binding=plan.get("spec"))
     print("Review all evidence in", args.out)
     print("Draft approval SHA-256", f.digest(result))
 

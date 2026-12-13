@@ -25,17 +25,19 @@ Use an unmodified checkout for the baseline. On Linux or macOS with Docker, pull
 ```sh
 docker pull "$(python3 -c 'import json; print(json.load(open("pilot.json"))["image"])')"
 trial=$(mktemp -d)
-mkdir -p "$trial/examples/greeter/src"
-cat > "$trial/examples/greeter/src/greeter.py" <<'PY'
+mkdir -p "$trial/candidate/examples/greeter/src"
+cat > "$trial/candidate/examples/greeter/src/greeter.py" <<'PY'
 def greet(name: str) -> str:
     displayed = name if name.strip() else "Guest"
     return f"Hello, {displayed}!"
 PY
-python3 factory.py check . "$trial" --out "$trial/evidence"
+python3 factory.py check . "$trial/candidate" --design examples/design.json --out "$trial/evidence"
 cat "$trial/evidence/change.diff"
 ```
 
 The command reads **only the editable paths** from the candidate and uses tests from the baseline. It neither validates other files nor copies them into the result. Inspect the full diff in your own project. A local check cannot be used to authorize a factory draft. Repeat with a wrong display value and a new output path. A failure must prevent approval.
+
+The optional design check also records which of the four public examples passed before and after the edit. When you need to decide who should review, keep these two folders and the runner's digest. Continue from the [review exercise](review.md#rehearse-on-the-greeter) at the maintainer step. Skip that exercise if a peer is already required.
 
 ## 4. Hand off
 

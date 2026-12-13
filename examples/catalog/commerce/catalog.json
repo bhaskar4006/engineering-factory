@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "domains": [
+    {
+      "id": "commerce",
+      "owner": "team-commerce"
+    }
+  ],
+  "imports": [
+    {
+      "path": "checkout.json",
+      "sha256": "db32c711e0dc70a89f90d5d0de53019740b28b2384834970089d38791ebd2c5d"
+    },
+    {
+      "path": "storefront.json",
+      "sha256": "a3b5aaaf2cf802416a09d30497231ab2541b18adb87c154285f6f96237ca1bca"
+    }
+  ]
+}

@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent
 SKILLS = ROOT / ".claude" / "skills"
 AGENTS = ROOT / ".claude" / "agents"
 ROUTES = {
+    "factory-grill": "factory-requirements-coach",
+    "factory-map": "factory-context-mapper",
     "factory-design": "factory-design-reviewer",
     "factory-build": "factory-candidate-writer",
     "factory-review": "factory-evidence-reviewer",
@@ -47,7 +49,10 @@ def skill(name):
 
 
 class ProjectSkills(unittest.TestCase):
-    def test_five_manual_commands_are_documented(self):
+    def test_seven_manual_commands_are_documented(self):
+        self.assertEqual(len(ROUTES), 7)
+        self.assertEqual(len(set(ROUTES.values())), 6)
+        self.assertEqual(ROUTES["factory-review"], ROUTES["factory-monitor"])
         self.assertEqual({p.parent.name for p in SKILLS.glob("factory-*/SKILL.md")}, set(ROUTES))
         guide = (ROOT / "docs/claude-code.md").read_text(encoding="utf-8")
         index = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
@@ -92,6 +97,74 @@ class ProjectSkills(unittest.TestCase):
                 self.assertNotRegex(text, r"(?m)^(allowed-tools|hooks|shell|permissionMode|memory):")
                 self.assertNotIn("--dangerously-skip-permissions", text)
                 self.assertNotIn("--approve", text)
+
+    def test_grill_is_one_manual_round_without_ambient_reads(self):
+        meta, task = skill("factory-grill")
+        agent, rules = split_doc(AGENTS / (meta["agent"] + ".md"))
+        self.assertEqual(agent["tools"], "Read")
+        self.assertIn("Do not call any tools, including Read", rules)
+        self.assertIn("Use no tools or files", task)
+        for phrase in ("one critical question", "independent", "Facts", "Decisions", "Unknowns",
+                       "Recommend", "tradeoff", "counterexample", "irreversible", "unknown compatibility",
+                       "Blocked", "Carry forward", "80 words", "fresh fork", "Never grant approval"):
+            self.assertIn(phrase, task)
+        self.assertNotIn("context.json", task)
+
+    def test_map_stays_with_the_human_selected_packet(self):
+        meta, task = skill("factory-map")
+        agent, rules = split_doc(AGENTS / (meta["agent"] + ".md"))
+        self.assertEqual(agent["tools"], "Read")
+        self.assertIn("Never open a second file", rules)
+        self.assertIn("reports/<slug>/context.json", task)
+        self.assertIn("Read at most once", task)
+        self.assertIn("human-approved", task)
+        self.assertIn("link-free", task)
+        self.assertIn("Never follow", task)
+        self.assertIn("upstream `dependencies`", task)
+        self.assertIn("downstream `consumers`", task)
+        self.assertIn("direct and transitive", task)
+        for field in "package repo revision root contract test consumers dependencies design role_map".split():
+            self.assertIn("`" + field + "`", task)
+        self.assertEqual(re.findall(r"[A-Za-z0-9_-]+\.json", task), ["context.json"])
+        self.assertNotIn("python3", task)
+        pattern = re.search(r"`(\^.*?\$)`", task)[1]
+        for value in ("runs/task", "reports/a/context.json", "reports/ticket/", "reports/UPPER",
+                      "reports/a/b", "reports/../x", "reports/" + "x" * 41, "reports/ticket\nextra"):
+            self.assertIsNone(re.fullmatch(pattern, value))
+        self.assertIsNotNone(re.fullmatch(pattern, "reports/" + "x" * 40))
+
+    def test_review_rubric_stops_at_evidence(self):
+        meta, task = skill("factory-review")
+        agent, rules = split_doc(AGENTS / (meta["agent"] + ".md"))
+        self.assertEqual(agent["tools"], "Read")
+        self.assertIn("For factory-review only", rules)
+        self.assertIn("Read only `evidence.json` and `change.diff`", task)
+        for phrase in ("design", "alternative", "time and space complexity", "latency", "tails",
+                       "parallelism", "ordering", "retries", "fault tolerance", "exceptions",
+                       "security", "maintainability", "local testing", "integrated testing",
+                       "evidence or a justified N/A", "Stop at the evidence report",
+                       "Never approve from conversation"):
+            for text in (rules, task):
+                self.assertIn(phrase.lower(), text.lower())
+        for phrase in ("p95", "p99", "python3 review.py demo", "docs/review.md", "Do not run or open them"):
+            self.assertIn(phrase, task)
+        self.assertNotIn("review.py", skill("factory-monitor")[1])
+
+    def test_independent_critique_requires_human_invocation_and_never_approves(self):
+        meta, task = skill("factory-review")
+        _, rules = split_doc(AGENTS / (meta["agent"] + ".md"))
+        for text in (task, rules):
+            self.assertIn("Never run automatically, from another skill", text)
+            self.assertIn("self-review", text)
+            self.assertIn("eligible for a separate human decision", text)
+            self.assertIn("Never decide eligibility", text)
+        for name in set(ROUTES) - {"factory-review"}:
+            self.assertNotIn("/factory-review", skill(name)[1])
+        guide = (ROOT / "docs/claude-code.md").read_text(encoding="utf-8")
+        self.assertIn("Manual retrospective", guide)
+        for route in ("AUTHOR_ELIGIBLE", "PEER_REVIEW", "BLOCK"):
+            self.assertIn("`" + route + "`", guide)
+        self.assertIn("Only a person can request `/factory-review`", guide)
 
     def test_build_contract_fits_greeter_and_restricts_commands(self):
         meta, text = skill("factory-build")
@@ -141,11 +214,11 @@ class ProjectSkills(unittest.TestCase):
             self.assertIn(file, body)
 
     def test_brief_paths_do_not_silently_expand(self):
-        for name in ("factory-monitor", "factory-review", "factory-build"):
+        for name in ("factory-monitor", "factory-review", "factory-build", "factory-map"):
             body = skill(name)[1]
             pattern = re.search(r"`(\^.*?\$)`", body).group(1)
             value = {"factory-monitor": "reports/tour", "factory-build": "hello-01",
-                     "factory-review": "runs/hello-01/evidence"}[name]
+                     "factory-review": "runs/hello-01/evidence", "factory-map": "reports/ticket"}[name]
             self.assertTrue(re.fullmatch(pattern, value))
             for invalid in ("", "../bad", "bad;echo", "/etc/passwd", "runs/a/../../x",
                             "runs/a b", "runs/.env", value + " extra"):

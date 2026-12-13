@@ -1,0 +1,11 @@
+{
+  "period": "2024-02",
+  "items": 42,
+  "problems": {
+    "unclear_acceptance": {"affected": 9, "days": 5},
+    "missing_context": {"affected": 5, "days": 4},
+    "scope_creep": {"affected": 2, "days": 2},
+    "missed_regression": {"affected": 1, "days": 1},
+    "late_feedback": {"affected": 3, "days": 1}
+  }
+}

@@ -20,6 +20,30 @@ def command(out, tool, report, *args):
     return result.stdout
 
 
+def render_lesson(folder, links):
+    def read(name):
+        return (folder / name).read_text(encoding="utf8")
+    cases = json.loads(read("design.json"))["cases"]
+    trials = [json.loads(line) for line in read("trials.jsonl").splitlines()]
+    checks = json.loads(read("evidence.json"))["checks"]
+    # Refuse to show this specific worked explanation after a changed example or result.
+    if ([t["verdict"] for t in trials] != ["baseline", "keep", "discard", "keep"]
+            or [t["passed"] for t in trials] != [[0, 3], [0, 1, 3], [0, 1, 2], [0, 1, 2, 3]]
+            or [case["args"] for case in cases] != [["Ada"], [""], ["  "], [" Ada "]]
+            or [r["exit"] for r in checks] != [0, 1, 0, 0]):
+        raise RuntimeError("Greeting rehearsal changed. Recheck the worked explanation.")
+    rows = []
+    for i, case in enumerate(cases):
+        raw = case["args"][0]
+        label = html.escape(json.dumps(raw).replace(" ", "·"))
+        cells = "".join('<td><span class="pill">Pass</span></td>' if i in t["passed"]
+                        else '<td><span class="pill miss">Fail</span></td>' for t in trials)
+        rows.append(f'<tr><th scope="row"><code class="codecase">{label}</code></th>{cells}</tr>')
+    page = (ROOT / "start.html").read_text(encoding="utf8")
+    return page.replace("__CASES__", "".join(rows)).replace("__LINKS__", links).replace(
+        "__DIFF__", html.escape(read("change.diff").strip()))
+
+
 def rehearse(out):
     out.mkdir(parents=True, mode=0o700, exist_ok=False)
     command(out, "release", "plan.txt", ROOT / "examples/release.json")
@@ -33,6 +57,7 @@ def rehearse(out):
             job.result()
     command(out, "pipeline", "pipeline.txt", "--demo", "--out", "delivery")
     command(out, "dashboard", "queue.txt", "--demo", "--output", "queue.html")
+    command(out, "architecture", "map.txt", "--demo", "--output", "map.html")
     decision = json.loads(command(out, "readiness", "decision.json", ROOT / "examples/trials.csv"))
     runs = json.loads((out / "jobs.json").read_text())["tasks"]
     research = json.loads(next((out / "reports").glob("research-*.json")).read_text())
@@ -40,35 +65,27 @@ def rehearse(out):
         raise RuntimeError("Incomplete demonstration")
     gain = research["holdout"]["median_gain_pct"]
     pages = [
-        ("01", "Delivery tracker", "delivery/index.html", "Pin a push in a separate tab. Compare the pull request head with the deployed merge commit."),
-        ("02", "Review queue", "queue.html", "Filter the worklist. Choose the oldest review you can unblock."),
-        ("03", "Release plan", "plan.txt", "Three issues in two waves. Find the shared file and its ordering constraint."),
-        ("04", "Build evidence", "batch/greet-blank/evidence.json",
-         "Two copies of one fixture passed real checks. The patch and review verdicts are scripted."),
-        ("05", "Agent trials", "agent.txt",
-         "See the baseline, a partial gain, a discarded regression and the final repair."),
-        ("06", "Research result", "research.txt",
+        ("Who calls this package?", "map.html",
+         "Trace the greeting change to direct callers and downstream journeys in the system map."),
+        ("Did this commit ship?", "delivery/index.html",
+         "Pin a push. Compare the PR head with the merge commit and actual deployment target."),
+        ("What can run in parallel?", "plan.txt",
+         "Three issues in two waves. Check the shared file and the order constraint."),
+        ("What did both jobs prove?", "jobs.json",
+         "Inspect the status and duration of each job from two isolated copies of the exercise."),
+        ("Who needs help with a review?", "queue.html",
+         "Filter the queue. Pick an actionable handoff you can unblock."),
+        ("Which proposal should survive?", "agent.txt",
+         "Trace the four sets of passing examples, including the discarded regression."),
+        ("Which schedule looks faster?", "research.txt",
          f"Five strategies tried. The selected schedule reduced modeled time by {gain:.1f}% on synthetic holdouts."),
-        ("07", "Serial checks", "experiment.txt", "Compare time to first failure without dropping checks."),
-        ("08", "Autonomy review", "decision.json",
-         f"{decision['decision']} • Look for abandoned work, rescues and uncertainty before expanding scope.")]
-    links = "".join(f'<a href="{url}"><span>{n}</span><div><b>{title}</b><p>{html.escape(note)}</p></div></a>'
-                    for n, title, url, note in pages)
-    page = """<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Engineering Factory · Rehearsal</title>
-<style>
-body{background:#f4f6f6;color:#132d35;font:16px/1.5 system-ui;margin:0}
-main{max-width:800px;margin:auto;padding:36px 5vw}
-small,span{color:#087064;font-weight:700;letter-spacing:.06em}
-h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;margin:8px 0}
-p{color:#485e68;margin:3px 0}a{background:white;border:1px solid #d7e2e2;display:flex;
-padding:19px 22px;margin:12px 0;border-radius:12px;color:inherit;text-decoration:none;gap:20px}
-a:hover{border-color:#087064}b{font-size:18px}nav{margin-top:25px}
-</style><main><small>ENGINEERING FACTORY / OFFLINE REHEARSAL</small>
-<h1>From a release plan to a decision</h1>
-<p>These separate exercises use synthetic data. The release, queue and delivery reports are independent scenarios. No GitHub writes or paid calls. Open each result to inspect the evidence.</p>
-<nav>""" + links + "</nav></main></html>"
+        ("Can we detect a failure sooner?", "experiment.txt",
+         "Reorder serial checks and compare time to the first failure without dropping tests."),
+        ("Is this trial ready to expand?", "decision.json",
+         f"{decision['decision']} • Look for rescues, abandoned work and uncertainty before changing scope.")]
+    links = "".join(f'<a href="{url}"><b>{html.escape(title)}</b><p>{html.escape(note)}</p></a>'
+                    for title, url, note in pages)
+    page = render_lesson(out / "agent", links)
     (out / "index.html").write_text(page, encoding="utf8")
     return out / "index.html"
 

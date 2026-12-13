@@ -1,0 +1,8 @@
+{
+  "period": "2020-W53",
+  "items": 12,
+  "problems": {
+    "unclear_acceptance": {"affected": 2, "days": 2},
+    "missing_context": {"affected": 3, "days": 1}
+  }
+}

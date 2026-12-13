@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "package": "greeter",
+  "design_sha256": "ba5c52d7c95df44c4a0d24f3138c1d22af1fc9e6c7fd0da01f0057c77eb46653",
+  "impact_sha256": "041617e8bab5665d4078aca8d64afd36bf3b614246e9eda2e5112c133aab20ea",
+  "problem": "Visitors entering only whitespace see an empty display name in the greeting.",
+  "outcome": "Raise correct results on four staging examples from two to four before the first canary.",
+  "alternative": "Trimming all names is simpler but would alter a padded nonblank name.",
+  "stop": "Stop the rollout on any mismatch of a nonblank display name and exercise the previous release.",
+  "compatibility": "backward-compatible",
+  "preserved_case": 3,
+  "changed_case": 2,
+  "consumer_checks": {
+    "receipt-view": "Verify a receipt shows the original padded name without changing stored values.",
+    "welcome-api": "Compare the existing response shape for a named visitor and the new display for a blank name."
+  },
+  "open_questions": [],
+  "reviewed_by": "Independent reviewer"
+}

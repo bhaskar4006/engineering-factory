@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "localization",
+      "domain": "platform",
+      "owner": "team-language"
+    }
+  ],
+  "repositories": [
+    {
+      "repo": "example/i18n",
+      "system": "localization",
+      "owner": "team-language",
+      "revision": "dddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "packages": [
+    {
+      "id": "locale-data",
+      "owner": "team-language",
+      "root": "data/locales",
+      "depends_on": [
+        "unicode-data"
+      ],
+      "contract": "data/locales/README.md",
+      "test": "data/locales/tests/contract.py",
+      "repo": "example/i18n"
+    }
+  ]
+}

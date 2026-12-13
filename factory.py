@@ -1,6 +1,7 @@
 """Human-gated issue to draft PR. Python 3.11+, no third-party packages."""
 import argparse
 from contextvars import ContextVar
+from datetime import UTC, datetime
 import base64
 import selectors
 import time
@@ -360,19 +361,24 @@ def assemble(cfg, snap, changes, folder, demo=False, host=False, reserved=False,
         folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     (folder / "change.diff").write_text(diff, encoding="utf8")
     checks = verify(cfg, snap, changes, host)
+    verified_at = datetime.now(UTC).isoformat()
     reviews = {}
     review_input = snap
     if review_brief:
         review_input = dict(snap, body=snap["body"] + "\nApproved design\n" + encode(review_brief).decode())
     for role, focus in [
-        ("behavior", "Check the acceptance criteria, edge cases and unintended behavior changes."),
-        ("operations", "Check operational risk, test gaps, maintainability and rollback feasibility.")
+        ("behavior", "Compare the design and acceptance criteria to the actual behavior. Trace a counterexample, "
+         "a preserved case and relevant exception paths. Compare a simpler approach if it reduces coupling."),
+        ("operations", "Check operational risk, test gaps and rollback. Bound time and auxiliary space by input "
+         "size. Where relevant, check latency, shared state, ordering, concurrency limits and partial failure. "
+         "Distinguish an estimate from a measurement. Flag new external work or dependencies.")
     ]:
         reviews[role] = ({"pass": True, "reason": "Simulated for demo only"} if demo
                          else review(cfg, review_input, diff, focus))
     evidence = dict(mode="demo" if demo else "live", repo=cfg["repo"], issue=snap["number"],
                     base=snap["base"], snapshot=digest(snap), changes=changes,
-                    checks=checks, reviews=reviews, diff_sha256=digest(diff))
+                    checks=checks, reviews=reviews, diff_sha256=digest(diff), verified_at=verified_at,
+                    runner="host" if host else "docker", policy=digest(cfg), baseline=digest(snap["files"]))
     if agent is not None:
         evidence["agent"] = agent
     write(folder / "evidence.json", evidence)
@@ -431,6 +437,7 @@ def main():
     check = sub.add_parser("check", help="Verify local edits in Docker without sending them anywhere")
     check.add_argument("baseline", type=Path, help="Trusted project root")
     check.add_argument("candidate", type=Path, help="Project root with proposed source files")
+    check.add_argument("--design", type=Path, help="Also verify a small approved design's examples in Docker")
     check.add_argument("--out", required=True, type=Path)
     plan = sub.add_parser("plan", help="Read and fingerprint an approved issue")
     plan.add_argument("issue", type=int)
@@ -441,6 +448,8 @@ def main():
     ship = sub.add_parser("draft", help="Recheck and create a private draft PR")
     ship.add_argument("folder", type=Path)
     ship.add_argument("--design", type=Path, help="Original approved JSON design for agent runs")
+    ship.add_argument("--spec", type=Path, help="Original cross-package spec, if used")
+    ship.add_argument("--catalog", type=Path, help="Current root catalog for --spec")
     ship.add_argument("--approve", required=True)
     args = parser.parse_args()
     if args.action == "demo":
@@ -457,6 +466,11 @@ def main():
         return
     cfg = policy(args.policy)
     if args.action == "check":
+        require(not args.out.exists(), "Choose a new evidence directory")
+        if args.design:
+            import agent
+            design = agent.design(args.design, cfg)
+
         def collect(root, names):
             selected = {}
             for name in names:
@@ -471,11 +485,21 @@ def main():
         snap = {"files": original}
         diff = validate(cfg, snap, changed)
         results = verify(cfg, snap, changed)
+        if args.design:
+            before = agent.score(cfg, original, design)
+            after = agent.score(cfg, original | changed, design)
+            require(before and after == set(range(len(design["cases"]))) and before < after,
+                    "Design examples need a passing invariant, a failing baseline case and a complete repair")
         args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
         (args.out / "change.diff").write_bytes(diff.encode())
-        write(args.out / "evidence.json", dict(mode="local", checks=results, diff_sha256=digest(diff),
-                                              baseline=digest(original), policy=digest(cfg)))
+        evidence = dict(mode="local", checks=results, diff_sha256=digest(diff), baseline=digest(original),
+                        policy=digest(cfg), runner="docker", verified_at=datetime.now(UTC).isoformat())
+        if args.design:
+            evidence["design"] = dict(design_sha256=digest(design), baseline_passed=sorted(before),
+                                      candidate_passed=sorted(after))
+        write(args.out / "evidence.json", evidence)
         print("Local checks passed for the selected files only. Review", args.out)
+        print("Run SHA-256", digest(evidence))
         return
     if args.action == "draft":
         evidence = read(args.folder / "evidence.json")
@@ -485,6 +509,13 @@ def main():
                     digest(read(args.folder / "design.json")), "Missing or changed agent design")
             require(digest((args.folder / "trials.jsonl").read_text()) == meta["trajectory"],
                     "Changed trial record")
+        binding = evidence.get("agent", {}).get("spec")
+        if binding is not None:
+            import spec
+            actual = spec.guard(args.spec, args.catalog, read(args.design), cfg, evidence["base"])
+            require(binding == actual, "Spec or its affected packages changed. Re-plan and rebuild.")
+        else:
+            require(not (args.spec or args.catalog), "This run was built without a spec. Start a new plan.")
         url = publish(cfg, evidence, args.approve, (args.folder / "change.diff").read_bytes())
         print(url)
         match = re.fullmatch(r"https://github\.com/" + re.escape(cfg["repo"]) + r"/pull/([1-9][0-9]*)", url, re.I)
@@ -513,6 +544,8 @@ def main():
 
 
 if __name__ == "__main__":
+    # Keep one exception class and usage context when optional agent helpers import this module.
+    sys.modules.setdefault("factory", sys.modules[__name__])
     try:
         main()
     except (Stop, OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as e:

@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "systems": [
+    {
+      "id": "checkout",
+      "domain": "commerce",
+      "owner": "team-welcome"
+    }
+  ],
+  "repositories": [
+    {
+      "repo": "example/checkout",
+      "system": "checkout",
+      "owner": "team-welcome",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "packages": [
+    {
+      "id": "greeter",
+      "owner": "team-welcome",
+      "root": "examples/greeter",
+      "depends_on": [
+        "text-utils"
+      ],
+      "contract": "examples/greeter/README.md",
+      "test": "examples/greeter/tests/test_greeter.py",
+      "repo": "example/checkout"
+    },
+    {
+      "id": "welcome-api",
+      "owner": "team-welcome",
+      "root": "services/welcome",
+      "depends_on": [
+        "greeter",
+        "locale-data"
+      ],
+      "contract": "services/welcome/README.md",
+      "test": "services/welcome/tests/contract.py",
+      "repo": "example/checkout"
+    },
+    {
+      "id": "receipt-view",
+      "owner": "team-receipts",
+      "root": "views/receipt",
+      "depends_on": [
+        "greeter",
+        "money-format"
+      ],
+      "contract": "views/receipt/README.md",
+      "test": "views/receipt/tests/contract.py",
+      "repo": "example/checkout"
+    }
+  ]
+}

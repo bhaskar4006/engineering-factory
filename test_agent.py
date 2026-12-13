@@ -24,6 +24,7 @@ class ImplementationLoop(unittest.TestCase):
     def test_decision_gates(self):
         for key, val in (("issue", False), ("one_way_changes", ["changing schema"]), ("status", "pending"),
                          ("size", "subsystem"), ("attempts", 0), ("attempts", 4), ("attempts", True),
+                         ("reviewer", "TBD"), ("staging", "Pending."), ("rollback", "todo"), ("owner", "unknown"),
                          ("owner", self.design["reviewer"]), ("entrypoint", "src.other.greet"),
                          ("unresolved", ["Who handles blank strings?"]), ("staging", " ")):
             p = self.tmp / (key + str(val).replace("/", "-")[:10])

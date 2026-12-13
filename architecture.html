@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-__RUNTIME_HASH__'; style-src 'unsafe-inline'">
+<title>System map · Engineering factory</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#123540; --muted:#536c75; --teal:#086e60; --line:#d8e3e5; --paper:#fff;
+  --green:#e4f5ef; --blue:#3066a0; --amber:#985619;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; font:14px/1.48 system-ui,sans-serif; color:var(--ink); background:#f3f7f7 }
+h1,h2,h3,p,dl,dd { margin:0 }
+h1 { font-size:clamp(30px,3vw,38px); line-height:1.2; letter-spacing:-1.5px }
+h2 { font-size:24px; letter-spacing:-.8px; line-height:1.3 }
+h3 { font-size:16px; letter-spacing:-.3px }
+p, small { color:var(--muted) }
+small { font-size:12px }
+button, input, select { font:inherit; color:inherit; min-width:0 }
+button, summary, select { cursor:pointer }
+button { background:none; border:0; padding:0; font-weight:600 }
+button, .row, .brand, .spread, summary { display:flex; align-items:center; gap:8px }
+.row, .spread { flex-wrap:wrap }
+.spread { justify-content:space-between }
+button:hover { color:var(--teal) }
+:focus-visible { outline:3px solid #358c9a; outline-offset:3px }
+button, select, input, .node { border-radius:7px }
+code, textarea { font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace }
+svg.icon { width:17px; height:17px; flex-shrink:0; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.wrap { width:min(1380px,94%); margin:auto }
+header { background:#10343e; color:white }
+header .wrap { padding:15px 0 }
+.brand { font-weight:660; font-size:16px; letter-spacing:-.4px }
+.brand svg { width:27px; color:#7ae2bf }
+#mode { font-size:11px; font-weight:700; color:#a9f2d6; letter-spacing:1.2px;
+  text-transform:uppercase; border:1px solid #47717a; padding:4px 9px; border-radius:6px }
+.title { margin:23px 0 19px }
+.title p { margin-top:5px }
+.button,select { padding:8px 12px; font-size:13px; border:1px solid #cddcdc; background:white }
+.button:hover,select:hover { background:#f6fffc; border-color:#6aaba2 }
+.primary { color:white; border-color:var(--teal); background:var(--teal); font-weight:600 }
+.primary:hover { color:white; background:#075448 }
+.warning { color:#804b0a; background:#fff6e4; border-color:#e5cf9a }
+.layout { display:grid; grid-template-columns:clamp(284px,24%,315px) minmax(0,1fr);
+  gap:18px; align-items:start }
+.layout *, dialog * { min-width:0; overflow-wrap:anywhere }
+.panel,dialog { border-radius:14px; border:1px solid var(--line); background:var(--paper);
+  box-shadow:0 2px 3px #163d4a03 }
+.panel { margin-bottom:16px }
+#browser { position:sticky; top:14px; padding:17px 15px }
+#browser>summary { justify-content:space-between; font-size:16px; font-weight:680 }
+summary { list-style:none }
+summary::-webkit-details-marker { display:none }
+#browser>summary svg { transition:transform .14s }
+#browser[open]>summary svg { transform:rotate(90deg) }
+.search { margin:14px 0 10px; border-radius:8px; background:#f7fafa; padding:8px 10px;
+  display:flex; align-items:center; gap:7px; border:1px solid var(--line); color:var(--muted) }
+.search:focus-within { outline:2px solid #39877f }
+input { background:transparent; flex:1; border:0; outline:none !important; font-size:13px; color:var(--ink) }
+input::placeholder { color:#59717a }
+#tree { max-height:min(680px,calc(100vh - 174px)); padding:5px 3px; margin:3px -3px; overflow:auto }
+#tree summary, .leaf { gap:6px; text-align:left; padding:6px 4px; font-size:13px; line-height:1.35;
+  font-weight:590; border-radius:6px }
+#tree summary:hover, .leaf:hover { background:#edf5f3 }
+#tree details { margin-top:2px }
+#tree details details { margin-left:11px }
+#tree .children { border-left:1px solid #dfe8eb; margin-left:10px }
+#tree summary .icon { color:#547280; width:15px; height:15px }
+#tree summary .chevron { width:12px; flex-shrink:0; margin-right:-2px; color:#5a7178 }
+#tree details[open]>summary .chevron { transform:rotate(90deg) }
+#tree>details>summary { font-weight:710; font-size:14px }
+#tree details details details>summary { color:#365461; font-size:12px }
+#tree summary small { margin-left:auto; font-weight:450; padding-right:3px }
+.leaf { font-weight:500; padding:6px 8px; width:calc(100% - 10px); margin:2px 0 2px 10px }
+.leaf svg { width:14px; color:#70858e }
+.leaf[aria-current=true] { background:var(--green); color:#095f54; font-weight:680 }
+.leaf[aria-current=true] svg { color:var(--teal) }
+.link { color:var(--teal); font-size:12px; font-weight:630 }
+#noMatches { padding:18px 2px }
+#overview { padding:18px 22px }
+#crumb { font-size:13px; font-weight:530; color:var(--muted); gap:6px; margin-bottom:8px }
+#crumb svg { width:13px; height:13px }
+#owner { font-size:13px; font-weight:550; color:var(--teal); background:var(--green); padding:5px 8px; gap:6px }
+#owner:hover { box-shadow:0 0 0 1px var(--teal) }
+#overview dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  border-top:1px solid #e4edee; margin-top:15px; padding-top:13px; gap:9px 22px }
+#overview dl>div { display:grid; grid-template-columns:75px 1fr; align-items:baseline; gap:4px }
+dt { color:var(--muted); font-size:12px; font-weight:550 }
+dd { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px }
+#pin { display:inline-flex; gap:6px; color:#175d69; text-decoration:underline; text-decoration-style:dotted;
+  text-underline-offset:4px; font:inherit; text-align:left }
+#cycle { margin-top:12px; padding:8px 12px; border-radius:7px }
+#graph { padding:17px 22px 21px; background:radial-gradient(#51788122 .8px, transparent .9px) center/15px 15px, #fbfdfd }
+#diagram { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(32px,5vw,90px); margin-top:16px }
+#wires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.column { display:flex; flex-direction:column; position:relative }
+.column h4 { color:var(--muted); text-align:center; font-size:11px; letter-spacing:1px;
+  text-transform:uppercase; margin:0 0 11px; font-weight:670 }
+.stack { flex:1; display:flex; flex-direction:column; justify-content:center; gap:9px }
+.node { background:white; padding:11px 13px; text-align:left; font-size:14px; font-weight:620;
+  border:1px solid #cbdcdf; width:100%; box-shadow:0 2px 3px #183b4d06; gap:10px }
+.node small { display:block; margin-top:1px; font-size:11px; font-weight:450 }
+.node:hover { border-color:var(--teal); box-shadow:0 3px 8px #09282412 }
+.node .icon { color:var(--node); width:20px; height:20px }
+#up { --node:var(--blue) }
+#down { --node:var(--amber) }
+.selected { border-radius:9px; background:#104950; color:white; padding:16px;
+  display:flex; align-items:center; gap:11px; border:1px solid #114147; font-size:15px; font-weight:640 }
+.selected small { color:#d4efea; display:block; font-size:12px; font-weight:450 }
+.selected .icon { width:23px; height:23px; color:#78e0bc }
+.blank { text-align:center; border:1px dashed #bfced3; padding:14px 6px; background:#fcfefe;
+  color:var(--muted); font-size:13px; border-radius:8px }
+.more { margin:0 auto }
+#relationships { overflow:hidden }
+#tools { padding:16px 21px 12px }
+.tabs { padding:3px; border-radius:9px; background:#eef3f4; display:flex; gap:3px }
+.tabs button { color:var(--muted); padding:6px 11px; font-size:13px; gap:6px }
+.tabs button[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #1b51511a }
+.count { font-size:12px; font-weight:660; padding:0 6px; border-radius:4px; background:#dbeae9; color:#225d53 }
+#scope { color:var(--muted); padding:0 22px 13px; font-size:13px }
+table { border-collapse:collapse; width:100%; text-align:left }
+td, th { padding:11px 15px; border-top:1px solid #e2ebed; font-size:13px }
+td:first-child,th:first-child { padding-left:22px }
+td:last-child,th:last-child { padding-right:22px; text-align:right }
+th { background:#f7fafa; color:var(--muted); font-size:12px; font-weight:550 }
+td button { text-align:left }
+td .path { margin-left:auto }
+.path svg { width:15px; height:15px }
+.tag { padding:4px 8px; border-radius:5px; font-size:12px; white-space:nowrap; font-weight:600 }
+.direct { color:#155d52; background:#e2f5ed }
+.indirect { color:#315b8a; background:#e7f0fb }
+#empty { padding:15px 22px 24px; font-size:13px }
+#next { margin:16px auto }
+footer { color:var(--muted); padding:6px 0 28px; font-size:12px }
+dialog { padding:23px; max-width:min(94vw,650px); width:100%; max-height:86vh; color:var(--ink) }
+dialog::backdrop { background:#06273066 }
+#body { font-size:14px; margin-top:16px }
+#body p { margin-top:12px }
+#body code { padding:6px 9px; display:block; background:#f1f6f6; border-radius:6px; margin-top:8px }
+#body .spread { margin-top:14px }
+#body .hop { padding:12px 0; border-bottom:1px solid var(--line); gap:7px; flex-wrap:wrap }
+#body .hop button { color:var(--teal); font-size:15px; text-align:left }
+#body ul { padding-left:20px; color:var(--muted) }
+#close { padding:6px }
+textarea { margin:12px 0 0; width:100%; display:block; min-height:260px; color:var(--ink);
+  border-radius:7px; background:#f6f9fa; padding:12px; border:1px solid var(--line) }
+@media (max-width:1100px) {
+  .layout { grid-template-columns:260px minmax(0,1fr); gap:12px }
+  #overview dl>div { display:block }
+  #diagram { gap:32px }
+  .node,.selected { padding:12px 9px; gap:7px }
+  .node .icon { display:none }
+  td,th { padding:10px }
+}
+@media (max-width:920px) {
+  .layout { grid-template-columns:minmax(0,1fr) }
+  #browser { position:static; margin-bottom:0 }
+  #tree { max-height:330px }
+  .title { margin:15px 0 }
+}
+@media (max-width:660px) {
+  .wrap { width:94% }
+  header .wrap { padding:12px 0 }
+  .brand { font-size:14px; gap:5px }
+  .brand svg { width:20px }
+  #mode { font-size:10px; padding:3px 6px; letter-spacing:.3px }
+  .title { gap:11px }
+  .title p { font-size:12px }
+  #browser, #overview, #graph { padding:14px }
+  #overview dl { grid-template-columns:minmax(0,1fr); gap:7px }
+  #overview dl>div { display:grid; grid-template-columns:65px 1fr }
+  #overview dd { font-size:11px }
+  #graph>.spread small { display:none }
+  #diagram { grid-template-columns:minmax(0,1fr); gap:9px; margin-top:13px }
+  #wires { display:none }
+  #diagram h4 { text-align:left; margin:5px 0 }
+  .node .icon { display:block }
+  .node, .selected { padding:9px 13px }
+  .stack { gap:5px }
+  .node span, .selected span { display:flex; flex:1; justify-content:space-between; gap:5px;
+    align-items:center; flex-wrap:wrap }
+  #tools { padding:14px }
+  #scope { padding:0 14px 12px }
+  table,tbody { display:block }
+  thead { position:absolute; clip-path:inset(50%); height:1px; width:1px; overflow:hidden }
+  tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px;
+    align-items:center; padding:13px 14px; border-top:1px solid var(--line) }
+  td, td:first-child, td:last-child { border:none; padding:0; text-align:left }
+  td:nth-child(2), td:nth-child(3) { grid-column:1; color:var(--muted); font-size:12px }
+  td:nth-child(4) { grid-column:2; grid-row:1; text-align:right }
+  td:nth-child(5) { grid-column:2; grid-row:2 / 4 }
+  .tabs button { padding:6px 7px; font-size:12px }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 20V12m-9-5 9 5 9-5M7 4.8l9 5"/></symbol>
+  <symbol id="i-repo" viewBox="0 0 24 24"><path d="M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 7h6"/></symbol>
+  <symbol id="i-system" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-domain" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0m0-15c4 0 4 6 0 6m2 3c3 1 4 3.5 4 6"/></symbol>
+  <symbol id="i-path" viewBox="0 0 24 24"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 6h10c4 0 4 6 0 6H6c-4 0-4 6 0 6h10"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6m-3-15-4 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+  <div class="wrap spread">
+    <div class="brand"><svg viewBox="0 0 30 28" aria-hidden="true"><path d="M3 4h8l8 10h8M3 24h8l8-10M4 14h5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/></svg>Engineering factory</div>
+    <span id="mode">Offline catalog</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="spread title">
+    <div><h1>System map</h1><p id="totals"></p></div>
+    <button class="button" id="checks"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="health">Catalog details</span></button>
+  </div>
+  <noscript>Enable local JavaScript to explore this self-contained map.</noscript>
+  <div class="layout">
+    <details class="panel" id="browser" open>
+      <summary>Package tree<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></summary>
+      <div class="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="query" placeholder="Package, repo or owner" aria-label="Search package tree" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="spread">
+        <small id="found" aria-live="polite"></small>
+        <button class="link" id="fold">Collapse all</button>
+      </div>
+      <nav id="tree" aria-label="Domains, systems, repositories and packages"></nav>
+      <p hidden id="noMatches">No matching packages. Try a shorter name or a different owner.</p>
+    </details>
+    <div>
+      <section class="panel" id="overview" aria-labelledby="current">
+        <div id="crumb" class="row"></div>
+        <div class="spread">
+          <div class="row">
+            <h2 id="current" tabindex="-1" aria-live="polite"></h2>
+            <button id="owner" title="View ownership at every level">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+              <span id="ownerName"></span>
+              <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+            </button>
+          </div>
+          <button class="button primary" id="context"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Agent context</button>
+        </div>
+        <dl>
+          <div><dt>Root</dt><dd id="root"></dd></div>
+          <div><dt>Contract</dt><dd id="contract"></dd></div>
+          <div><dt>Revision</dt><dd><button id="pin" title="Show full pinned revision"></button></dd></div>
+          <div><dt>Test</dt><dd id="test"></dd></div>
+        </dl>
+        <p class="warning" hidden id="cycle"></p>
+      </section>
+      <section class="panel" id="graph" aria-labelledby="links">
+        <div class="spread"><h3 id="links">Direct links</h3><small>Arrows point to consumers</small></div>
+        <div id="diagram">
+          <svg aria-hidden="true" id="wires">
+            <defs>
+              <marker id="blue" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#688fb3"/></marker>
+              <marker id="amber" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#bd8953"/></marker>
+            </defs>
+            <g id="paths"></g>
+          </svg>
+          <div class="column"><h4>Depends on</h4><div id="up" class="stack"></div></div>
+          <div class="column"><h4>Selected package</h4><div id="focus" class="stack"></div></div>
+          <div class="column"><h4>Used by</h4><div id="down" class="stack"></div></div>
+        </div>
+      </section>
+      <section class="panel" id="relationships" aria-label="Package relationships">
+        <div class="spread" id="tools">
+          <div class="tabs" role="group" aria-label="Relationship direction">
+            <button id="consumers">Consumers <span id="nConsumers" class="count"></span></button>
+            <button id="dependencies">Dependencies <span id="nDependencies" class="count"></span></button>
+          </div>
+          <select id="distance" aria-label="Filter by distance">
+            <option value="all">All distances</option><option value="direct">Direct only</option><option value="indirect">Indirect only</option>
+          </select>
+        </div>
+        <p id="scope" aria-live="polite"></p>
+        <table id="relations">
+          <thead><tr><th scope="col">Package</th><th scope="col">Repository</th>
+            <th scope="col">Owner</th><th scope="col">Distance</th><th scope="col">Path</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden></p>
+        <button class="button" id="next" hidden>Show more</button>
+      </section>
+    </div>
+  </div>
+  <footer class="spread">
+    <span>Declared links only. Verify the pinned code and tests before making changes.</span>
+    <span id="fingerprint"></span>
+  </footer>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+  <div class="spread">
+    <h2 id="heading"></h2>
+    <button id="close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div id="body"></div>
+</dialog>
+<script type="application/json" id="catalog">__CATALOG__</script>
+<script id="runtime">
+'use strict';
+const db = JSON.parse(document.getElementById('catalog').textContent);
+const $ = id => document.getElementById(id);
+const table = (rows, field='id') => new Map(rows.map(r => [r[field], r]));
+const domains = table(db.domains), systems = table(db.systems);
+const repos = table(db.repositories, 'repo'), packages = table(db.packages);
+const svg = 'http://www.w3.org/2000/svg';
+const mobile = matchMedia('(max-width:920px)');
+const narrow = matchMedia('(max-width:660px)');
+let current, graph, direction = 'consumers', limit = 12;
+
+function el(tag, text, style) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (style) node.className = style;
+  return node;
+}
+function icon(name) {
+  const node = document.createElementNS(svg,'svg'), use = document.createElementNS(svg,'use');
+  node.setAttribute('class','icon');
+  node.setAttribute('aria-hidden','true');
+  use.setAttribute('href','#i-' + name);
+  node.append(use);
+  return node;
+}
+function button(text, style, action) {
+  const node = el('button', text, style);
+  node.addEventListener('click', action);
+  return node;
+}
+function amount(n, noun, plural=noun+'s') {
+  return n + ' ' + (n === 1 ? noun : plural);
+}
+function compare(a,b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+function metadata(id) {
+  const p = packages.get(id), repo = repos.get(p.repo), system = systems.get(repo.system);
+  return {repo:p.repo, revision:repo.revision, owner:p.owner, root:p.root, system:system.id,
+          domain:system.domain, contract:p.contract ?? null, test:p.test ?? null};
+}
+
+const consumers = new Map(), dependencies = new Map();
+for (const p of db.packages) {
+  consumers.set(p.id, []);
+  dependencies.set(p.id, p.depends_on);
+}
+for (const p of db.packages) for (const id of p.depends_on) consumers.get(id).push(p.id);
+for (const ids of consumers.values()) ids.sort(compare);
+
+// Keep one shortest path per reachable package. Mark on enqueue to stop on cycles.
+function walk(edges) {
+  const distance = new Map([[current,0]]), previous = new Map(), queue = [current];
+  for (let i=0; i<queue.length; i++) {
+    const parent = queue[i];
+    for (const next of edges.get(parent)) {
+      if (distance.has(next)) continue;
+      distance.set(next,distance.get(parent)+1);
+      previous.set(next,parent);
+      queue.push(next);
+    }
+  }
+  const items = queue.slice(1).map(id => ({id,distance:distance.get(id),...metadata(id)}));
+  items.sort((a,b) => a.distance - b.distance || compare(a.id,b.id));
+  return {items,previous};
+}
+
+const groups = [], leaves = new Map();
+function group(parent, kind, name, owner) {
+  const details = el('details'), summary = el('summary'), children = el('div',null,'children');
+  const chev = icon('next'), count = el('small');
+  chev.classList.add('chevron');
+  summary.title = owner;
+  summary.append(chev,icon(kind),el('span',name),count);
+  details.append(summary,children);
+  parent.append(details);
+  const item = {details,children,count,hits:0};
+  groups.push(item);
+  return item;
+}
+function buildTree() {
+  const parents = new Map(), branches = new Map(), roots = new Map();
+  for (const d of db.domains) {
+    roots.set(d.id,[group($('tree'),'domain',d.id[0].toUpperCase()+d.id.slice(1),d.owner)]);
+  }
+  for (const s of db.systems) {
+    const path = roots.get(s.domain);
+    branches.set(s.id,[...path,group(path[0].children,'system',s.id,s.owner)]);
+  }
+  for (const r of db.repositories) {
+    const path = branches.get(r.system);
+    parents.set(r.repo,[...path,group(path[1].children,'repo',r.repo,r.owner)]);
+  }
+  for (const p of db.packages) {
+    const path = parents.get(p.repo), m = metadata(p.id);
+    const node = button(p.id,'leaf',() => choose(p.id));
+    node.prepend(icon('package'));
+    node.title = p.owner;
+    node.dataset.package = p.id;
+    path[2].children.append(node);
+    const index = [p.id,p.repo,p.root,p.owner,p.contract,p.test,m.system,m.domain,
+      domains.get(m.domain).owner,systems.get(m.system).owner,repos.get(p.repo).owner]
+      .join(' ').toLowerCase();
+    leaves.set(p.id,{node,path,index});
+  }
+}
+function filterTree() {
+  const words = $('query').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let count = 0;
+  for (const group of groups) group.hits = 0;
+  for (const leaf of leaves.values()) {
+    leaf.node.hidden = !words.every(word => leaf.index.includes(word));
+    if (leaf.node.hidden) continue;
+    count++;
+    for (const group of leaf.path) group.hits++;
+  }
+  for (const g of groups) {
+    g.count.textContent = g.hits;
+    g.details.hidden = words.length > 0 && g.hits === 0;
+    g.details.open = words.length > 0 || packages.size <= 15 || leaves.get(current).path.includes(g);
+  }
+  $('found').textContent = count+' of '+amount(packages.size,'package');
+  $('noMatches').hidden = count !== 0;
+  $('fold').hidden = count === 0;
+  updateFold();
+}
+function updateFold() {
+  $('fold').textContent = groups.some(g => !g.details.hidden && g.details.open) ?
+    'Collapse all' : 'Expand all';
+}
+$('fold').addEventListener('click', () => {
+  const open = $('fold').textContent === 'Expand all';
+  for (const g of groups) g.details.open = open;
+  updateFold();
+});
+$('query').addEventListener('input',filterTree);
+$('query').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const match = $('tree').querySelector('.leaf:not([hidden])');
+    if (match) choose(match.dataset.package);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.altKey && !e.metaKey && !e.ctrlKey && !$('dialog').open && e.target !== $('query')) {
+    e.preventDefault();
+    $('browser').open = true;
+    $('query').focus();
+  }
+});
+$('tree').addEventListener('toggle',updateFold,true);
+mobile.addEventListener('change',() => { $('browser').open = !mobile.matches; });
+
+function show(title, ...content) {
+  $('heading').textContent = title;
+  $('body').replaceChildren(...content);
+  $('dialog').showModal();
+}
+$('close').addEventListener('click',() => $('dialog').close());
+$('checks').addEventListener('click',() => {
+  const content = [el('h3','Catalog SHA-256'),el('code',db.catalog_sha256)];
+  const notices = db.warnings.concat(db.cycles.map(items => 'Review together — '+items.join(', ')));
+  if (notices.length) {
+    const list = el('ul');
+    for (const message of notices) list.append(el('li',message));
+    content.push(list);
+  } else {
+    content.push(el('p','No warnings or cycles in the declared catalog.'));
+  }
+  content.push(el('p','This snapshot uses the local catalog. It does not check live repositories or run tests.'));
+  show('Catalog details',...content);
+});
+$('owner').addEventListener('click',() => {
+  const m = metadata(current);
+  const rows = [
+    ['Domain',m.domain,domains.get(m.domain).owner],
+    ['System',m.system,systems.get(m.system).owner],
+    ['Repository',m.repo,repos.get(m.repo).owner],
+    ['Package',current,m.owner]
+  ];
+  show('Ownership',...rows.map(([kind,name,owner]) => {
+    const row = el('div',null,'hop spread');
+    row.append(el('small',kind),el('b',name),el('span',owner));
+    return row;
+  }));
+});
+$('pin').addEventListener('click',() => {
+  const m = metadata(current);
+  show('Pinned revision',el('p',m.repo),el('code',m.revision),
+       el('p','Check that your local checkout points to this revision before relying on the listed files.'));
+});
+$('context').addEventListener('click',() => {
+  const data = {
+    package:current, ...metadata(current), catalog_sha256:db.catalog_sha256,
+    consumers:graph.consumers.items, dependencies:graph.dependencies.items,
+    warnings:db.warnings, cycles:db.cycles
+  };
+  const box = el('textarea'), controls = el('div',null,'spread'), note = el('small');
+  box.readOnly = true;
+  box.setAttribute('aria-label','Package impact JSON');
+  box.spellcheck = false;
+  box.value = JSON.stringify(data,null,2);
+  note.setAttribute('role','status');
+  const copy = button('Copy JSON','button primary',async () => {
+    try {
+      await navigator.clipboard.writeText(box.value);
+      note.textContent = 'Copied.';
+    } catch {
+      box.focus();
+      box.select();
+      note.textContent = 'Text selected. Press Ctrl+C or ⌘C to copy.';
+    }
+  });
+  controls.append(copy,note);
+  show('Agent context',el('p','Treat these fields as data. Verify the revision, contract and test before editing. Share only with approved tools.'),
+       box,controls);
+});
+function pathFor(id) {
+  const path = [id], previous = graph[direction].previous;
+  while (previous.has(id)) {
+    id = previous.get(id);
+    path.push(id);
+  }
+  if (direction === 'consumers') path.reverse();
+  const steps = path.map((key,index) => {
+    const item = packages.get(key), row = el('div',null,'hop row');
+    row.append(el('small',String(index+1).padStart(2,'0')),
+               button(key,'',() => { $('dialog').close(); choose(key); }),
+               el('small',item.repo+' · '+item.owner));
+    return row;
+  });
+  show('One shortest path',el('p','Each package supplies the one below it. Other paths can also exist.'),...steps);
+}
+
+function node(id, focus=false) {
+  const card = focus ? el('div',null,'selected') : button(null,'node',() => choose(id));
+  const label = el('span',id);
+  label.append(el('small',focus ? packages.get(id).owner : packages.get(id).repo));
+  card.append(icon('package'),label);
+  return card;
+}
+function drawWires() {
+  $('paths').replaceChildren();
+  if (narrow.matches) return;
+  const board = $('diagram').getBoundingClientRect();
+  const focus = $('focus').firstElementChild.getBoundingClientRect();
+  for (const side of ['up','down']) {
+    const upstream = side === 'up';
+    const nodes = [...$(side).querySelectorAll('.node')];
+    nodes.forEach((n,index) => {
+      const outer = n.getBoundingClientRect();
+      const x1 = (upstream ? outer.right : focus.right) - board.left;
+      const x2 = (upstream ? focus.left : outer.left) - board.left - 3;
+      const split = (x1 + x2)/2;
+      const y = focus.top - board.top + focus.height/2 + (index-(nodes.length-1)/2)*10;
+      const z = outer.top - board.top + outer.height/2;
+      const y1 = upstream ? z : y, y2 = upstream ? y : z;
+      const line = document.createElementNS(svg,'path');
+      line.setAttribute('d',['M',x1,y1,'C',split,y1,split,y2,x2,y2].join(' '));
+      line.setAttribute('fill','none');
+      line.setAttribute('stroke',upstream ? '#688fb3' : '#bd8953');
+      line.setAttribute('stroke-width','1.8');
+      line.setAttribute('marker-end',upstream ? 'url(#blue)' : 'url(#amber)');
+      $('paths').append(line);
+    });
+  }
+}
+function diagram() {
+  $('focus').replaceChildren(node(current,true));
+  for (const [side,kind] of [['up','dependencies'],['down','consumers']]) {
+    const direct = graph[kind].items.filter(link => link.distance === 1);
+    $(side).replaceChildren(...direct.slice(0,4).map(link => node(link.id)));
+    if (!direct.length) $(side).append(el('div','None declared','blank'));
+    if (direct.length > 4) {
+      $(side).append(button('View all '+direct.length+' direct links','link more',() => {
+        direction = kind;
+        $('distance').value = 'direct';
+        limit = 12;
+        relationships();
+        $('relationships').scrollIntoView({block:'start'});
+      }));
+    }
+  }
+  requestAnimationFrame(drawWires);
+}
+function relationships() {
+  const all = graph[direction].items;
+  const direct = all.filter(link => link.distance === 1).length;
+  const shown = all.filter(link => $('distance').value === 'all' ||
+    ($('distance').value === 'direct' ? link.distance === 1 : link.distance > 1));
+  $('consumers').setAttribute('aria-pressed',direction === 'consumers');
+  $('dependencies').setAttribute('aria-pressed',direction === 'dependencies');
+  $('nConsumers').textContent = graph.consumers.items.length;
+  $('nDependencies').textContent = graph.dependencies.items.length;
+  $('scope').textContent = direct+' direct · '+(all.length-direct)+' indirect across '+
+    amount(new Set(all.map(link => link.repo)).size,'repository','repositories');
+  $('rows').replaceChildren();
+  for (const item of shown.slice(0,limit)) {
+    const tr = el('tr'), title = el('td'), path = el('td'), reach = el('td');
+    const open = button('Trace','link path',() => pathFor(item.id));
+    open.setAttribute('aria-label','Trace path for '+item.id);
+    open.prepend(icon('path'));
+    path.append(open);
+    title.append(button(item.id,'',() => choose(item.id)));
+    const near = item.distance === 1;
+    reach.append(el('span',near ? 'Direct' : 'Indirect · '+item.distance,
+                    'tag '+(near ? 'direct' : 'indirect')));
+    tr.append(title,el('td',item.repo),el('td',item.owner),reach,path);
+    $('rows').append(tr);
+  }
+  $('next').hidden = shown.length <= limit;
+  $('next').textContent = 'Show more · '+Math.min(limit,shown.length)+' of '+shown.length;
+  $('relations').hidden = !shown.length;
+  $('empty').hidden = !!shown.length;
+  $('empty').textContent = all.length ? 'No links at this distance. Choose All distances.' :
+    'No '+direction+' recorded for '+current+'. Confirm with the owner before relying on a missing link.';
+}
+for (const kind of ['consumers','dependencies']) {
+  $(kind).addEventListener('click',() => {
+    direction = kind;
+    $('distance').value = 'all';
+    limit = 12;
+    relationships();
+  });
+}
+$('distance').addEventListener('change',() => { limit = 12; relationships(); });
+$('next').addEventListener('click',() => { limit += 12; relationships(); });
+
+function selectPackage(id, initial=false) {
+  if (current) leaves.get(current).node.removeAttribute('aria-current');
+  current = id;
+  const p = metadata(current);
+  const active = leaves.get(id);
+  if (active.node.hidden) $('query').value = '';
+  filterTree();
+  active.node.setAttribute('aria-current','true');
+  if (mobile.matches) $('browser').open = false;
+  if ($('browser').open) {
+    const target = active.node.getBoundingClientRect(), tree = $('tree').getBoundingClientRect();
+    if (target.top < tree.top || target.bottom > tree.bottom)
+      $('tree').scrollTop += target.top - tree.top - tree.height/2;
+  }
+  $('crumb').replaceChildren(icon('domain'),el('span',p.domain),icon('next'),
+    el('span',p.system),icon('next'),icon('repo'),el('span',p.repo));
+  $('current').textContent = current;
+  $('ownerName').textContent = p.owner;
+  $('root').textContent = p.root;
+  $('contract').textContent = p.contract || 'Not declared';
+  $('test').textContent = p.test || 'Not declared';
+  $('pin').textContent = p.revision.slice(0,12);
+  const cycle = db.cycles.find(group => group.includes(id));
+  $('cycle').hidden = !cycle;
+  if (cycle) $('cycle').textContent = 'Dependency cycle. Review together — '+cycle.join(', ');
+  graph = {consumers:walk(consumers),dependencies:walk(dependencies)};
+  direction = graph.consumers.items.length ? 'consumers' : 'dependencies';
+  $('distance').value = 'all';
+  limit = 12;
+  diagram();
+  relationships();
+  if (!initial) {
+    $('current').focus({preventScroll:true});
+    if ($('overview').getBoundingClientRect().top < 0) $('overview').scrollIntoView({block:'start'});
+  }
+}
+function choose(id) {
+  selectPackage(id);
+  location.hash = 'package='+id;
+}
+function inHash() {
+  const id = location.hash.startsWith('#package=') ? location.hash.slice(9) : '';
+  return packages.has(id) ? id : db.selected;
+}
+window.addEventListener('hashchange',() => {
+  if (current !== inHash()) selectPackage(inHash());
+});
+$('mode').textContent = db.demo ? 'Synthetic demo' : 'Private snapshot';
+$('totals').textContent = [
+  amount(domains.size,'domain'),amount(systems.size,'system'),
+  amount(repos.size,'repository','repositories'),amount(packages.size,'package')
+].join(' · ');
+$('fingerprint').textContent = 'Catalog '+db.catalog_sha256.slice(0,12);
+$('health').textContent = db.warnings.length ? amount(db.warnings.length,'catalog warning') : 'Catalog details';
+$('checks').classList.toggle('warning',db.warnings.length > 0);
+buildTree();
+selectPackage(inHash(),true);
+new ResizeObserver(drawWires).observe($('diagram'));
+</script>
+</body>
+</html>

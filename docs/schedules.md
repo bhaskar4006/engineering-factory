@@ -1,16 +1,16 @@
-# Optional schedules
+# What to run on a timer
 
-No jobs are installed. Prefer events for checks on changed code. Use a timer only to surface waiting work or run an agreed measurement. Start manually, time it, check the recipients and remove any job that produces no decision for two cycles.
+**Start without a scheduler.** No job, hook, credential or background worker is installed. Normal service CI can continue running tests on changed code. Keep a factory retrospective separate from coding and day-to-day delivery.
 
-| Suggested UTC cron | Work | Consumer and response |
+| Need | Smallest useful cadence | Decision |
 |---|---|---|
-| `17 9,14 * * 1-5` | Refresh the [private queue](dashboard.md) at two staffed review windows | Duty reviewer takes the oldest actionable item. Adjust to local staffed hours and daylight saving. Ignore overnight age as an individual signal. |
-| `23 2 * * 2-6` | Run a known-good and known-bad synthetic check on a clean pinned runner | Harness owner pauses intake if a bad change passes or a good one fails. Run after policy changes too. |
-| `37 8 * * 1` | Analyze the prior complete window of serial CI traces using [the lab](lab.md) | Build owner inspects the holdout, cost and confounders. Keep the current order until a person confirms a prospective trial. |
-| `41 9 * * 5` | Refresh a title-free queue for the weekly operating review | Lead records one decision and a follow-up date. Skip when the morning snapshot suffices. |
-| `13 10 1 * *` | Review workflow owners, scopes, image pins, retention and spend | Platform owner retires unused workflows. This is a human review reminder. |
+| A queue regularly sits unnoticed | Optionally refresh it twice during staffed weekdays. A UTC example is `17 9,14 * * 1-5`. | The duty reviewer takes the oldest actionable item. Adjust for local hours. Stop if it changes no decision for two weeks. |
+| A release is in progress | Manually start a [bounded delivery watch](pipeline.md) for just that release. | Inspect a failed or absent signal with the service owner. Stop at handoff. |
+| The test policy or runner changed | Run `python3 verify.py --docker` on the approved isolated checkout before adoption. | Pause if the known-good or known-bad control produces a surprise. |
+| A CI optimization trial has ended | Run [the lab](lab.md) once on the complete pre-agreed window. | Decide whether a prospective comparison merits the engineering time. |
+| A skill or factory workflow keeps going wrong | A person starts a [monthly retrospective](retrospective.md). A closed ISO week is available for a short trial. | Test at most one suggested adjustment on fresh examples. Reject regressions. Any rule change needs separate human review. |
 
-**Start with the first row only.** For example, a read-only command on an approved private runner follows.
+A manual queue refresh on an approved private runner looks like this.
 
 ```sh
 umask 077
@@ -19,8 +19,6 @@ python3 dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
   --hide-titles --output reports/queue.html
 ```
 
-Use a read-only identity, a private output location, a fixed working directory, one run at a time, a timeout and an owner for failed or stale snapshots. Never publish the report to the public repo. Check even title-free data for sensitive metadata. Use a separate disposable runner without GitHub credentials for synthetic checks. Run `python3 -m unittest test_factory.Harness.test_wrong_but_plausible` and `python3 factory.py demo --docker` for the second row.
+Use a read-only identity, a private output location, a fixed working directory, one run at a time, a timeout and an owner for missing or stale snapshots. Title-free data can still be sensitive. Never publish that report in a public repository.
 
-For the third row, supply a **fresh** complete, ordered trace CSV under the lab schema. Run `python3 lab.py order reports/checks.csv --json`. Read the decision field. A successful exit only confirms that the analysis ran. Repeatedly checking for a favorable result makes the comparison less reliable.
-
-Do not schedule label approval, model submissions, merges, deployments, performance scoring or changes to team membership. Record the owner, expiration date, monthly budget, alert route and disable procedure before enabling a job.
+Keep self-review off file edits, prompts, sessions, commits, pushes and builds. Do not schedule agent calls, approval, merges, deployments, ranking or permission changes. The factory's supervised build is a separate explicit operation that includes two independent model critiques. For a local check without any model call, see [the lab](onboarding.md).
