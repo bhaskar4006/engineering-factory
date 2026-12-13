@@ -19,6 +19,16 @@ _MAX_ENVIRONMENTS = 12
 _UNAVAILABLE = (KeyError, TypeError, ValueError, AttributeError, OverflowError, RuntimeError)
 
 
+class _ReadDenied(RuntimeError):
+    """GitHub explicitly denied the integration or token access to a resource."""
+
+
+def _unavailable(error, label, permission):
+    if isinstance(error, _ReadDenied):
+        return f"GitHub denied access (403). Check {permission} read access for this repository."
+    return f"{label} unavailable, mismatched or incomplete."
+
+
 def _repo(value):
     if (not isinstance(value, str)
             or not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_-]*/[a-zA-Z0-9_.-]+", value)
@@ -75,12 +85,19 @@ def _api(endpoint, query=None):
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
             timeout=30, env={**os.environ, "GH_PROMPT_DISABLED": "1"},
         )
-        if response.returncode:
-            raise RuntimeError
         data = json.loads(response.stdout, object_pairs_hook=unique_fields)
+        if response.returncode:
+            # A secondary rate limit can also be a 403. Never echo the response body.
+            if (isinstance(data, dict) and data.get("status") in (403, "403")
+                    and data.get("message") in ("Resource not accessible by integration",
+                                                "Resource not accessible by personal access token")):
+                raise _ReadDenied("GitHub denied read access.")
+            raise RuntimeError
         if query is not None and data.get("errors"):
             raise RuntimeError
         return data
+    except _ReadDenied:
+        raise
     except (OSError, subprocess.SubprocessError, *_UNAVAILABLE):
         raise RuntimeError("GitHub read failed. Check gh auth status, permissions and limits.") from None
 
@@ -426,9 +443,9 @@ def _deployments(repo, sha, errors):
                 raise ValueError
             else:
                 state, current, link = _deployment_status(repo, ident, name, created)
-        except _UNAVAILABLE:
+        except _UNAVAILABLE as error:
             state, current, link = "unknown", created, ""
-            errors.append(f"Deployment status unavailable for ID {ident}.")
+            errors.append(_unavailable(error, f"Deployment status for ID {ident}", "Deployments"))
         deployments.append(dict(id=ident, name=name, state=state, created=created, time=current,
                                 url=link, task=task, production=production, transient=transient))
     return deployments
@@ -445,20 +462,20 @@ def inspect_sha(repo, sha):
     errors, runs, deployments, covered = [], [], [], {}
     try:
         runs, covered = _workflows(repo, sha)
-    except _UNAVAILABLE:
-        errors.append("Actions runs unavailable, mismatched or incomplete.")
+    except _UNAVAILABLE as error:
+        errors.append(_unavailable(error, "Actions runs", "Actions"))
     try:
         runs.extend(_checks(repo, sha, covered))
-    except _UNAVAILABLE:
-        errors.append("Commit checks unavailable, mismatched or incomplete.")
+    except _UNAVAILABLE as error:
+        errors.append(_unavailable(error, "Commit checks", "Checks"))
     try:
         deployments = _deployments(repo, sha, errors)
-    except _UNAVAILABLE:
-        errors.append("Deployments unavailable, mismatched or incomplete.")
+    except _UNAVAILABLE as error:
+        errors.append(_unavailable(error, "Deployments", "Deployments"))
     try:
         runs.extend(_statuses(repo, sha))
-    except _UNAVAILABLE:
-        errors.append("Commit statuses unavailable, mismatched or incomplete.")
+    except _UNAVAILABLE as error:
+        errors.append(_unavailable(error, "Commit statuses", "Commit statuses"))
     if any(row["state"] == "unknown" for row in runs + deployments) and not errors:
         errors.append("Unrecognized GitHub state.")
-    return dict(runs=runs, deployments=deployments, errors=errors)
+    return dict(runs=runs, deployments=deployments, errors=list(dict.fromkeys(errors)))

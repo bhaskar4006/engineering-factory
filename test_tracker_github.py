@@ -358,6 +358,45 @@ class TrackerGitHubTests(unittest.TestCase):
 
 class TransportTests(unittest.TestCase):
     @patch("tracker_github.subprocess.run")
+    def test_explicit_access_denial_names_only_the_affected_read(self, run):
+        def ok(data):
+            return subprocess.CompletedProcess([], 0, json.dumps(data))
+
+        for value, reason in [(403, "Resource not accessible by integration"),
+                              ("403", "Resource not accessible by personal access token")]:
+            denied = subprocess.CompletedProcess([], 1, json.dumps(
+                dict(status=value, message=reason, documentation_url="PRIVATE")), "PRIVATE")
+            for index, permission in enumerate(("Actions", "Checks", "Deployments", "Commit statuses")):
+                results = [ok(runs(action())), ok(checks()), ok([]), ok(statuses())]
+                results[index] = denied
+                run.side_effect = results
+                with self.subTest(permission=permission, reason=reason):
+                    info = g.inspect_sha(REPO, HEAD)
+                    self.assertEqual(info["errors"], [
+                        f"GitHub denied access (403). Check {permission} read access for this repository."])
+                    self.assertNotIn("PRIVATE", json.dumps(info))
+                    if index != 0:
+                        self.assertEqual(info["runs"][0]["state"], "success")
+            run.side_effect = [ok(runs()), ok(checks()), ok([deployment(), deployment(12, "prod")]),
+                               denied, denied, ok(statuses())]
+            info = g.inspect_sha(REPO, HEAD)
+            self.assertEqual([d["state"] for d in info["deployments"]], ["unknown", "unknown"])
+            self.assertEqual(len(info["errors"]), 1)
+            self.assertIn("Deployments read access", info["errors"][0])
+
+    @patch("tracker_github.subprocess.run")
+    def test_rate_limits_and_other_failures_do_not_suggest_more_permissions(self, run):
+        for code, message in [(403, "API rate limit exceeded for PRIVATE"),
+                              (403, "You have exceeded a secondary rate limit."),
+                              (404, "Resource not accessible by integration"), (500, "PRIVATE")]:
+            response = subprocess.CompletedProcess([], 1, json.dumps(dict(status=code, message=message)))
+            run.side_effect = [response] * 4
+            info = g.inspect_sha(REPO, HEAD)
+            self.assertEqual(len(info["errors"]), 4)
+            self.assertNotIn("read access", json.dumps(info))
+            self.assertNotIn("PRIVATE", json.dumps(info))
+
+    @patch("tracker_github.subprocess.run")
     def test_conflicting_statuses_make_the_read_unavailable(self, run):
         raw = '[{"state":"failure","state":"success"}]'
         run.return_value = subprocess.CompletedProcess([], 0, raw)
