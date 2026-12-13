@@ -48,7 +48,10 @@ label.switch:has(:disabled){cursor:default;color:#526970}
 #summary{font-weight:750;font-size:19px;letter-spacing:-.025em;margin-bottom:4px;color:var(--ink)}
 #why{min-height:4.5em}
 .next{margin-top:18px}
-.next p{margin:8px 0;font-size:15px}
+.next p{margin:10px 0;font-size:15px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+summary{cursor:pointer;color:var(--good);font-weight:700;padding:11px 0}
+h3{font-size:17px;letter-spacing:-.025em;margin:0}
 .next p:last-child{margin-bottom:0}
 select,button{padding:8px 12px;border:1px solid #92aab0;background:white;border-radius:8px;min-height:44px;color:var(--ink)}
 button{background:var(--good);border-color:var(--good);color:white;font-weight:700}
@@ -69,7 +72,7 @@ footer{font-size:14px;color:var(--text);margin-top:18px}
   .intro{font-size:16px;margin-bottom:16px}
   .orders{margin:10px 0}
   .orders li{font-size:13px}
-  .next .between:first-child{align-items:flex-start;flex-direction:column}
+  .next details .between:first-of-type{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:500px){textarea{min-height:154px}}
 @supports(field-sizing:content){textarea{field-sizing:content;min-height:66px}}
@@ -104,8 +107,14 @@ footer{font-size:14px;color:var(--text);margin-top:18px}
 </section>
 </div>
 <section id="assistant" class="panel next" hidden>
+<h2>How would you catch a lost order?</h2>
+<p>Test what the customer needs. After a retry, look for A, B and C exactly once each. Try switching off partial retries while reporting B. A test that counts attempts alone could miss the loss.</p>
+<p><b>Check it yourself</b> in a terminal at the Factory root with JDK 17+<br><code>java examples/java-sqs/RetryLab.java</code></p>
+<p>The final <code>REJECT</code> means the test caught a lost order. Take the same idea to your project with <code>docs/pattern.md</code>. No skill required.</p>
+<details>
+<summary>Optional · ask Claude Code, Codex or Kiro</summary>
 <div class="between">
-<h2>Ask for a test that catches it</h2>
+<h3>Compare the assistant’s test with yours</h3>
 <label id="client">In chat
 <select id="tool"><option>Claude Code</option><option>Codex</option><option>Kiro</option></select>
 </label>
@@ -113,8 +122,8 @@ footer{font-size:14px;color:var(--text);margin-top:18px}
 <p>Open Engineering Factory in your assistant. Check both example files first. Pasting this prompt asks your model to read them. Model charges may apply.</p>
 <textarea id="prompt" readonly rows="3" aria-label="Research prompt" spellcheck="false"></textarea>
 <div class="between"><button type="button" id="copy">Copy prompt</button><span id="copy-note" role="status"></span></div>
-<p><b>Verify in a terminal</b> from the Factory root using JDK 17+<br><code>java examples/java-sqs/RetryLab.java</code></p>
-<p>The final <code>REJECT</code> means the test caught a lost order. See <code>docs/day-one.md</code> to try the skills in your project.</p>
+<p>See <code>docs/day-one.md</code> to try the skills in your project.</p>
+</details>
 </section>
 <footer>Local model of a standard SQS queue, one retry and a check against duplicate writes. The browser and Java examples simulate the AWS setting. Neither reads your cloud configuration.</footer>
 </main>

@@ -133,6 +133,32 @@ class Worktrees(unittest.TestCase):
     def states(self):
         return [t["status"] for t in self.status()["tasks"]]
 
+    def test_multitask_guide_keeps_read_only_research_separate(self):
+        source = EXAMPLE.with_name("multitask.json")
+        manifest = json.loads(source.read_bytes())
+        writer, reader = manifest["tasks"]
+        self.assertFalse(reader["writes"])
+        self.assertEqual(set(writer["reads"]) & set(reader["reads"]), {"examples/greeter/README.md"})
+        paths = set(writer["reads"] + reader["reads"] + writer["writes"])
+        for name in paths:
+            original = source.parent.parent / name
+            if original.exists():
+                target = self.repo / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(original.read_bytes())
+        local(self.repo, "add", "examples/greeter")
+        local(self.repo, "commit", "--quiet", "-m", "greeting")
+        plan = wt.report(self.repo, manifest)
+        ready = wt.create(self.repo, manifest, plan["approval"])
+        self.assertEqual([row["status"] for row in ready["tasks"]], ["ready", "ready"])
+        build, inspect = (Path(row["path"]) for row in ready["tasks"])
+        name = writer["writes"][0]
+        current = (self.repo / name).read_bytes()
+        (build / name).write_text("# work in progress")
+        self.assertEqual((inspect / name).read_bytes(), current)
+        self.assertEqual((self.repo / name).read_bytes(), current)
+        self.assertEqual([row["status"] for row in wt.recheck(plan)["tasks"]], ["changed", "ready"])
+
     def test_cli_creates_once_at_approved_commit_and_preserves_source(self):
         def call(action, *extra):
             out = StringIO()

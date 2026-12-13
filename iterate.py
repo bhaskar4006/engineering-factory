@@ -1,8 +1,9 @@
-"""Forty feedback-driven CI scheduling trials followed by a locked evaluation."""
+"""Plan a research budget or test schedules before a locked evaluation."""
 from __future__ import annotations
 
 import argparse
 import csv
+from fractions import Fraction
 import inspect
 import json
 from pathlib import Path
@@ -16,11 +17,33 @@ from lab import paired, p90
 import research as ci
 
 ROUNDS = 40
-EXPLORE = 15
+EXAMPLE_LOCK = "6e92802863c9ae0f8bc45cf32923f4841021e73a43026e0e08663ac940c0408d"
 TARGET = 3
 TRAIN_SEED = 831101
 FINAL_SEED = 729017
 SOLVERS = ("refine", "longest-first", "moves")
+
+
+def exploration_minimum(budget):
+    """Factory policy. Always round 37% up. This is separate from the classic cutoff."""
+    ci.check(type(budget) is int and 2 <= budget <= ROUNDS, f"choose a budget from 2 to {ROUNDS}")
+    return (37 * budget + 99) // 100
+
+
+EXPLORE = exploration_minimum(ROUNDS)
+
+
+def exploration_plan(budget):
+    minimum = exploration_minimum(budget)
+    return {"budget": budget, "minimum_exploration": minimum, "remaining": budget - minimum}
+
+
+def show_plan(plan):
+    print(f"Explore at least {plan['minimum_exploration']} distinct alternatives "
+          f"before narrowing the search. Budget {plan['budget']}.")
+    print(f"Up to {plan['remaining']} trials remain for refinement. Keep earlier results.")
+    print("Measure against the same baseline. A repeat or retry adds no new option.")
+    print("If blocked before the minimum, report inconclusive. Confirm the winner on fresh data.")
 
 
 class Policy(NamedTuple):
@@ -83,6 +106,15 @@ def schedules(policy, cases):
     return [assign(policy, **ci.forecast(case)) for case in cases]
 
 
+def grouping_digest(plans):
+    """On equivalent workers only the groups matter. Normalize labels within each build."""
+    normalized = []
+    for assignment in plans:
+        labels = {}
+        normalized.append([labels.setdefault(worker, len(labels)) for worker in assignment])
+    return digest(normalized)
+
+
 def distance(a, b, setup):
     return (abs(a.setup_ms - b.setup_ms) * 10 / setup + abs(a.tail_pct - b.tail_pct) / 5
             + 5 * (a.solver != b.solver))
@@ -100,13 +132,13 @@ def utility(stats):
     return stats["median_gain_pct"] + 0.2 * gain(stats) - 2 * penalty
 
 
-def acquisition(item, observed, anchor, step):
+def acquisition(item, observed, anchor, step, minimum=EXPLORE):
     """A small nearest-neighbor surrogate trades unexplored distance for measured utility."""
     closest = sorted((distance(item, pol, anchor), i) for i, (pol, _) in enumerate(observed))[:3]
     novelty, parent = closest[0]
     expected = sum(utility(observed[i][1]) / (1 + d) for d, i in closest)
     expected /= sum(1 / (1 + d) for d, _ in closest)
-    weight = .85 if step <= EXPLORE else .10
+    weight = .85 if step <= minimum else .10
     return expected + weight * novelty, parent, round(expected, 3)
 
 
@@ -124,28 +156,126 @@ def critique(result, leader, reasons):
     return "KEEP", f"passed gates and raised median from {leader['median_gain_pct']:.2f}%"
 
 
-def secretary(rows):
+def secretary(rows, observe=EXPLORE):
     """Explanatory counterfactual. The actual optimizer can recall prior candidates."""
     def admissible(row):
         return not ci.failures(row["score"], TARGET)
-    threshold = max((rank(r["score"]) for r in rows[:EXPLORE] if admissible(r)), default=(0, 0))
-    return next((row["round"] for row in rows[EXPLORE:]
+    threshold = max((rank(r["score"]) for r in rows[:observe] if admissible(r)), default=(0, 0))
+    return next((row["round"] for row in rows[observe:]
                  if admissible(row) and rank(row["score"]) > threshold), None)
 
 
-def protocol():
+def observation_count(budget):
+    """Exact classical cutoff for a random, one-choice sequence, used only for comparison."""
+    ci.check(type(budget) is int and 1 <= budget <= ROUNDS, f"choose a budget from 1 to {ROUNDS}")
+    # Skipping zero accepts the first candidate. Prefer the longer sample on an exact tie.
+    best = (Fraction(1, budget), 0)
+    tail = Fraction(0)
+    for r in range(budget - 1, 0, -1):
+        tail += Fraction(1, r)
+        best = max(best, (tail * r / budget, r))
+    return best[1]
+
+
+def replay(lock, budget=None, observe=None):
+    """Compare two choices using a prefix of the original training order. Never rescore the holdout."""
+    available = len(lock["rounds"])
+    if budget is None:
+        budget = available
+    cutoff = observation_count(budget)
+    if observe is None:
+        observe = cutoff
+    ci.check(type(observe) is int and 0 <= observe < budget, "observe fewer trials than your budget")
+    ci.check(budget <= available, f"only {available} trials were recorded")
+    check_history(lock)
+    rows = lock["rounds"][:budget]
+    retained = [row["round"] for row in rows if row["action"] == "KEEP"]
+    first = secretary(rows, observe)
+    rule = lock["protocol"]
+    actual = {"budget": rule["rounds"], "minimum_exploration": rule["exploration"],
+              "trials": available, "selected_round": lock["selected_round"],
+              "stop_on_record": rule.get("stop_on_record", False), "version": lock["version"]}
+    return {"recorded": actual, "budget": budget,
+            "minimum_exploration": exploration_minimum(budget) if budget > 1 else None,
+            "classic_observe": cutoff, "observe": observe, "first_record": first,
+            "unused": 0 if first is None else budget - first, "improvements": retained,
+            "best_round": retained[-1] if retained else None}
+
+
+def show_replay(result):
+    def choice(n):
+        return f"round {n}" if n else "no qualifying choice"
+
+    print("Recorded scheduling trials only. No new builds, model calls or releases.")
+    actual = result["recorded"]
+    print(f"Original run — budget {actual['budget']}, exploration {actual['minimum_exploration']}, "
+          f"completed {actual['trials']}, kept {choice(actual['selected_round'])}.")
+    if result["minimum_exploration"] is not None:
+        print(f"For a new search of this size, explore at least {result['minimum_exploration']} "
+              "distinct options before narrowing.")
+    print(f"Observe {result['observe']} of {result['budget']} trials. "
+          f"The classic secretary problem suggests {result['classic_observe']} for random order.")
+    print(f"Stop at the next qualifying record — {choice(result['first_record'])}. "
+          f"Unused trials — {result['unused']}.")
+    print(f"Keep the best qualifying result across the budget — {choice(result['best_round'])}.")
+    print("This order adapted to feedback. A training result needs independent validation.")
+
+
+def protocol(budget=ROUNDS, stop_on_record=False, *, version=2):
     """Bind selection to the implementation and acceptance criteria before validation."""
+    minimum = exploration_minimum(budget)
+    ci.check(type(stop_on_record) is bool, "invalid stop rule")
+    ci.check(type(version) is int and version in (1, 2), "unknown training version")
+    if version == 1:
+        ci.check(budget == ROUNDS and not stop_on_record, "invalid historical search settings")
     functions = [assign, synthetic, schedules, assess, evaluate, ci.allocate, ci.score,
                  ci.elapsed, ci.failures, ci.valid_plan, ci.forecast, paired]
     return {
         "evaluator_sha256": digest([inspect.getsource(f) for f in functions]),
         "target_pct": TARGET, "worst_limit_pct": ci.WORST_LIMIT,
         "p90_may_increase": False, "total_must_decrease": True,
-        "rounds": ROUNDS, "exploration": EXPLORE, "synthetic_seed": FINAL_SEED,
+        "rounds": budget, "exploration": minimum, "synthetic_seed": FINAL_SEED,
+        **({"distinct_by": "worker_groups", "stop_on_record": stop_on_record} if version == 2 else {}),
     }
 
 
-def search(cases, mode):
+def check_history(lock):
+    """A search can finish early only on a qualifying record after the exploration floor."""
+    version = lock["version"]
+    ci.check(type(version) is int and version in (1, 2), "unknown training version")
+    ci.check(lock["mode"] in ("synthetic", "local"), "unknown training mode")
+    ci.check(lock["target_pct"] == TARGET and lock["baseline"] == ORIGINAL._asdict(),
+             "invalid target or baseline")
+    rule, rows = lock["protocol"], lock["rounds"]
+    budget = rule["rounds"]
+    minimum = exploration_minimum(budget)
+    ci.check(type(rows) is list and minimum < len(rows) <= budget, "incomplete training history")
+    ci.check(rule["exploration"] == minimum, "exploration minimum changed")
+    seen = set()
+    best, leader, first = None, 0, None
+    for i, row in enumerate(rows, 1):
+        phase = "explore" if i <= minimum else "focus"
+        ci.check(row["round"] == i and row["phase"] == phase, "invalid training order or phase")
+        ci.check(row["schedule_digest"] not in seen, "repeated schedule in training")
+        seen.add(row["schedule_digest"])
+        score = row["score"]
+        keep = not ci.failures(score, TARGET) and (best is None or rank(score) > rank(best))
+        if keep:
+            leader, best = i, score
+            if i > minimum and first is None:
+                first = i
+        ci.check(row["action"] == ("KEEP" if keep else "DISCARD") and row["incumbent"] == leader,
+                 "inconsistent training result")
+    expected = first if rule.get("stop_on_record") and first is not None else budget
+    ci.check(len(rows) == expected, "incomplete training history or invalid stop")
+    selected = rows[leader - 1]["policy"] if leader else ORIGINAL._asdict()
+    ci.check(lock["selected_round"] == leader and lock["selected_policy"] == selected
+             and lock["secretary_first_record"] == first, "selection does not match training")
+
+
+def search(cases, mode, budget=ROUNDS, stop_on_record=False):
+    rule = protocol(budget, stop_on_record)
+    minimum = rule["exploration"]
     errors = [a - e for c in cases for a, e in zip(c["actual_ms"], c["estimate_ms"])]
     # The first proposal tests the median observed startup residual.
     anchor = max(100, int(median(errors)))
@@ -155,23 +285,24 @@ def search(cases, mode):
     grid.remove(ORIGINAL)
     original = [case["baseline"] for case in cases]
     observed = [(ORIGINAL, ci.score(cases, original))]
-    seen = {digest(original)}
+    seen = {grouping_digest(original)}
     rows, leader = [], 0
-    for step in range(1, ROUNDS + 1):
+    for step in range(1, budget + 1):
         # Recompute the candidate ranking from the accumulated evidence after every trial.
-        candidates = [(acquisition(p, observed, anchor, step), p) for p in grid]
+        candidates = [(acquisition(p, observed, anchor, step, minimum), p) for p in grid]
         candidates.sort(key=lambda item: item[0][0], reverse=True)
         if step == 1:
             candidates.sort(key=lambda item: item[1] != first)
         for (_, parent, expected), proposed in candidates:
             grid.remove(proposed)
             plans = schedules(proposed, cases)
-            fingerprint = digest(plans)
+            fingerprint = grouping_digest(plans)
             if fingerprint not in seen:
                 break
         else:
             # Flat data can yield fewer genuinely different schedules than requested.
-            raise ValueError("too few distinct schedules for 40 trials, choose a more varied window")
+            raise ValueError(f"inconclusive, too few distinct schedules for {budget} trials. "
+                             "Choose a more varied window.")
         seen.add(fingerprint)
         stats = ci.score(cases, plans)
         reasons = ci.failures(stats, TARGET)
@@ -180,18 +311,22 @@ def search(cases, mode):
             leader = step
         observed.append((proposed, stats))
         rows.append({
-            "round": step, "phase": "explore" if step <= EXPLORE else "focus",
+            "round": step, "phase": "explore" if step <= minimum else "focus",
             "policy": proposed._asdict(), "nearest_prior": parent, "predicted_utility": expected,
-            "schedule_digest": fingerprint, "score": stats, "action": action,
+            "schedule_digest": digest(plans), "score": stats, "action": action,
             "critique": reason, "incumbent": leader,
         })
-    return {
-        "version": 1, "mode": mode, "protocol": protocol(), "training_digest": digest(cases),
+        if stop_on_record and step > minimum and action == "KEEP":
+            break
+    lock = {
+        "version": 2, "mode": mode, "protocol": rule, "training_digest": digest(cases),
         "identities": sorted(ci.identities(cases)), "anchor_ms": anchor,
         "target_pct": TARGET, "baseline": ORIGINAL._asdict(), "rounds": rows,
-        "secretary_first_record": secretary(rows), "selected_round": leader,
+        "secretary_first_record": secretary(rows, minimum), "selected_round": leader,
         "selected_policy": observed[leader][0]._asdict(),
     }
+    check_history(lock)
+    return lock
 
 
 def assess(policy, cases):
@@ -244,9 +379,13 @@ def ledger(path, lock):
                              stats["wins"], row["action"], row["incumbent"], row["critique"]])
 
 
-def train(folder, path):
+def train(folder, path, budget=ROUNDS, stop_on_record=False):
+    plan = exploration_plan(budget)
+    print(f"Explore {plan['minimum_exploration']} distinct options first. "
+          f"Then {'stop on the next qualifying record' if stop_on_record else 'use the full budget'} "
+          f"within {budget} trials.")
     mode = "synthetic" if path is None else "local"
-    lock = search(window(path, TRAIN_SEED), mode)
+    lock = search(window(path, TRAIN_SEED), mode, budget, stop_on_record)
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     write_json(folder / "lock.json", lock)
     ledger(folder / "rounds.csv", lock)
@@ -259,7 +398,11 @@ def train(folder, path):
 def read_lock(folder, expected):
     lock = ci.parse(ci.small_file(folder / "lock.json", 256 * 1024))
     ci.check(digest(lock) == expected, "training commitment mismatch")
-    ci.check(lock["protocol"] == protocol(), "evaluator or protocol changed")
+    rule = lock["protocol"]
+    ci.check(isinstance(rule, dict) and rule == protocol(rule["rounds"], rule.get("stop_on_record", False),
+                                                        version=lock["version"]),
+             "evaluator or protocol changed")
+    check_history(lock)
     return lock
 
 
@@ -333,8 +476,9 @@ def gate(policy, past):
     }
 
 
-def gate_protocol():
-    return {"original": protocol(), "regimes": {key: list(v) for key, v in REGIMES.items()},
+def gate_protocol(rule=None):
+    return {"original": protocol() if rule is None else rule,
+            "regimes": {key: list(v) for key, v in REGIMES.items()},
             "gate_sha256": digest([inspect.getsource(fn) for fn in (regime, gate, gated_result)])}
 
 
@@ -361,7 +505,7 @@ def calibrate(parent, expected, output, path=None, prior=None):
         reserve(used, past)
         decisions[name] = gate(policy, past)
     record = {
-        "parent": expected, "mode": lock["mode"], "protocol": gate_protocol(),
+        "parent": expected, "mode": lock["mode"], "protocol": gate_protocol(lock["protocol"]),
         "fitted": policy._asdict(), "decisions": decisions, "used": sorted(used),
     }
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -375,7 +519,10 @@ def calibrate(parent, expected, output, path=None, prior=None):
 def read_gate(folder, expected):
     record = ci.parse(ci.small_file(folder / "gate.json", 256 * 1024))
     ci.check(digest(record) == expected, "calibration commitment mismatch")
-    ci.check(record["protocol"] == gate_protocol(), "calibration protocol changed")
+    original = record["protocol"]["original"]
+    rule = protocol(original["rounds"], original.get("stop_on_record", False),
+                    version=2 if "distinct_by" in original else 1)
+    ci.check(record["protocol"] == gate_protocol(rule), "calibration protocol changed")
     return record
 
 
@@ -435,6 +582,15 @@ def preview(folder, commitment, name, job, context):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
+    explore = commands.add_parser("explore", help="Plan the minimum exploration for any experiment")
+    explore.add_argument("--budget", type=int, required=True, help="2 to 40 distinct alternatives")
+    explore.add_argument("--json", action="store_true", help="Print the plan as JSON")
+    compare = commands.add_parser("replay", help="Compare stopping early with remembering the best trial")
+    compare.add_argument("--budget", type=int, help="Use the first 1 to 40 recorded trials")
+    compare.add_argument("--observe", type=int, help="Change the initial sample size for the one-choice rule")
+    compare.add_argument("--local", nargs=2, metavar=("FOLDER", "COMMITMENT"),
+                         help="Use a trusted training folder and its original commitment")
+    compare.add_argument("--json", action="store_true", help="Print the comparison as JSON")
     for name in ("train", "validate", "demo", "plan", "calibrate", "validate-gate"):
         cmd = commands.add_parser(name)
         if name == "demo":
@@ -444,6 +600,10 @@ def main(argv=None):
             cmd.add_argument("folder", type=Path)
         if name in ("validate", "plan", "calibrate", "validate-gate"):
             cmd.add_argument("commitment")
+        if name in ("train", "demo"):
+            cmd.add_argument("--budget", type=int, default=ROUNDS, help="2 to 40 distinct trials (default 40)")
+            cmd.add_argument("--stop-on-record", action="store_true",
+                             help="Stop at the first new qualifying record after exploring at least 37%%")
         if name in ("validate", "train", "calibrate", "validate-gate"):
             cmd.add_argument("--data", type=Path, help="use a local research.py window")
         if name == "calibrate":
@@ -456,14 +616,28 @@ def main(argv=None):
                              default="unknown", help="timing and runner conditions since calibration")
     args = parser.parse_args(argv)
     try:
-        if args.mode == "demo":
+        if args.mode == "explore":
+            plan = exploration_plan(args.budget)
+            if args.json:
+                print(json.dumps(plan))
+            else:
+                show_plan(plan)
+        elif args.mode == "replay":
+            folder, commitment = (args.local if args.local else
+                                  (Path(__file__).resolve().parent / "examples/iterations/ci", EXAMPLE_LOCK))
+            outcome = replay(read_lock(Path(folder), commitment), args.budget, args.observe)
+            if args.json:
+                print(json.dumps(outcome))
+            else:
+                show_replay(outcome)
+        elif args.mode == "demo":
             print("Synthetic example, 40 training builds and 40 held-out builds")
-            original = train(args.folder, None)
+            original = train(args.folder, None, args.budget, args.stop_on_record)
             validate(args.folder, original, None)
             second = args.folder / "calibration"
             validate_gate(second, calibrate(args.folder, original, second))
         elif args.mode == "train":
-            train(args.folder, args.data)
+            train(args.folder, args.data, args.budget, args.stop_on_record)
         elif args.mode == "validate":
             validate(args.folder, args.commitment, args.data)
         elif args.mode == "calibrate":
@@ -475,7 +649,7 @@ def main(argv=None):
             job = ci.forecast(raw)
             ci.check(raw == job, "supply workers and estimates only")
             print(json.dumps(preview(args.folder, args.commitment, args.regime, job, args.context)))
-    except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
+    except (OSError, ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
         parser.error(str(exc))
 
 

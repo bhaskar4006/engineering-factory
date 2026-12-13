@@ -201,6 +201,19 @@ class SkillContracts(unittest.TestCase):
                 self.assertIn("Use no tools or files", (folder / text_only / "SKILL.md").read_text())
         self.assertEqual(len(set(sections)), 1)
 
+    def test_research_budget_is_optional_and_counts_distinct_measurements(self):
+        # The shared contract above checks this section is identical across clients.
+        research = (ROOT / ".agents/skills/factory-research/SKILL.md").read_text()
+        self.assertIn("By default, compare the baseline with one alternative", research)
+        budget = research.split("## Optional experiment budget", 1)[1]
+        for phrase in ("in the question", "2 to 40", "Budget 10 options.", "Plan only",
+                       "require measurements", "ceil(37 * B / 100)", "4 of 10", "15 of 40",
+                       "Exclude the baseline, repeated approaches and retries", "best working candidate",
+                       "passes a fresh holdout check", "inconclusive"):
+            self.assertIn(phrase, budget)
+        agent = (ROOT / ".claude/agents/factory-researcher.md").read_text()
+        self.assertIn("follow the skill's optional experiment budget rule", agent)
+
     def test_java_fixture_scope_and_sam_fragment(self):
         names = ["examples/java-sqs/" + path for path in ("RetryLab.java", "template.yaml")]
         with redirect_stdout(StringIO()):
@@ -232,5 +245,5 @@ class SkillContracts(unittest.TestCase):
         with redirect_stdout(StringIO()):
             skills.scope(ROOT, files.split()[2:])
         for name, symbol in (("claude-code", "/"), ("kiro", "/"), ("codex", "$")):
-            self.assertIn(symbol + prompt, (ROOT / "README.md").read_text())
+            self.assertIn(symbol + prompt, (ROOT / "examples/java-sqs/README.md").read_text())
             self.assertIn(symbol + prompt, (ROOT / "docs" / (name + ".md")).read_text())

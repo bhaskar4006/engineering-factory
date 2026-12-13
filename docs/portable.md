@@ -42,6 +42,18 @@ It checks paths, regular files, the 24 KiB limit per file and text encoding. It 
 
 Use the project’s actual test runner separately. Skill selection neither executes the test nor observes a live environment. Compare [JUnit output](junit.md) if your runner produces it. The numerical [research program](experiments.md) is a separate tool for scheduling CI checks.
 
+## Plan an experiment
+
+By default, `factory-research` compares your current approach with one alternative. To explore more, give it a budget of 2 to 40 distinct options. Try this in Claude Code or Kiro. In Codex, start with `$factory-research`.
+
+```text
+/factory-research Budget 10 options. How could we cut time to the first failing test while still running every check?
+```
+
+Expect a plan for at least **4 different approaches**. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate.
+
+The [secretary problem](iterations.md) inspires a simple rule of thumb. Measure at least 37% of the options, rounded up (4 of 10 or 15 of 40), before narrowing the field. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is **inconclusive**.
+
 ## One light check before a shared pilot
 
 A team can record this in the existing ticket. Pick one owner, permitted inputs, a spending limit and a stop rule. For example, the orders team allows two synthetic files, one research question and ten minutes of local checks. Stop on a missing or duplicate write. Host permissions and billing controls enforce access and spend. The prompt cannot enforce either.

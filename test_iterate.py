@@ -1,7 +1,10 @@
 """Checks for independent trials, immutable selection and calibration behavior."""
-from contextlib import redirect_stdout
+import base64
+from contextlib import redirect_stderr, redirect_stdout
 import csv
+import hashlib
 from io import StringIO
+from itertools import permutations
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 import iterate as it
+from benchmarks import exploration
 
 EXAMPLE = Path(__file__).resolve().parent / "examples" / "iterations" / "ci"
 LOCK = "6e92802863c9ae0f8bc45cf32923f4841021e73a43026e0e08663ac940c0408d"
@@ -52,11 +56,13 @@ class Trials(unittest.TestCase):
         self.assertEqual([4, 15, 16, 18], [r["round"] for r in self.rows if r["action"] == "KEEP"])
 
     def test_selection_has_no_access_to_holdout(self):
+        rule = it.protocol()
         with patch.object(it, "synthetic", side_effect=AssertionError("unexpected dataset access")):
             # Use the recorded generator for the integrity commitment only.
-            with patch.object(it, "protocol", return_value=self.lock["protocol"]):
+            with patch.object(it, "protocol", return_value=rule):
                 replay = it.search(self.cases, "synthetic")
-        self.assertEqual(self.lock, replay)
+        # v2 changes how we detect re-labeled groups, but all v1 example choices are identical.
+        self.assertEqual(self.lock | {"version": 2, "protocol": rule}, replay)
 
     def test_feedback_changes_the_next_ranking(self):
         p = it.Policy(800, 0, "refine")
@@ -76,11 +82,214 @@ class Trials(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "too few distinct"):
             it.search([case] * 8, "local")
 
+    def test_worker_relabeling_cannot_meet_an_exploration_minimum(self):
+        a = [[1, 0, 1, 2], [0, 1, 1, 0]]
+        b = [[2, 1, 2, 0], [1, 0, 0, 1]]
+        self.assertEqual(it.grouping_digest(a), it.grouping_digest(b))
+        self.assertNotEqual(it.grouping_digest(a), it.grouping_digest([b[0], [1, 0, 1, 0]]))
+        times = [62, 41, 69, 66, 56, 31, 74, 42, 43]
+        cases = [dict(workers=2, estimate_ms=times, actual_ms=[t + 5 + j for t in times],
+                      baseline=it.ci.allocate("refine", times, 2)) for j in range(8)]
+        lock = it.search(cases, "local", 6)
+        seen = {it.grouping_digest([c["baseline"] for c in cases])}
+        for row in lock["rounds"]:
+            plans = it.schedules(it.Policy(**row["policy"]), cases)
+            self.assertEqual(row["schedule_digest"], it.digest(plans))
+            seen.add(it.grouping_digest(plans))
+            self.assertEqual(len(seen), row["round"] + 1)
+        self.assertEqual(lock["protocol"]["distinct_by"], "worker_groups")
+
+    def test_invalid_history_metadata_is_rejected_even_with_its_own_digest(self):
+        for edit in [{"mode": "unknown"}, {"version": 999}, {"version": True}, {"version": 2},
+                     {"target_pct": 0}, {"baseline": {}},
+                     {"protocol": self.lock["protocol"] | {"rounds": 10, "exploration": 4}}]:
+            with TemporaryDirectory() as d:
+                data = self.lock | edit
+                it.write_json(Path(d) / "lock.json", data)
+                with self.assertRaises(ValueError):
+                    it.read_lock(Path(d), it.digest(data))
+
     def test_secretary_example(self):
         odds = {r: r / 40 * sum(1 / k for k in range(r, 40)) for r in range(1, 40)}
         self.assertEqual(it.EXPLORE, max(odds, key=odds.get))
         self.assertEqual(16, it.secretary(self.rows))
         self.assertEqual(18, self.lock["selected_round"])
+
+    def test_minimum_is_a_ceiling_and_separate_from_classic_cutoff(self):
+        for budget in range(2, 41):
+            plan = it.exploration_plan(budget)
+            minimum = plan["minimum_exploration"]
+            self.assertLess((minimum - 1) * 100, 37 * budget)
+            self.assertGreaterEqual(minimum * 100, 37 * budget)
+            self.assertGreaterEqual(plan["remaining"], 1)
+            self.assertEqual(minimum + plan["remaining"], budget)
+        self.assertEqual(it.exploration_minimum(10), 4)
+        self.assertEqual(it.observation_count(10), 3)
+        self.assertEqual(it.exploration_minimum(40), 15)
+        self.assertEqual(it.replay(self.lock, 10)["minimum_exploration"], 4)
+        self.assertIsNone(it.replay(self.lock, 1)["minimum_exploration"])
+        for invalid in (-1, 0, 1, True, 2.0, 41, "10", None):
+            with self.assertRaises(ValueError):
+                it.exploration_plan(invalid)
+
+    def test_planning_is_free_and_does_not_inspect_inputs(self):
+        with patch.object(it, "search", side_effect=AssertionError), patch.object(
+                it, "window", side_effect=AssertionError), redirect_stdout(StringIO()) as out:
+            it.main(["explore", "--budget", "10", "--json"])
+        self.assertEqual(json.loads(out.getvalue()), {"budget": 10, "minimum_exploration": 4, "remaining": 6})
+        with redirect_stdout(StringIO()) as out:
+            it.main(["explore", "--budget", "40"])
+        self.assertIn("15 distinct", out.getvalue())
+        with TemporaryDirectory() as d, redirect_stderr(StringIO()), redirect_stdout(StringIO()):
+            path = Path(d) / "never-created"
+            for args in [["train", str(path), "--budget", "41"], ["demo", str(path), "--budget", "1"],
+                         ["train", str(path), "--observe", "0"], ["explore", "--budget", "0"]]:
+                with self.assertRaises(SystemExit):
+                    it.main(args)
+            self.assertFalse(path.exists())
+
+    def test_actual_search_changes_after_the_minimum_and_cannot_stop_inside_it(self):
+        lock = it.search(self.cases, "synthetic", budget=10)
+        early = it.search(self.cases, "synthetic", budget=10, stop_on_record=True)
+        self.assertEqual([r["phase"] for r in lock["rounds"]], ["explore"] * 4 + ["focus"] * 6)
+        self.assertEqual(lock["rounds"][:4], self.rows[:4])
+        self.assertNotEqual(lock["rounds"][4]["schedule_digest"], self.rows[4]["schedule_digest"])
+        # Trial four already qualifies, but the first new record beyond the minimum is nine.
+        self.assertEqual(4, early["rounds"][3]["incumbent"])
+        self.assertEqual(9, early["selected_round"])
+        self.assertEqual(lock["rounds"][:9], early["rounds"])
+        self.assertEqual(9, it.replay(early)["budget"])
+        with self.assertRaisesRegex(ValueError, "only 9"):
+            it.replay(early, 10)
+        self.assertNotEqual(it.digest(early), it.digest(lock))
+
+    def test_if_no_later_record_search_keeps_earlier_result_within_budget(self):
+        lock = it.search(self.cases, "synthetic", 12, True)
+        self.assertEqual(5, lock["protocol"]["exploration"])
+        self.assertEqual(12, len(lock["rounds"]))
+        self.assertIsNone(lock["secretary_first_record"])
+        self.assertEqual(4, lock["selected_round"])
+        self.assertEqual(lock["rounds"][3]["policy"], lock["selected_policy"])
+
+    def test_early_stop_preserves_evaluation_and_calibration_constraints(self):
+        with TemporaryDirectory() as d, redirect_stdout(StringIO()):
+            path = Path(d) / "trial"
+            it.main(["demo", str(path), "--budget", "40", "--stop-on-record"])
+            lock = read(path / "lock.json")
+            self.assertTrue(lock["protocol"]["stop_on_record"])
+            self.assertEqual(16, lock["selected_round"])
+            self.assertEqual(self.rows[:16], lock["rounds"])
+            replay = it.replay(lock)
+            self.assertEqual(replay["recorded"], {"version": 2, "budget": 40,
+                             "minimum_exploration": 15, "trials": 16, "selected_round": 16, "stop_on_record": True})
+            self.assertEqual(replay["budget"], 16)
+            with redirect_stdout(StringIO()) as out:
+                it.show_replay(replay)
+            self.assertIn("budget 40, exploration 15, completed 16, kept round 16", out.getvalue())
+            self.assertEqual(it.digest(lock), read(path / "results.json")["lock_digest"])
+            gate = read(path / "calibration" / "gate.json")
+            self.assertEqual(gate["protocol"]["original"], lock["protocol"])
+            self.assertEqual(gate["fitted"], lock["selected_policy"])
+            with self.assertRaisesRegex(ValueError, "already exist"):
+                it.validate(path, it.digest(lock), None)
+
+    def test_insufficient_distinct_work_and_rewritten_stops_are_invalid(self):
+        rows = self.rows
+        for change in [
+            {"rounds": rows[:15]},
+            {"rounds": rows[:16]},
+            {"rounds": [rows[0] | {"phase": "focus"}] + rows[1:]},
+            {"rounds": [rows[0] | {"schedule_digest": rows[1]["schedule_digest"]}] + rows[1:]},
+            {"protocol": self.lock["protocol"] | {"stop_on_record": True}},
+            {"protocol": self.lock["protocol"] | {"exploration": 0}},
+            {"secretary_first_record": 4}, {"selected_round": 16}, {"selected_policy": self.lock["baseline"]},
+        ]:
+            with self.assertRaises(ValueError):
+                it.check_history(self.lock | change)
+        with TemporaryDirectory() as d, redirect_stdout(StringIO()):
+            path = Path(d) / "empty"
+            with patch.object(it, "schedules", lambda policy, cases: [c["baseline"] for c in cases]):
+                with self.assertRaisesRegex(ValueError, "inconclusive"):
+                    it.train(path, None, 10, True)
+            self.assertFalse(path.exists())
+
+    def test_exploration_benchmark_and_fresh_window(self):
+        path = Path(it.__file__).parent / "benchmarks/exploration.csv"
+        with path.open(encoding="utf8", newline="") as stream:
+            rows = [{key: (float(v) if key.endswith("pct") else int(v)) for key, v in raw.items()}
+                    for raw in csv.DictReader(stream)]
+        self.assertEqual(exploration.summary(rows), {
+            "pairs": 40, "median_trials_saved": 19, "same_policy": 20,
+            "early_passes": 39, "full_passes": 39, "both_pass": 38,
+            "early_higher_median": 10, "full_higher_median": 10,
+        })
+        self.assertEqual(80, len({r[key] for r in rows for key in ("train_seed", "eval_seed")}))
+        used = set()
+        first = exploration.compare(71480100, 71490100, used)
+        self.assertEqual(first, rows[0])
+        self.assertEqual(len(used), 80)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            exploration.compare(71490100, 71480100, used)
+
+    def test_exact_cutoff_against_random_orders_by_exhaustion(self):
+        # The classical problem uses distinct ranks and an irrevocable choice.
+        for n in range(1, 8):
+            wins = [0] * n
+            for order in permutations(range(n)):
+                for r in range(n):
+                    threshold = max(order[:r], default=-1)
+                    first = next((v for v in order[r:] if v > threshold), None)
+                    wins[r] += first == n - 1
+            self.assertEqual(it.observation_count(n), max(range(n), key=lambda r: (wins[r], r)))
+
+    def test_every_replay_budget_and_observation_matches_the_saved_improvements(self):
+        self.assertEqual(LOCK, it.EXAMPLE_LOCK)
+        with patch.object(it, "evaluate", side_effect=AssertionError), patch.object(
+                it, "search", side_effect=AssertionError):
+            for budget in range(1, 41):
+                kept = [i for i in (4, 15, 16, 18) if i <= budget]
+                for k in range(budget):
+                    result = it.replay(self.lock, budget, k)
+                    expected = next((i for i in kept if i > k), None)
+                    self.assertEqual(result["first_record"], expected)
+                    self.assertEqual(result["unused"], 0 if not expected else budget - expected)
+                    self.assertEqual(result["improvements"], kept)
+                    self.assertEqual(result["best_round"], kept[-1] if kept else None)
+        self.assertEqual(it.digest(self.lock), LOCK)
+
+    def test_read_only_replay_command_for_example_and_local_training(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lock.json"
+            path.write_bytes((EXAMPLE / "lock.json").read_bytes())
+            before = path.read_bytes()
+            for extra in [[], ["--local", tmp, LOCK]]:
+                with redirect_stdout(StringIO()) as captured:
+                    it.main(["replay", "--json", *extra])
+                self.assertEqual(json.loads(captured.getvalue()), it.replay(self.lock))
+            self.assertEqual(list(path.parent.iterdir()), [path])
+            self.assertEqual(path.read_bytes(), before)
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                it.main(["replay", "--local", tmp, "wrong"])
+        with redirect_stdout(StringIO()) as text:
+            it.main(["replay", "--budget", "10"])
+        self.assertIn("Observe 3 of 10", text.getvalue())
+        self.assertEqual(text.getvalue().count("round 4"), 2)
+
+    def test_replay_rejects_invalid_budgets_and_inconsistent_training(self):
+        for n, k in [(0, 0), (41, 10), (40, 40), (2, -1), (True, 0), (4, False)]:
+            with self.assertRaises(ValueError):
+                it.replay(self.lock, n, k)
+        for rows in [self.rows[1:], self.rows[::-1], [self.rows[0] | {"incumbent": 1}] + self.rows[1:]]:
+            with self.assertRaises(ValueError):
+                it.replay(self.lock | {"rounds": rows})
+
+    def test_browser_replay_uses_the_same_trial_history(self):
+        page = (EXAMPLE.parent / "report.html").read_text()
+        rows, _ = json.JSONDecoder().raw_decode(page.split("const rows=", 1)[1])
+        self.assertEqual(rows, self.rows)
+        script = page.split("<script>")[1].split("</script>")[0]
+        digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        self.assertIn("script-src 'sha256-" + digest + "'", page)
 
     def test_validation_does_not_train(self):
         result = read(EXAMPLE / "results.json")

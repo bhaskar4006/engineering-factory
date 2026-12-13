@@ -1,11 +1,12 @@
 # What this factory adds
 
-**Follow the evidence from the first question to the released change.** Each step can stand on its own. You can keep your existing coding tool, build process and review rules.
+**Follow the evidence from the first question to the released change.** Use [the pattern](pattern.md) even if you skip every skill. You can keep your existing coding tool, build process and review rules.
 
 | Easy mistake | How to spot it here |
 |---|---|
-| Optimizing away a customer order | [Compare a retry](../examples/java-sqs/README.md). Four attempts preserve all three orders. Three attempts lose one. |
 | Trusting a test count | [Compare test names](junit.md). A fix for blank names can break names with spaces while the score stays flat. |
+| Settling on the first promising idea | [Budget the search](iterations.md). With ten trials, explore at least four distinct alternatives before narrowing. Retest the best on fresh data. |
+| Optimizing away a customer order | [Compare a retry](../examples/java-sqs/README.md). Four attempts preserve all three orders. Three attempts lose one. |
 | Missing a caller | [Trace a branch](change.md) through its direct and indirect consumers. When a revision is out of date, recheck the affected paths. |
 | Parallelizing conflicting changes | [Compare the planned files](worktrees.md#compare-plans-across-clones) before assigning work. Keep independent research moving. |
 | Trusting an earlier review | [Follow the release revision](pipeline.md) separately from the original push. A successful staging run leaves production unconfirmed. |

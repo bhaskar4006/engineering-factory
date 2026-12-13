@@ -1,0 +1,17 @@
+{
+  "base": "main",
+  "tasks": [
+    {
+      "id": "greeting-fix",
+      "purpose": "Show Guest for blank names and preserve every other name. Include a regression test.",
+      "writes": ["examples/greeter/src/greeter.py", "examples/greeter/tests/test_display.py"],
+      "reads": ["examples/greeter/README.md"]
+    },
+    {
+      "id": "greeting-research",
+      "purpose": "Look for a plausible failure using the written requirements and existing test. Return one example in chat.",
+      "writes": [],
+      "reads": ["examples/greeter/README.md", "examples/greeter/tests/test_greeter.py"]
+    }
+  ]
+}

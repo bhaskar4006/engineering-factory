@@ -20,7 +20,7 @@ def command(out, tool, report, *args):
     return result.stdout
 
 
-def render_lesson(folder, links):
+def render_lesson(folder, links, featured=""):
     def read(name):
         return (folder / name).read_text(encoding="utf8")
     cases = json.loads(read("design.json"))["cases"]
@@ -40,8 +40,30 @@ def render_lesson(folder, links):
                         else '<td><span class="pill miss">Fail</span></td>' for t in trials)
         rows.append(f'<tr><th scope="row"><code class="codecase">{label}</code></th>{cells}</tr>')
     page = (ROOT / "start.html").read_text(encoding="utf8")
-    return page.replace("__CASES__", "".join(rows)).replace("__LINKS__", links).replace(
-        "__DIFF__", html.escape(read("change.diff").strip()))
+    return (page.replace("__CASES__", "".join(rows)).replace("__LINKS__", links)
+            .replace("__FEATURED__", featured).replace("__DIFF__", html.escape(read("change.diff").strip())))
+
+
+def cards(pages):
+    return "".join(f'<a href="{url}"><b>{html.escape(title)}</b><p>{html.escape(note)}</p></a>'
+                   for title, url, note in pages)
+
+
+def next_steps(research, delivery):
+    """Explain the two separate exercises only when the underlying results match."""
+    reviewed = [item for item in delivery["changes"] if item["number"] == 218]
+    if (delivery["mode"] != "demo" or delivery["target"] != "production"
+            or len(reviewed) != 1 or reviewed[0]["status"] != "Deployed"
+            or reviewed[0]["sha"] == reviewed[0]["release"] or not research["demo"]
+            or research["decision"] != "DISCUSS" or research["holdout"]["median_gain_pct"] <= 0):
+        raise RuntimeError("Example results changed. Recheck the release and scheduling exercises.")
+    later = research["holdout"]
+    return cards([
+        ("Follow a change to production", "delivery/index.html",
+         "Search for #218. Compare the original commit with the one deployed after the merge."),
+        ("Improve the next build", "research.txt",
+         f"Tried {len(research['trials'])} test schedules. On {later['builds']} new simulated builds, the median "
+         f"time saved was {later['median_gain_pct']:.1f}%. Verify on a real build first.")])
 
 
 def rehearse(out):
@@ -63,12 +85,10 @@ def rehearse(out):
     research = json.loads(next((out / "reports").glob("research-*.json")).read_text())
     if len(runs) != 2 or any(job["status"] != "passed" for job in runs):
         raise RuntimeError("Incomplete demonstration")
-    gain = research["holdout"]["median_gain_pct"]
+    delivery = json.loads((out / "delivery/state.json").read_text())
     pages = [
         ("Who calls this package?", "map.html",
          "Trace the greeting change to direct callers and downstream journeys in the system map."),
-        ("Did this commit ship?", "delivery/index.html",
-         "Pin a push. Compare the PR head with the merge commit and actual deployment target."),
         ("What can run in parallel?", "plan.txt",
          "Three issues in two waves. Check the shared file and the order constraint."),
         ("What did both jobs prove?", "jobs.json",
@@ -77,15 +97,14 @@ def rehearse(out):
          "Filter the queue. Pick an actionable handoff you can unblock."),
         ("Which proposal should survive?", "agent.txt",
          "Trace the four sets of passing examples, including the discarded regression."),
-        ("Which schedule looks faster?", "research.txt",
-         f"Five strategies tried. The selected schedule reduced modeled time by {gain:.1f}% on synthetic holdouts."),
         ("Can we detect a failure sooner?", "experiment.txt",
          "Reorder serial checks and compare time to the first failure without dropping tests."),
         ("Is this trial ready to expand?", "decision.json",
          f"{decision['decision']} • Look for rescues, abandoned work and uncertainty before changing scope.")]
-    links = "".join(f'<a href="{url}"><b>{html.escape(title)}</b><p>{html.escape(note)}</p></a>'
-                    for title, url, note in pages)
-    page = render_lesson(out / "agent", links)
+    # A fixed, separate replay. Never run 40 candidate searches just to open the tour.
+    replay = ROOT / "examples/iterations/report.html"
+    (out / "stopping.html").write_bytes(replay.read_bytes())
+    page = render_lesson(out / "agent", cards(pages), next_steps(research, delivery))
     (out / "index.html").write_text(page, encoding="utf8")
     return out / "index.html"
 

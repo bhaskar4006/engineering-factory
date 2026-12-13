@@ -12,7 +12,7 @@ These instructions apply to the seven interactive factory skills. Invoke exactly
 - `$factory-build demo hello-01` proposes one new candidate in a fresh run. Private work requires an independently reviewed design and the explicit form `$factory-build private task-01 reviewed`.
 - `$factory-review runs/hello-01/evidence` offers an optional critique in a fresh session independent of the author, only when a person asks for it.
 - `$factory-monitor reports/tour` explains a saved observation once.
-- `$factory-research QUESTION` compares two approaches from text alone. Only the explicit `files PATH -- QUESTION` form may read up to three selected files.
+- `$factory-research QUESTION` compares two approaches by default. An explicit budget plans broader exploration. Only the explicit `files PATH -- QUESTION` form may read up to three selected files.
 
 ## Work only within the selected Codex task
 

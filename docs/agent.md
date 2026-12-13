@@ -4,6 +4,8 @@ Use this agent on a **small, deterministic Python function** where several concr
 
 ## Rehearse the loop
 
+**One attempt means no retry.** Two attempts allow one retry. Three allow two. Give a new attempt feedback on the visible examples and keep the last improvement. Stop on repeated code, an exhausted budget or a failed final check. The [40-schedule experiment](iterations.md) is a separate research tool.
+
 ```sh
 python3 agent.py demo
 # With the pinned image already pulled

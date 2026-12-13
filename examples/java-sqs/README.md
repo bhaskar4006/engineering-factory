@@ -49,6 +49,27 @@ Expect two `PASS` lines. The translator creates an event mapping with partial fa
 
 </details>
 
+<details>
+<summary>Optional · ask Claude Code, Codex or Kiro to explain the missing order</summary>
+
+Review the [Java model](RetryLab.java) and [AWS setting](template.yaml) first. Start one client at the Engineering Factory root. Use your approved account. Model usage can cost money.
+
+**[Claude Code](../../docs/claude-code.md) or [Kiro](../../docs/kiro.md)** — start `claude`, open Kiro IDE or run `kiro-cli --v3 --agent factory-guide`. In **chat**, select
+
+```text
+/factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Which retry loses B?
+```
+
+**[Codex](../../docs/codex.md)** — start `codex`. In **chat**, select
+
+```text
+$factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Which retry loses B?
+```
+
+Missing command? Reopen the project root and check the guide for your client. Allow only the two selected reads. Look for a test that fails if the worker reports B but the queue ignores it.
+
+</details>
+
 ## What to check in your project
 
 1. **Check both sides.** The handler returns `{"batchItemFailures":[{"itemIdentifier":"B"}]}` using the SQS message ID. The [SAM configuration fragment](template.yaml) shows where to enable `ReportBatchItemFailures`. Review it alongside the handler. It is only an illustration.
@@ -56,5 +77,7 @@ Expect two `PASS` lines. The translator creates an event mapping with partial fa
 3. **Keep failing B.** The lab stops after one retry and verifies that B remains eligible for retry. In your service test, check where persistent failures go (the dead-letter queue). Watch for missing orders, duplicate writes and growing message age. Stop on any regression.
 
 This model skips serialization, timing and polling. An uncaught exception or timeout can fail the entire batch. **FIFO queues need different handling.** Stop at the first failure and report failed and unprocessed messages to preserve order.
+
+[Use this pattern in your project](../../docs/pattern.md) · [Optional skills](../../docs/day-one.md)
 
 [Lambda error handling](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html) · [SAM event mapping](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-property-function-sqs.html)

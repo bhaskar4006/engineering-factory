@@ -1,64 +1,34 @@
 # Engineering Factory
 
-Use **Claude Code, Codex or Kiro** to turn a requirement into a test, compare fixes and check what reached production. Keep your team's code, tools and release rules.
+**Build software with AI. Prove it works.**
 
-**[Start in your own project](docs/day-one.md)** · [Choose a feature](docs/tools.md) · [See what was tested](docs/validation.md)
+Open-source tools to compare ideas, catch mistakes in AI-written code and check what reached users.
 
-## Three orders arrive. One fails. What should retry?
+- **[Research while you build.](docs/10x.md)** Try two approaches in separate folders without mixing edits.
+- **[Catch a bad fix.](docs/junit.md)** See which tests broke even when the pass count stayed the same.
+- **[Follow each push.](docs/pipeline.md)** Track a change through review, automated checks and deployment.
+- **[Improve the next build.](docs/experiments.md)** Compare test schedules and verify the winner on fresh data.
 
-A Java worker on AWS Lambda receives A, B and C from an Amazon SQS queue. Only B fails. Your goal is to save every order once with less repeated work.
+## Try it in two minutes
 
-### 1. Try the example
-
-In a **terminal**, download the project.
+Use a terminal with Git and Python 3.11+ on Linux or macOS. No AI account, cloud setup or extra packages needed.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
+python3 start.py
 ```
 
-Open `examples/java-sqs/index.html` from the downloaded folder in your browser. Choose **Report B**, then switch partial retries off. Watch what happens to B. This local simulation needs no account or installation.
+Open the printed page in a browser. Two fixes pass **three of four tests**. Which one broke something that used to work? Choose **Reveal the decision and final patch**. The proposals are scripted. The tests run on your machine.
 
-### 2. Ask your assistant to explain it
+**How many ideas should you test?** With a budget of 10, the factory explores at least 4 before narrowing the search. Choose **Try the secretary problem** to [change the budget and replay 40 trials](docs/iterations.md).
 
-Review the [Java model](examples/java-sqs/RetryLab.java) and [AWS setting](examples/java-sqs/template.yaml) first. Start one client in this folder. Use your approved account. Model usage can cost money.
+## Use it on your project
 
-**[Claude Code](docs/claude-code.md) or [Kiro](docs/kiro.md)** — start `claude`, open Kiro IDE or run `kiro-cli --v3 --agent factory-guide`. In **chat**, select
+**[Use the pattern without installing anything](docs/pattern.md)** or [add three optional skills](docs/day-one.md) for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) or [Kiro](docs/kiro.md).
 
-```text
-/factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Which retry loses B?
-```
+The most useful pattern I found works with any stack. Start with a user outcome, challenge the fix and verify what shipped.
 
-**[Codex](docs/codex.md)** — start `codex`. In **chat**, select
+The [supervised builder](docs/agent.md) can try up to three patches for a small Python change. It drops fixes that break earlier examples. People own merges and releases. No hooks or schedules are installed.
 
-```text
-$factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Which retry loses B?
-```
-
-Missing command? Reopen the project root and check the guide for your client. Allow only the two selected reads. Look for a test that fails if the worker reports B but the queue ignores it.
-
-### 3. Check the answer
-
-Back in a **terminal** in `engineering-factory`, use JDK 17 or newer.
-
-```sh
-java examples/java-sqs/RetryLab.java
-```
-
-| Local result | Attempts | Orders saved |
-|---|---:|---:|
-| Retry all three | 6 | 3 |
-| Retry only B | 4 | 3 |
-| Report B with partial retries off | 3 | 2 |
-
-**The fewest attempts lose an order.** The final `REJECT` means the check caught it. Java models the three cases. [Verify the AWS configuration separately](examples/java-sqs/README.md).
-
-## Take it to work
-
-[Add three planning skills](docs/day-one.md) · [Work in parallel](docs/worktrees.md) · [Review a change](docs/review.md) · [Follow a release](docs/pipeline.md)
-
-The optional automated writer covers small Python changes. People own approvals, merges and deployments. No hooks or schedules are installed. Keep private data outside this public repository.
-
-For a different offline exercise, run `python3 start.py` with Python 3.11+. Open the printed page, compare two name fixes and choose **Reveal the decision and final patch**.
-
-[Why these features](docs/why.md) · [Comparisons and acknowledgments](docs/appendix.md) · [MIT](LICENSE)
+[10× practice and multitasking](docs/10x.md) · [All features](docs/tools.md) · [Java and AWS example](examples/java-sqs/README.md) · [What we tested](docs/validation.md) · [Research and credits](docs/appendix.md) · [MIT](LICENSE)

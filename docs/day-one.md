@@ -1,5 +1,7 @@
 # Use three skills in your own project
 
+Prefer your current workflow? [Use the pattern without installing anything](pattern.md).
+
 **Keep your application where it is.** A skill is a short set of instructions for your coding assistant. Install the questions, research and design skills together, then use just the one you need.
 
 ## 1. Add them once

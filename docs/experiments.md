@@ -2,6 +2,8 @@
 
 **Question.** Can we get the same independent checks back sooner with the same number of workers? Try this when one long shard keeps everyone waiting. If the tests run serially, start with the [check-order lab](lab.md).
 
+For a larger search, [set an exploration budget](iterations.md). That runner measures at least 37% of your planned alternatives before focusing on promising ones. The quick comparison below always scores all five schedules.
+
 ## Run an experiment in two minutes
 
 ```bash

@@ -1,6 +1,6 @@
 # From a question to a release
 
-Use the step that will change your next decision. A routine fix might need only the failing example and your project's usual tests.
+[Use the pattern without any skills](pattern.md) or choose the one step that will change your next decision. A routine fix might need only the failing example and your project's usual tests.
 
 ```mermaid
 flowchart TD
@@ -12,6 +12,16 @@ flowchart TD
   E --> F[Review the whole change]
   F --> G[Verify the release and user outcome]
 ```
+
+## What can run automatically?
+
+| Start it yourself | What it does | You decide |
+|---|---|---|
+| [Build and correct](agent.md) | For one small Python function, try up to three patches. Keep a change only if it passes more examples without losing earlier passes. | Inspect the diff and independent checks. Approve or stop. |
+| [Research a build delay](experiments.md) | Compare test schedules against earlier builds. Check the best candidate on a separate set. | Repeat on a real build before changing your pipeline. |
+| [Watch a release](pipeline.md) | Read GitHub checks and deployment records for each tracked push. | Confirm the running version and test the user journey. |
+
+These tools leave your rules and skills alone. For a repeated problem, [review one improvement](retrospective.md) manually each month, or weekly during a short trial.
 
 ## Choose one command
 
@@ -34,7 +44,7 @@ The [project installer](day-one.md) copies the first three. All seven are availa
 | Decision | Open when needed |
 |---|---|
 | Change a shared contract | [Check callers](architecture.md), [discover packages](discovery.md) or build a [catalog](catalog.md). |
-| Run two changes at once | [Order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
+| Run two changes at once | [Try three tabs](10x.md) or [order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
 | Prove the change | [Compare commits](change.md), [compare JUnit tests](junit.md) and [choose a reviewer](review.md). |
 | Follow a release | [Track a push](pipeline.md) in a separate tab. [Check the service](canary.md) after deployment. |
 | Study a bottleneck | [Test a hypothesis](experiments.md), [inspect 40 trials](iterations.md) or [measure a workflow](lab.md). |

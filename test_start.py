@@ -22,6 +22,22 @@ class Links(HTMLParser):
 
 
 class FirstRun(unittest.TestCase):
+    def test_feature_cards_require_supporting_evidence(self):
+        trial = {"demo": True, "decision": "DISCUSS", "holdout": {"median_gain_pct": 7.82, "builds": 14},
+                 "trials": [{}, {}]}
+        item = {"number": 218, "status": "Deployed", "sha": "a" * 40, "release": "b" * 40}
+        record = {"mode": "demo", "changes": [item], "target": "production"}
+        cards = start.next_steps(trial, record)
+        for phrase in ("2 test schedules", "14 new simulated builds", "7.8%", "#218"):
+            self.assertIn(phrase, cards)
+        for edit in ({"mode": "live"}, {"changes": []}, {"target": "staging"},
+                     {"changes": [item | {"status": "Failed"}]}, {"changes": [item | {"sha": item["release"]}]}):
+            with self.assertRaises(RuntimeError):
+                start.next_steps(trial, record | edit)
+        for edit in ({"demo": False}, {"decision": "KEEP"}, {"holdout": {"median_gain_pct": -2}}):
+            with self.assertRaises(RuntimeError):
+                start.next_steps(trial | edit, record)
+
     def test_local_practice_runs_real_named_cases(self):
         with tempfile.TemporaryDirectory() as tmp:
             exercise = shutil.copytree(start.ROOT / "examples/greeter", Path(tmp) / "greeter")
@@ -76,6 +92,15 @@ class Display(unittest.TestCase):
             self.assertIn("·Ada·", html)
             self.assertIn("name.strip()", html)
             self.assertNotIn("__LINKS__", html)
+            self.assertNotIn("__FEATURED__", html)
+            self.assertIn("Fix B breaks a valid name.", html)
+            self.assertIn("12 new simulated builds", html)
+            self.assertIn("23.6%", html)
+            self.assertIn("delivery/index.html", parser.links)
+            self.assertIn("research.txt", parser.links)
+            self.assertIn("stopping.html", parser.links)
+            self.assertEqual((out / "stopping.html").read_bytes(),
+                             (start.ROOT / "examples/iterations/report.html").read_bytes())
             self.assertNotIn("<script", html)
             self.assertIn("agent/attempt-2.diff", parser.links)
             self.assertGreaterEqual(len(parser.links), 9)

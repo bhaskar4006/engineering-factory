@@ -20,7 +20,8 @@ p{color:#425d66}
 .intro{max-width:700px;margin:12px 0 23px;font-size:17px}
 article{background:#fff;border-radius:15px;border:1px solid #d5e2e5;padding:23px}
 .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.line h2{margin:0;flex:1 1 75%}
+.line h2{margin:0;flex:1 1 72%}
+article .line{margin-bottom:10px}
 .tag,.pill{font-size:12px;color:#075d53;background:#e3f5ef;padding:3px 8px;border-radius:5px;font-weight:650;display:inline-block}
 .tag{background:#e3eef5;color:#2c556e}
 .cases{overflow:auto;margin:16px 0 8px}
@@ -33,7 +34,7 @@ td,th[scope=row]{border-bottom:1px solid #e2eaec}
 .miss{background:#fff0d8;color:#884603}
 .label{font-size:14px;margin-bottom:14px}
 code{font:600 14px ui-monospace,monospace;white-space:pre-wrap}
-summary{cursor:pointer;color:#056c5f;font-weight:675;padding:6px 0}
+summary{cursor:pointer;color:#056c5f;font-weight:675;padding:10px 0}
 details[open]{border-top:1px solid #e2eaec;margin-top:16px;padding-top:10px}
 pre{background:#0f333c;color:#e8f3f4;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;margin:14px 0;border-radius:9px;padding:16px 18px}
 a{color:#075f54;text-decoration-thickness:1px;text-underline-offset:3px}
@@ -63,25 +64,30 @@ th[scope=col],.pill{font-size:11px}
 </style>
 <header><div><b>Engineering Factory</b><small>OFFLINE EXERCISE</small></div></header>
 <main>
-<h1>Two fixes pass 3 of 4 tests.<br>Which one would you keep?</h1>
-<p class="intro">Show “Guest” for a blank name. Preserve every other name exactly, including its spaces. Compare the results before you open the answer.</p>
+<h1>Build software with AI. Prove it works.</h1>
+<p class="intro">Start with a code review. Your computer ran the tests. The proposed fixes and reviews are scripted, so you can try this without a model or account.</p>
 <article>
-<div class="line"><h2>Greeting behavior</h2><span class="tag">Local test results</span></div>
+<div class="line"><h2>Two fixes pass 3 of 4 tests. Which broke a working case?</h2><span class="tag">Local test results</span></div>
+<p>Show “Guest” for a blank name. Preserve every other name exactly, including its spaces.</p>
 <div class="cases"><table aria-label="Passing examples at each step">
 <thead><tr><th scope="col">Input</th><th scope="col">Original</th><th scope="col">Fix A</th><th scope="col">Fix B</th><th scope="col">Final</th></tr></thead>
 <tbody>__CASES__</tbody></table></div>
-<p class="label">A dot represents a space inside quotes. Tests ran on the bundled code. The proposals and reviewer responses are scripted.</p>
+<p class="label">A dot represents a space. Look for a row that went from Pass to Fail.</p>
 <details><summary>Reveal the decision and final patch</summary>
-<p>Keep A as an intermediate step. It fixes the empty string without losing a passing example. B also fixes whitespace but strips a valid name. Neither is ready to ship. The final change uses trimming only to decide whether the string is blank.</p>
+<p><strong>Fix B breaks a valid name.</strong> It removes spaces the user entered. Fix A preserves them but still misses names made entirely of spaces. The final patch trims only to check for a blank name. All four cases pass.</p>
 <pre>__DIFF__</pre>
 <p>Existing tests passed on both revisions. The independent acceptance check failed on the original for the expected reason and passed on the final version. A human still needs to check the consuming application.</p>
 <div class="sources"><a href="agent/design.json">Design</a><a href="agent/attempt-2.diff">Discarded patch</a><a href="agent/trials.jsonl">Attempt log</a><a href="agent/evidence.json">Test evidence</a></div>
 </details>
 </article>
+<h2>Try another feature</h2>
+<p>These separate exercises use sample data. Nothing is deployed or changed in your project.</p>
+<nav aria-label="Build and release exercises">__FEATURED__
+<a href="stopping.html"><b>Try the secretary problem</b><p>Plan a 10-trial search. See why the Factory explores at least 4 trials while the classic strategy observes 3. Then replay 40 schedules.</p></a>
+</nav>
+<details><summary>More exercises for planning, parallel work and review</summary>
+<nav aria-label="More exercises">__LINKS__</nav></details>
 <h2>Take this to your project</h2>
-<p>Choose one failure and one behavior to preserve. Open <code>docs/day-one.md</code> in the Factory folder to try this with your coding assistant.</p>
-<h2>Explore one decision at a time</h2>
-<p>These independent scenarios use synthetic data. Choose the one closest to your work.</p>
-<nav aria-label="Optional exercises">__LINKS__</nav>
+<p>Start with a failing test and a case that must keep working. Open <code>docs/pattern.md</code> in the Factory folder. For optional Claude Code, Codex or Kiro skills, use <code>docs/day-one.md</code>.</p>
 <footer>Local files only. No credentials, paid model requests, GitHub changes, hooks or deployments. To try your own patch, see docs/onboarding.md in the project.</footer>
 </main></html>
