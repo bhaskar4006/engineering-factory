@@ -33,6 +33,14 @@ class Measurement(unittest.TestCase):
         for name in checks.SCENARIOS:
             self.assertCountEqual(["1", "2"] * 5, [r[2] for r in self.rows if r[1] == name])
 
+    def test_repeated_measurement_with_stronger_acceptance(self):
+        report = summarize.summarize(checks.ROOT / "benchmarks/local-checks-repeat.csv")
+        self.assertTrue(report["meets_timing_criteria"])
+        self.assertEqual(30, report["pooled"]["faster"])
+        self.assertAlmostEqual(.23934549, float(report["pooled"]["median_reduction"]), 7)
+        self.assertEqual((15953, 10864), tuple(report["pooled"][jobs]["p95_ms"] for jobs in ("one", "two")))
+        self.assertEqual(10, report["by_case"]["with-design"]["faster"])
+
     def test_exact_thresholds_and_nearest_rank(self):
         for i, time in enumerate(("160", "160", "110")):
             self.rows[i][-1] = time

@@ -1,6 +1,6 @@
 # Does running two checks at once help?
 
-On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pairs**. The median reduction within a pair was **25.5%**. Eight runs slowed down. All forty pairs produced matching verification decisions and expected outcomes. The default remains one worker. Use two only if the machine has spare capacity.
+On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pairs**. The median reduction within a pair was **25.5%**. Eight runs slowed down. The [repeat run](local-checks-repeat.csv) with stronger acceptance checks reduced time by a median **23.9%**, with 30 faster and ten slower pairs. Both sets of forty produced matching verification decisions and expected outcomes. The default remains one worker. Use two only if the machine has spare capacity.
 
 ## Reproduce the analysis
 
@@ -8,6 +8,7 @@ The first run used commit [820693e](https://github.com/bhaskar4006/engineering-f
 
 ```sh
 python3 benchmarks/summarize.py benchmarks/local-checks.csv
+python3 benchmarks/summarize.py benchmarks/local-checks-repeat.csv
 ```
 
 See the [measurement plan written before the run](protocol.md). In that plan “the faster schedule” means the two-worker candidate. The harness alternates which one runs first for each scenario. It makes no assumption about which one wins. One block exercises the harness. Ten blocks are needed for a decision.
@@ -22,9 +23,23 @@ See the [measurement plan written before the run](protocol.md). In that plan “
 
 Each percentage uses the median of the individual relative reductions. The table's time columns have separate medians. The pooled nearest-rank p95 was 14.978 s with one worker and 10.209 s with two. The median reduction was 27.4% when serial ran first and 23.7% in the reverse order. All planned timing criteria passed. The reader rejects incomplete data and unexpected case order or verdicts. It cannot authenticate a CSV.
 
+## What changed on repetition
+
+For the second run we kept the same plan, item order, pinned image and host. We used the [stronger preservation check](../docs/comparison.md) and expanded label normalization in the design validator. These inputs match [15b07e2](https://github.com/bhaskar4006/engineering-factory/commit/15b07e2a6664005e31abd1abbe107feeadb83627).
+
+| Scenario | Faster with two | Median with one | Median with two | Median paired reduction |
+|---|---:|---:|---:|---:|
+| Good patch | 7 / 10 | 8.38 s | 7.11 s | 15.4% |
+| Good patch and design examples | 10 / 10 | 15.00 s | 8.89 s | 39.0% |
+| Breaks an existing behavior | 8 / 10 | 8.39 s | 7.49 s | 22.5% |
+| Base already passes | 5 / 10 | 4.22 s | 4.04 s | 2.1% |
+| All pairs | 30 / 40 | 8.39 s | 7.06 s | 23.9% |
+
+The repeated p95 was 15.953 s with one worker and 10.864 s with two. Median paired reductions were 17.7% when one worker ran first and 29.3% when two ran first. The timing criteria held. Starting a second worker helped most consistently when checking the extra design examples. On a base that already passed, the short runs were close to a toss-up. The same physical host, test orders and task family limit generalization. These runs measure elapsed time. Additional parallel resources may increase cost.
+
 ## Reproduce the exercise
 
-Use the pinned image in [pilot.json](../pilot.json) and [these setup steps](../docs/onboarding.md#3-bring-your-own-patch) on a trusted clone. The trial host had a four-core CPU quota and a 16 GiB memory limit. Each container had one CPU, 256 MiB and no network. Docker startup and receipt writing are included. The sample had 320 container runs across 80 invocations.
+Use the pinned image in [pilot.json](../pilot.json) and [these setup steps](../docs/onboarding.md#3-bring-your-own-patch) on a trusted clone. The trial host had a four-core CPU quota and a 16 GiB memory limit. Each container had one CPU, 256 MiB and no network. Docker startup and receipt writing are included. Each complete run used 320 containers across 80 invocations.
 
 ```sh
 mkdir -p reports

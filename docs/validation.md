@@ -27,7 +27,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Surface | What ran | What still requires your service |
 |---|---|---|
 | Python and Git | The offline suite, including temporary Git repositories, overlapping work detection, branch drift, repeated tasks and failed approvals. | Actual repository rules, service dependencies and supported tool versions. |
-| Local checks | [40 additional matched Docker pairs](../benchmarks/README.md) with identical decisions and a median 25.5% reduction in elapsed time using two workers. | Repeat on your own machine. Eight pairs were slower. |
+| Local checks | [Two trials of 40 matched Docker pairs](../benchmarks/README.md) with identical decisions and median reductions of 25.5% and 23.9% using two workers. | Repeat on your own machine. Eighteen of 80 pairs were slower. |
 | Docker | Network-disabled checks of a correct and an incorrect patch, plus the three-proposal agent rehearsal. | Independently reviewed image contents, real tests, CI containment and integration contracts. |
 | Claude Code 2.1.346 | Strict validation. The native CLI loaded seven commands and six agent definitions against an isolated local response fixture. The writing command had Read and Write. The other commands had Read. The headless adapter received only the structured output tool. | Live model quality, billing, retention, account permissions and organization settings. |
 | Codex CLI 0.172.0-alpha.2 | A clean, network-restricted session discovered all seven repository skills. An implicit prompt control appeared while the seven manual descriptions stayed out of automatic prompts. | Your CLI version, account, runtime permissions and model compliance. No live model turn was requested. |
