@@ -351,15 +351,19 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
         cap = len(ordered)
         check(cap <= 100, "Limit offline snapshots to 100 changes")
     selected = ordered[:cap]
-    # Start distinct commits before aliases so a repeated SHA cannot occupy
-    # every worker waiting for one remote read. Preserve the requested order.
-    first_by_sha = {}
-    for h in selected:
-        first_by_sha.setdefault(h["sha"], h["key"])
-    queue = sorted(selected, key=lambda h: h["key"] != first_by_sha[h["sha"]])
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        jobs = {h["key"]: pool.submit(follow, h) for h in queue}
-        result["changes"] = [jobs[h["key"]].result() for h in selected]
+    if workers == 1 or (workers > 1 and len(selected) <= 1):
+        # The demo, serial runs and single changes need no extra threads.
+        result["changes"] = [follow(h) for h in selected]
+    else:
+        # Start distinct commits before aliases so a repeated SHA cannot occupy
+        # every worker waiting for one remote read. Preserve the requested order.
+        first_by_sha = {}
+        for h in selected:
+            first_by_sha.setdefault(h["sha"], h["key"])
+        queue = sorted(selected, key=lambda h: h["key"] != first_by_sha[h["sha"]])
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            jobs = {h["key"]: pool.submit(follow, h) for h in queue}
+            result["changes"] = [jobs[h["key"]].result() for h in selected]
     available = {r for item in result["changes"] for r in (item["sha"], item["release"])}
     if any(sha not in available for sha, _ in receipts):
         result["errors"].append("Some receipts have no selected revision. Check selectors and rolling limits.")
@@ -510,7 +514,7 @@ def demo():
     state = blank("example/checkout", "production", "demo")
     for i, minute in enumerate([16, 20, 30, 36]):
         Fixture.step = i
-        state = observe(state, Fixture, branches=["main"], limit=10, at=at(minute))
+        state = observe(state, Fixture, branches=["main"], limit=10, workers=1, at=at(minute))
     return state
 
 
