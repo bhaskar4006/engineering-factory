@@ -79,11 +79,27 @@ class SystemMap(unittest.TestCase):
 
     @unittest.skipUnless(os.name == "posix", "POSIX file permissions")
     def test_report_private_on_creation_and_replacement(self):
-        self.assertEqual(self.invoke("--demo"), 0)
+        self.assertEqual(self.invoke("--catalog", self.source), 0)
         self.assertEqual(stat.S_IMODE(self.output.parent.stat().st_mode), 0o700)
         self.output.chmod(0o644)
         self.assertEqual(self.invoke("--catalog", self.source), 0)
         self.assertEqual(stat.S_IMODE(self.output.stat().st_mode), 0o600)
+
+    def test_refuses_other_reports_and_demo_to_local_swap(self):
+        self.assertEqual(self.invoke("--demo"), 0)
+        before = self.output.read_bytes()
+        self.assertEqual(self.invoke("--catalog", self.source), 2)
+        self.assertEqual(before, self.output.read_bytes())
+        for value in ("<html>Another report</html>", '<meta name="report-kind" content="map-local">'):
+            self.output.write_text(value, encoding="utf8")
+            self.assertEqual(self.invoke("--demo"), 2)
+            self.assertEqual(self.read(), value)
+        other = architecture.ROOT / "pipeline.html"
+        original = other.read_bytes()
+        # Exercise a copy so this test can never damage a template.
+        self.output.write_bytes(original)
+        self.assertEqual(self.invoke("--demo"), 2)
+        self.assertEqual(self.output.read_bytes(), original)
 
     def test_embedded_data_cannot_end_script_element(self):
         data = catalog.validate(draft())

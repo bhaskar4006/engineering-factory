@@ -197,7 +197,7 @@ def check_refresh(path, marker):
     if path.exists():
         with path.open("rb") as previous:
             if marker.encode("utf8") not in previous.read(4096):
-                raise ValueError("Choose a new path or an existing report of the same kind and mode")
+                raise ValueError("Keep different reports, audiences and modes separate. Choose a fresh path for an older file.")
 
 
 def save(path, document):

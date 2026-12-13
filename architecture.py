@@ -9,13 +9,18 @@ from pathlib import Path
 import sys
 
 import catalog
-from dashboard import save
+from dashboard import check_refresh, save
 
 
 ROOT = Path(__file__).resolve().parent
 TEMPLATE = ROOT / "architecture.html"
 EXAMPLE = ROOT / "examples" / "catalog" / "catalog.json"
 DEMO_REPORT = ROOT / "examples" / "architecture" / "demo.html"
+
+
+def marker(demo):
+    mode = "example" if demo else "local"
+    return f'<meta name="report-kind" content="map-{mode}">'
 
 
 def render(data, demo=False, package=None):
@@ -31,7 +36,7 @@ def render(data, demo=False, package=None):
         "domains", "systems", "repositories", "packages", "catalog_sha256", "warnings", "cycles",
     )}
     payload.update(demo=demo, selected=package)
-    document = TEMPLATE.read_text(encoding="utf-8")
+    document = TEMPLATE.read_text(encoding="utf-8").replace("__REPORT_KIND__", marker(demo))
     runtime = document.split('<script id="runtime">', 1)[1].split("</script>", 1)[0]
     digest = base64.b64encode(hashlib.sha256(runtime.encode()).digest()).decode()
     safe = json.dumps(payload, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
@@ -56,6 +61,7 @@ def main(argv=None):
             raise ValueError("Choose a separate local .html file for the report.")
         if not demo and dest.resolve() == DEMO_REPORT:
             raise ValueError("Keep private catalogs out of the published demo. Choose another output path.")
+        check_refresh(dest, marker(demo))
         data = catalog.load(path)
         document = render(data, demo=demo, package=args.package)
         dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
