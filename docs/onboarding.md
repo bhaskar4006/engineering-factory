@@ -53,3 +53,5 @@ Run `python3 release.py examples/release.json`. Identify what can proceed indepe
 - What piece of this exercise should the next pair be able to run in one command?
 
 Finish when the second engineer can reproduce the failure and repair without assistance. Keep a synthetic fixture and a short handoff in the appropriate private project. Never paste internal examples into the public issue tracker.
+
+Ready for a change beyond the greeter? [Investigate three failing tests](../benchmarks/report_case/README.md) from a real commit in this repository. The exercise keeps all twenty original cases and changes only how three of them set up the inputs.

@@ -2,11 +2,55 @@
 from contextlib import redirect_stdout, redirect_stderr
 import csv
 from io import StringIO
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from benchmarks import checks, summarize
+from benchmarks.report_case import prepare as reports
+
+
+class ReportExercise(unittest.TestCase):
+    @staticmethod
+    def read_blob(rev, name):
+        if name == "pilot.json":
+            return (reports.ROOT / name).read_bytes()
+        if name == "test_junit.py":
+            n = 20 if rev == reports.BEFORE else 22
+            tests = "".join(f"    def test_{i}(self): pass\n" for i in range(n))
+            return ('raise RuntimeError("Do not run historical code")\nclass Reports:\n' + tests).encode()
+        return rev.encode()
+
+    def test_original_and_separate_keep_identical_inputs_except_test_fixture(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(reports, "blob", side_effect=self.read_blob):
+            out = Path(tmp) / "out"
+            reports.prepare(out)
+            policy = json.loads((out / "policy.json").read_text(encoding="utf8"))
+            self.assertEqual(policy["editable"], ["src/junit.py"])
+            self.assertEqual(len(set(policy["regression"][5:])), 20)
+            self.assertEqual((out / "proposal/src/junit.py").read_text(), reports.AFTER)
+            self.assertTrue((out / policy["holdout"]).is_file())
+            for name in policy["files"]:
+                identical = (out / "original" / name).read_bytes() == (out / "separate" / name).read_bytes()
+                self.assertEqual(identical, name != "src/test_junit.py")
+            with self.assertRaises(FileExistsError):
+                reports.prepare(out)
+
+    def test_missing_or_changed_test_inventory_stops_before_output(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(reports, "blob", return_value=b"class Tests: pass"):
+            out = Path(tmp) / "out"
+            with self.assertRaisesRegex(ValueError, "20 old case names"):
+                reports.prepare(out)
+            self.assertFalse(out.exists())
+
+    def test_history_reader_requires_local_objects(self):
+        with patch("subprocess.check_output", return_value=b"local") as reader:
+            self.assertEqual(reports.blob(reports.BEFORE, "junit.py"), b"local")
+            self.assertIn("--no-lazy-fetch", reader.call_args.args[0])
+            self.assertIn("--no-replace-objects", reader.call_args.args[0])
+            self.assertEqual(reader.call_args.kwargs["env"]["GIT_ALLOW_PROTOCOL"], "")
 
 
 class Measurement(unittest.TestCase):
