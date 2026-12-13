@@ -518,11 +518,15 @@ def main():
     if args.action == "draft":
         evidence = read(args.folder / "evidence.json")
         if "agent" in evidence:
+            import agent
             meta = evidence["agent"]
             require(args.design and digest(read(args.design)) == meta["design_sha256"] ==
                     digest(read(args.folder / "design.json")), "Missing or changed agent design")
+            agent.design(args.design, cfg)
             require(digest((args.folder / "trials.jsonl").read_text()) == meta["trajectory"],
                     "Changed trial record")
+        else:
+            require(not args.design, "This run was built without an agent design")
         binding = evidence.get("agent", {}).get("spec")
         if binding is not None:
             import spec

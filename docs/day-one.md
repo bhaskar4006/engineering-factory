@@ -21,7 +21,7 @@ If the second row is debatable, ask the product owner whether names are display 
 python3 -B change.py --repo . --base "$(git --no-replace-objects rev-parse --verify 'HEAD^1')"
 ```
 
-It reads committed Git metadata. In a Go, Java, TypeScript or other project, supply that checkout and the branch's reviewed base. Run language-specific checks in the project. Only the constrained Python pilot has a built-in candidate writer and Docker verification policy.
+It reads committed Git metadata. In a Go, Java, TypeScript or other project, supply that checkout and the branch's reviewed base. For shared behavior, a [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. Run language-specific checks in the project. Only the constrained Python pilot has a built-in candidate writer and Docker verification policy.
 
 4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
 5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).

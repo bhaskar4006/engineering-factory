@@ -266,6 +266,34 @@ class LocalReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.review(decision=self.decision)
 
+    def test_human_contract_links_context_only_and_rejects_mixed_decisions(self):
+        commit(self.root, {"service/main.go": "package main\nfunc main() { println(10) }\n"})
+        service = self.tree["packages"][1]
+        service.update(contract="service/API.md", test="service/main_test.go")
+        self.index.write_text(json.dumps(self.tree))
+        graph = catalog.load(self.index)
+        doc = spec.read(spec.HUMAN_SAMPLE)
+        design = spec.read(spec.HUMAN_DESIGN) | dict(entrypoint="server.HandleGreeting")
+        template = spec.template(graph, "api", design)
+        for field in (*spec.QUESTIONS, "compatibility", "reviewed_by", "preserved_case", "changed_case"):
+            template[field] = doc[field]
+        template["consumer_checks"] = {"app": "Validate a previous client against the current contract."}
+        outcome = spec.review(template, design, graph)
+        self.assertEqual("READY_FOR_HANDOFF", outcome["decision"])
+        outcome.pop("context")
+        outcome["synthetic"] = False
+        self.decision.write_text(json.dumps(outcome))
+        self.assertEqual("handoff_scope", self.review(decision=self.decision)["decision_link"])
+        text = self.cli("--name", "org/shop", "--catalog", self.index, "--decision", self.decision)
+        self.assertIn("Human handoff scope matches", text)
+        for invalid in (dict(synthetic=True), dict(kind="python"), dict(decision="READY_FOR_PLAN")):
+            self.decision.write_text(json.dumps(outcome | invalid))
+            with self.assertRaises(ValueError):
+                self.review(decision=self.decision)
+        self.decision.write_text(json.dumps(outcome))
+        self.tree["packages"][2]["depends_on"].append("api")
+        self.assertEqual("stale", self.review(decision=self.decision)["decision_link"])
+
     def test_stale_coverage_unknowns_and_cycles(self):
         commit(self.root, {"lib/id.ts": "new"})
         self.tree["packages"][0]["depends_on"] = ["app"]

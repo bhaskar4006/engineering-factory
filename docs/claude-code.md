@@ -141,3 +141,7 @@ Use both [strict checks](https://code.claude.com/docs/en/plugins/cli-reference#v
 - Keep prompts free of secrets, pasted logs, shell snippets, file mentions and customer data. Even a read-only agent can send the contents it sees to the configured model. A separate context does not make two model judgments independent human approvals.
 
 Official Claude Code references cover [skill discovery and invocation](https://code.claude.com/docs/en/skills), [subagent tool restrictions](https://code.claude.com/docs/en/sub-agents), [project instructions](https://code.claude.com/docs/en/memory) and [permissions](https://code.claude.com/docs/en/permissions).
+
+## Design for another language
+
+Use `/factory-design` to draft the smallest behavior change. For a route, UI or non-Python symbol, follow the [human handoff](spec.md#a-human-handoff-in-any-language) and your normal project tests. After inspecting the synthetic exercise, you can ask `/factory-map reports/welcome` about the direct caller. The entrypoint is a description. The writer must decline a human handoff.

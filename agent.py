@@ -61,6 +61,7 @@ def validate_design(d, cfg=None):
 
 
 def probe(d):
+    validate_design(d)
     # Only approved JSON arguments enter the runner. No commands from the issue.
     module, func = d["entrypoint"].rsplit(".", 1)
     return f"""from {module} import {func} as target
@@ -109,6 +110,10 @@ def log(folder, record):
 
 def experiment(cfg, snap, d, folder, demo=False, host=False, binding=None):
     f.require(not host or demo, "Live code requires isolation")
+    validate_design(d, cfg)
+    if binding is not None:
+        f.require("kind" not in binding and binding.get("design_sha256") == f.digest(d),
+                  "Only a binding for this Python design can start a build")
     folder.mkdir(mode=0o700, parents=True, exist_ok=False)
     f.write(folder / "design.json", d)
     expected = set(range(len(d["cases"])))
@@ -184,6 +189,9 @@ def main():
         return
     cfg = f.policy(args.policy)
     d = design(args.design, cfg)
+    if args.spec or args.catalog:
+        import spec
+        spec.runner_document(args.spec, args.catalog, d)
     snap = f.snapshot(cfg, d["issue"])
     plan = {"design": d, "snapshot": snap, "max_calls": d["attempts"] + 2}
     if args.spec or args.catalog:

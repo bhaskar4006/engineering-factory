@@ -108,7 +108,9 @@ def link(path, graph, scope):
     try:
         doc = spec.read(Path(path))
         binding = doc["binding"]
-        require(set(doc) == {"decision", "synthetic", "questions", "catalog_sha256", "binding"}
+        human = doc.get("kind") == "human"
+        fields = {"decision", "synthetic", "questions", "catalog_sha256", "binding"}
+        require(set(doc) == fields.union({"kind"} if human else set())
                 and doc["synthetic"] is False and isinstance(doc["questions"], list)
                 and isinstance(binding, dict)
                 and set(binding) == {"impact_sha256", "design_sha256", "spec_sha256", "package",
@@ -119,7 +121,8 @@ def link(path, graph, scope):
                                   binding["design_sha256"], binding["spec_sha256"]]), "Invalid decision")
         discuss = doc["decision"] == "DISCUSS" and bool(doc["questions"])
         cases = [binding["preserved_case"], binding["changed_case"]]
-        require(discuss or (doc["decision"] == "READY_FOR_PLAN" and not doc["questions"]
+        required = "READY_FOR_HANDOFF" if human else "READY_FOR_PLAN"
+        require(discuss or (doc["decision"] == required and not doc["questions"]
                 and all(type(c) is int and 0 <= c < 30 for c in cases) and cases[0] != cases[1]),
                 "Invalid decision")
     except (ValueError, KeyError, TypeError, OSError, RecursionError):
@@ -128,7 +131,9 @@ def link(path, graph, scope):
     if (scope["coverage"] != "mapped" or [p["id"] for p in scope["packages"]] != [package]
             or spec.factory.digest(spec.selected(graph, package)) != binding["impact_sha256"]):
         return "stale"
-    return "discuss" if discuss else "scope_only"
+    if discuss:
+        return "discuss"
+    return "handoff_scope" if human else "scope_only"
 
 
 def topics(rows):
@@ -267,6 +272,7 @@ def display(r, details):
         print("A dependency cycle needs joint review.")
     if r["decision_link"] != "absent":
         print({"scope_only": "Spec scope matches. Confirm the implementation independently.",
+               "handoff_scope": "Human handoff scope matches. Verify behavior with the project tests.",
                "stale": "Spec scope differs or is incomplete. Revisit the decision.",
                "discuss": "The spec has open questions. Resolve them with its owner."}[r["decision_link"]])
     if details:

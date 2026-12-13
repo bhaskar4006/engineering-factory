@@ -22,7 +22,7 @@ Use Python 3.11+ on Linux or macOS. From an extracted ZIP, run only the last com
 |---|---|---|
 | Fix a known behavior | [20-minute lab](docs/onboarding.md) | Show the original failure, the correction and one preserved case. Continue with the project's usual tests. |
 | Clarify a disputed requirement | [A short interview](docs/spec.md) | Ask the question that would change the implementation. Stop when the answer and its test are clear. |
-| Change a shared contract | [System map](docs/architecture.md) and [optional specification](docs/spec.md) | Name direct callers and their checks. A relevant change invalidates the plan. |
+| Change a shared contract | [System map](docs/architecture.md) and [optional specification](docs/spec.md) or [human handoff in any language](docs/spec.md#a-human-handoff-in-any-language) | Name direct callers and their checks. A relevant change invalidates the plan. |
 | Run several changes | [Worktrees](docs/worktrees.md), [Herdr](docs/herdr.md) and [parallel builds](docs/parallel.md) | Give each writer a separate branch and avoid shared mutable inputs. |
 | Decide who needs to review | [Risk guide](docs/review.md) | Follow repository rules. Send uncertain, consequential or complex work to an independent peer. |
 | Explain a branch in any language | [Local change summary](docs/change.md) | Compare two commits, check affected packages and bring up to three questions to a peer. |

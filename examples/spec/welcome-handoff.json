@@ -1,0 +1,19 @@
+{
+  "kind": "human",
+  "schema": 1,
+  "package": "welcome-api",
+  "design_sha256": "d3ada1ae033ebedadc1874b64dc0932369157c9ae15c184e397a6c20d0895a25",
+  "impact_sha256": "16912b183ee717f12456ef6e1e50424ab8ea7c8ae975e51ace5cdf39e31c37d4",
+  "problem": "Visitors who select Spanish still see the default English welcome.",
+  "outcome": "Before rollout, improve Spanish greeting checks from zero to one and preserve both other examples.",
+  "alternative": "Putting translations in each client would duplicate release and correction work.",
+  "stop": "Pause rollout if an earlier client cannot read the message or a default-language test fails.",
+  "compatibility": "backward-compatible",
+  "preserved_case": 0,
+  "changed_case": 1,
+  "consumer_checks": {
+    "checkout-web": "Run an earlier client against the updated endpoint and compare the message key."
+  },
+  "open_questions": [],
+  "reviewed_by": "Independent client reviewer"
+}

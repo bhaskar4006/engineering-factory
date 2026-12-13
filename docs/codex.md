@@ -85,3 +85,7 @@ python3 factory.py --policy pilot.local.json check runs/task-01/baseline runs/ta
 - A separate discovery check used Codex CLI `0.172.0-alpha.2`, a temporary project and home, no account and blocked IPv4/IPv6 sockets. [App-server](https://developers.openai.com/codex/app-server/) `skills/list` reported seven enabled repository entries and zero load errors. A synthetic `codex debug prompt-input` showed the root instructions and an implicit control skill while omitting all seven factory descriptions. No model turn ran. This checks discovery and automatic listing only.
 
 OpenAI documents [skill discovery and explicit invocation](https://developers.openai.com/codex/skills/), [project instruction precedence](https://developers.openai.com/codex/guides/agents-md/) and [CLI options](https://developers.openai.com/codex/cli/reference/).
+
+## Design for another language
+
+Use `$factory-design` to draft the smallest behavior change. For a route, UI or non-Python symbol, follow the [human handoff](spec.md#a-human-handoff-in-any-language) and your normal project tests. After inspecting the synthetic exercise, you can ask `$factory-map reports/welcome` about the direct caller. The entrypoint is a description. The writer must decline a human handoff.

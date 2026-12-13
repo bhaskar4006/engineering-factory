@@ -1,0 +1,20 @@
+{
+  "kind": "human",
+  "status": "reviewed",
+  "size": "small",
+  "owner": "API maintainer",
+  "reviewer": "Independent client reviewer",
+  "goal": "Display a Spanish welcome for a visitor selecting Spanish.",
+  "non_goals": "Keep the response shape and the default language for other visitors.",
+  "choice": "Localize the display value on the server and keep the existing message key.",
+  "rollback": "Return to the earlier translation table if any supported client loses the welcome.",
+  "staging": "Open the welcome page in an old client with default settings and a new client in Spanish.",
+  "entrypoint": "GET /welcome",
+  "unresolved": [],
+  "one_way_changes": [],
+  "cases": [
+    {"args": [{"name": "Ada"}], "expected": {"message": "Hello, Ada!"}},
+    {"args": [{"name": "Ada", "language": "es"}], "expected": {"message": "¡Hola, Ada!"}},
+    {"args": [{"name": "Ada", "language": "xx"}], "expected": {"message": "Hello, Ada!"}}
+  ]
+}

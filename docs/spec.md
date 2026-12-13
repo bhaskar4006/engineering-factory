@@ -24,6 +24,29 @@ The demo asks one question, checks the [worked answers](../examples/spec/greeter
 - `context.json` contains selected package and revision, contract and test references, dependency distances, role boundaries, a short design and **two** examples. It leaves out ownership fields, discussion notes and unselected examples. Treat all strings as private until inspected. Even package names or an example input can be sensitive.
 - For an optional explanation, inspect the packet and its entire path yourself first. Invoke `$factory-map reports/ticket` or `/factory-map reports/ticket` from a trusted checkout. These commands read only the approved packet. The map's own **Agent context** export includes additional metadata such as team names and is a separate artifact.
 
+## A human handoff in any language
+
+You can plan an API, UI, Go, Java or TypeScript change using the same questions. Use the [behavior example](../examples/spec/welcome-behavior.json) and [reviewed answers](../examples/spec/welcome-handoff.json). A new locale changes a greeting. An old client must still read the original response shape.
+
+```sh
+python3 spec.py check examples/spec/welcome-handoff.json \
+  --design examples/spec/welcome-behavior.json \
+  --catalog examples/catalog/catalog.json --out reports/welcome
+```
+
+Read the two output files. **READY_FOR_HANDOFF** means the people implementing the change have a scoped description and examples to check. The structure check runs no application code. A person must still verify the current checkout, the direct consumer and the actual results. In this example an older checkout client must display the same English response, and a Spanish client must see the translated message. Test the unsupported locale too. Only two selected examples travel in the optional context file.
+
+| Artifact | Python candidate workflow | Human handoff |
+|---|---|---|
+| Design | [Small Python design](../examples/design.json) with issue, attempt limit and an approved `src.module.function` | [Behavior](../examples/spec/welcome-behavior.json) with `kind` set to `human`. Omit issue and attempts. |
+| Entrypoint | Name of the approved editable Python function | A label like `GET /welcome`, `welcome.New` or `src/welcome.ts#format`. It is never executed. |
+| Human review | A distinct person records an approved design | A distinct person settles the examples and changes the status from `draft` to `reviewed` |
+| Completed answers | `READY_FOR_PLAN` can inform a separately approved plan | `READY_FOR_HANDOFF` can inform a [local Git comparison](change.md). Keep the project's usual build and release process. |
+
+For your own human handoff use the same `init`, `grill` and `check` commands below with your private behavior file. Use one JSON object in `args` for an HTTP request, or plain values representing the user action. Put the expected result in `expected`. Never put credentials, real user data or executable commands into the packet. Review the final design first, then create a fresh spec template against that content. A draft keeps the decision open.
+
+The map skill can read an inspected, limited context packet from either workflow. A human handoff never authorizes the Python runner, a candidate write or publication of a draft PR.
+
 ## Prepare a real change
 
 Keep private artifacts outside public version control. Follow the [design guide](agent.md) and [catalog guide](catalog.md). Set the catalog's package revision to the actual Git base. A [discovery draft](discovery.md) needs a human to supply owners, contracts and missing runtime relationships. Keep one authoritative specification. If your team already uses OpenSpec or Spec Kit, reference its decision from the short answers and reuse the same tests.
@@ -49,7 +72,7 @@ python3 spec.py check feature.local.json --design design.local.json \
 
 The bounded lane stops on affected dependency cycles, over 12 packages in either direction, context over 16 KiB, missing direct owners, a changed design, missing compatibility checks or a scope mismatch. A wider change can still proceed through ordinary human engineering.
 
-## Carry the decision to a draft
+## Carry a reviewed Python decision to a draft
 
 These optional steps use the **private**, provider-backed [runbook](runbook.md). Each is a separate human decision. For ordinary development the preceding step is enough. The local packet is never automatically sent to a model. The normal scoped issue, design brief, public examples and source remain subject to provider review.
 

@@ -12,6 +12,9 @@ from release import unique_fields
 ROOT = Path(__file__).resolve().parent
 SAMPLE = ROOT / "examples/spec/greeter.json"
 DESIGN = ROOT / "examples/design.json"
+HUMAN_DESIGN = ROOT / "examples/spec/welcome-behavior.json"
+HUMAN_SAMPLE = ROOT / "examples/spec/welcome-handoff.json"
+HUMAN_FIELDS = (set(agent.FIELDS) - {"issue", "attempts"}) | {"kind"}
 CATALOG = ROOT / "examples/catalog/catalog.json"
 QUESTIONS = {
     "problem": "Who experienced the problem and what happened? Give one observed example.",
@@ -54,12 +57,23 @@ def selected(loaded, package):
     return relevant
 
 
+def handoff(design):
+    """Process a language-neutral label as data. Never turn it into an executable entry point."""
+    if "kind" not in design:
+        return False
+    require(design["kind"] == "human" and set(design) == HUMAN_FIELDS
+            and design["status"] in ("draft", "reviewed") and len(factory.encode(design)) <= 10_000,
+            "Use the human behavior template without issue, attempts or automation fields")
+    return True
+
+
 def template(loaded, package, design):
     scope = selected(loaded, package)
     direct = [r for r in scope["consumers"] if r["distance"] == 1]
     cases = design["cases"]
     require(isinstance(cases, list) and 2 <= len(cases) <= 30, "Use a design with two to thirty examples")
-    return dict(schema=1, package=package, design_sha256=factory.digest(design),
+    marker = {"kind": "human"} if handoff(design) else {}
+    return dict(**marker, schema=1, package=package, design_sha256=factory.digest(design),
                 impact_sha256=factory.digest(scope), **dict.fromkeys(QUESTIONS, ""),
                 compatibility="unknown", preserved_case=None, changed_case=None,
                 consumer_checks={r["id"]: "" for r in direct}, open_questions=[], reviewed_by="")
@@ -69,8 +83,9 @@ def review(spec, design, loaded):
     """Return one ordered queue of questions. It is never an approval."""
     expected = template(loaded, spec["package"], design)
     scope = selected(loaded, spec["package"])
-    require(type(spec.get("schema")) is int and spec["schema"] == 1 and set(spec) == set(expected),
-            "Start from a current spec template")
+    human = handoff(design)
+    require(type(spec.get("schema")) is int and spec["schema"] == 1 and set(spec) == set(expected)
+            and spec.get("kind") == expected.get("kind"), "Start from a matching current spec template")
     require(isinstance(spec["consumer_checks"], dict) and isinstance(spec["open_questions"], list)
             and all(answered(s) for s in spec["open_questions"]), "Check the consumer and question fields")
     questions = []
@@ -115,10 +130,11 @@ def review(spec, design, loaded):
     if set(spec["consumer_checks"]) - direct_ids:
         questions.append("Remove stale consumer references after inspecting the current graph.")
     reviewer = spec["reviewed_by"]
-    if not (answered(reviewer) and design.get("status") == "approved" and reviewer == design.get("reviewer")
+    status = "reviewed" if human else "approved"
+    if not (answered(reviewer) and design.get("status") == status and reviewer == design.get("reviewer")
             and agent.identity(reviewer) != agent.identity(str(design.get("owner")))):
         questions.append("Has a distinct human reviewer accepted this design and the recorded answers?")
-    if not questions:
+    if not questions and not human:
         try:
             agent.validate_design(design)
         except factory.Stop as exc:
@@ -132,7 +148,11 @@ def review(spec, design, loaded):
         peers = scope[direction]
         context[direction] = [{k: r[k] for k in ("id", "distance", "contract", "test")} for r in peers[:12]]
         context[direction + "_omitted"] = max(0, len(peers) - 12)
-    context.update(role_map=ROLES, design=brief)
+    marker = {"kind": "human"} if human else {}
+    roles = ROLES if not human else {
+        "implementer": "A person verifies the behavior with the project's normal tests. No factory writer.",
+        "consumer": ROLES["consumer"], "reviewer": ROLES["reviewer"]}
+    context.update(**marker, role_map=roles, design=brief)
     if any(context[k + "_omitted"] for k in ("consumers", "dependencies")):
         questions.append("This change exceeds the small context limit. Split the scope or use a human-led review.")
     if len(packet(dict(context, synthetic=False))) > 16384:
@@ -140,15 +160,24 @@ def review(spec, design, loaded):
     binding = dict(spec_sha256=factory.digest(spec), impact_sha256=expected["impact_sha256"],
                    design_sha256=expected["design_sha256"], preserved_case=keep, changed_case=change,
                    package=spec["package"])
-    return dict(decision="DISCUSS" if questions else "READY_FOR_PLAN", questions=questions,
+    ready = "READY_FOR_HANDOFF" if human else "READY_FOR_PLAN"
+    return dict(**marker, decision="DISCUSS" if questions else ready, questions=questions,
                 catalog_sha256=loaded["catalog_sha256"], binding=binding,
                 context=context if not questions else None)
 
 
-def guard(spec_file, catalog_file, design, cfg, base):
-    """Reconstruct the binding at planning, execution and draft creation."""
+def runner_document(spec_file, catalog_file, design):
+    """Catch mixed human and executable documents before an issue lookup."""
     require(spec_file and catalog_file, "Supply both --spec and --catalog")
     document = read(spec_file)
+    require("kind" not in document and "kind" not in design,
+            "A human handoff cannot authorize a Python build, verification or draft")
+    return document
+
+
+def guard(spec_file, catalog_file, design, cfg, base):
+    """Reconstruct the binding at planning, execution and draft creation."""
+    document = runner_document(spec_file, catalog_file, design)
     loaded = catalog.load(catalog_file)
     findings = review(document, design, loaded)
     require(not findings["questions"], "Review blocked. " + " ".join(findings["questions"][:2]))
@@ -214,6 +243,7 @@ def main(argv=None):
         args.out.mkdir(mode=0o700, parents=True, exist_ok=False)
         context = result.pop("context")
         synthetic = (demo or document == read(SAMPLE) or design == read(DESIGN)
+                     or document == read(HUMAN_SAMPLE) or design == read(HUMAN_DESIGN)
                      or loaded["catalog_sha256"] == catalog.load(CATALOG)["catalog_sha256"])
         save(args.out / "decision.json", dict(result, synthetic=synthetic))
         if context:
