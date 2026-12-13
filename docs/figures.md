@@ -1,6 +1,6 @@
 # What if AI tested its own ideas?
 
-[Read the illustrated article](ideas.md) or [copy the plain text](ideas.txt). For LinkedIn, use the first line as the title and the rest as the body. Add the three figures at the headings below. Open each image and choose **Download raw file**. The PNG files are 1440 × 810 pixels.
+[Read the illustrated article](ideas.md), [download the four-page PDF](engineering-factory.pdf) or [copy the plain text](ideas.txt). For LinkedIn, use the first line as the title and the rest as the body. Add the three figures at the headings below. Open each image and choose **Download raw file**. The PNG files are 1440 × 810 pixels.
 
 | Heading | Image | Suggested alternative text |
 |---|---|---|

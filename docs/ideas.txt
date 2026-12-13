@@ -10,7 +10,7 @@ One goal, one conversation
 
 Give that goal to Codex, Claude Code or Kiro. Where supported, the assistant sends two agents to investigate in parallel. One traces the price calculation. The other looks for failure cases. Only the coordinator edits, and only when asked.
 
-While checkout runs, open the shipping project in another session. Ask whether a retry could lose an order. Each project gets its own Git worktree, a separate working folder. The coordinator brings the findings back to one conversation per project.
+While checkout runs, give shipping a separate session. Ask whether retrying delivery could lose an order. Each project gets its own Git worktree, a working folder with a separate branch.
 
 Can the test itself be wrong?
 
@@ -18,11 +18,11 @@ A $5 coupon should bring a $30 cart to $25. Two requests arrive together. Both r
 
 “Never apply a coupon twice” sounds right. But a checkout that refuses every coupon passes that test.
 
-The team can agree on the rule and a success example first. With that target pinned, AI can change its proposal. A separate checker rejects a change to the agreed rule.
+A reviewer can set the rule and a required success example first. AI can change its proposed solution. A separate checker can reject any proposal that changes the agreed rule.
 
 For critical changes, formal verification goes further. A model checker explores every reachable situation in a precise, simplified description of the system. Here it finds the four steps that break checkout. Checking and applying the discount in one indivisible operation keeps the rule true in all nine states of the revised model.
 
-The proof covers the model. Two SQLite connections then replayed all six ways to order the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
+The proof covers the model. To test the idea in code, two SQLite connections replayed all six orders of the reads and updates. The fix returned $25 every time. Your checkout still needs its own database test.
 
 Let AI propose the next experiment
 
@@ -34,7 +34,7 @@ Feedback shapes the next idea. The team controls the budget and decides what shi
 
 How long should you explore?
 
-The secretary problem is a hiring puzzle. Candidates arrive in random order. Each decision is final. To maximize the chance of hiring the best person, observe a first group, then choose the next person who beats everyone so far.
+The secretary problem is a hiring puzzle. Candidates arrive in random order. Each decision is final. To maximize the chance of hiring the best person, observe a first group, then pick the first new candidate who beats everyone seen so far.
 
 As the pool grows, the optimal fraction to observe approaches 1/e, about 37%. The factory borrows that fraction for larger experiments. With room for ten options, it rounds up to four distinct ideas before narrowing the search. Retries don’t count.
 
@@ -42,15 +42,15 @@ Software lets you keep an early winner. The fraction is a starting point. It can
 
 Follow the release to the customer
 
-Map affected services, compare test results and route risky changes to a peer. Start a read-only watch to follow each tracked push through checks, merge and deployment. The watch stops when its process or time limit ends.
+Map affected services, plan parallel work, compare tests and route risky changes to a peer. A read-only watch can follow each tracked push through checks, merge and deployment while it runs.
 
 Then try checkout again. Is the total right? Is it still fast? Leaders can review delays, rework and costs alongside those answers. A monthly review can turn one recurring problem into the team’s next experiment.
 
 When a speedup disappears
 
-In a separate simulation, the factory compared 40 ways to schedule tests. The winner cut typical build time by 8.07% on fresh examples when estimates left out setup time.
+A separate simulation compared 40 ways to schedule tests. The winner cut typical build time by 8.07% on fresh examples when estimates left out setup time.
 
-Once estimates included setup, the same idea counted it twice. Typical builds took 5.08% longer. The recommendation was to keep the current schedule and test the alternative alongside it first.
+When estimates included setup, the same idea counted it twice. Typical builds took 5.08% longer. The recommendation was to keep the current schedule and test the alternative alongside it first.
 
 What should an AI assistant have to prove before its next change reaches a customer?
 
