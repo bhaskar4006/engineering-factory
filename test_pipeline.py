@@ -70,6 +70,8 @@ class Lifecycle(unittest.TestCase):
         snap = p.demo()
         self.assertEqual([v["status"] for v in snap["changes"]],
                          ["Failed", "Waiting", "Running", "Deployed", "No evidence", "Superseded"])
+        attempts = [event for row in snap["changes"] for event in row["evidence"]["deployments"]]
+        self.assertEqual(len(attempts), len({event["id"] for event in attempts}))
         self.assertEqual((p.ROOT / "examples/pipeline/demo.html").read_text(), p.render(snap))
 
     def test_green_ci_and_staging_are_not_production(self):

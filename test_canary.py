@@ -169,7 +169,10 @@ class ServiceWindow(unittest.TestCase):
             row["time"] = when
             with self.assertRaises(c.Invalid):
                 self.result()
-        row.update(time=c.utc(self.deploy - timedelta(seconds=30)), id=55)
+        row.update(time=self.row["time"], state="waiting")
+        with self.assertRaises(c.Invalid):
+            self.result()
+        row.update(time=c.utc(self.deploy - timedelta(seconds=30)), id=55, state="success")
         self.expect("WITHIN_POLICY")  # Offline attempt numbers are local to a push.
         self.state["mode"] = self.policy["source"] = "github"
         row.pop("origin")

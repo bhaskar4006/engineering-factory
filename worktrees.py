@@ -12,6 +12,7 @@ import sys
 TASK_FIELDS = ("id", "purpose", "writes", "reads")
 STATES = {"pending", "ready", "changed", "conflict"}
 MAX_TASKS = 12
+SCOPE_FILE = "factory-scope-v1.json"
 
 
 def ensure(ok, message):
@@ -127,10 +128,72 @@ def registered(repo):
     return records
 
 
-def inspect_task(task, sha, registry, refs, common, tracked):
+def declaration(task):
+    return {k: task[k] for k in TASK_FIELDS}
+
+
+def record_scope(common, row, base, sha):
+    """Store the original declaration beside this worktree's private Git index."""
+    admin = Path(git(row["path"], "rev-parse", "--absolute-git-dir")).resolve(strict=True)
+    ensure(admin.parent == common / "worktrees", "Unexpected worktree metadata directory")
+    data = dict(base=base, base_sha=sha, task=declaration(row))
+    fd = os.open(admin / SCOPE_FILE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf8") as stream:
+        json.dump(data, stream, sort_keys=True)
+        stream.write("\n")
+
+
+def active_scopes(common):
+    """Read only factory declarations. An ordinary Git worktree has no record."""
+    folder = common / "worktrees"
+    records = {}
+    if not os.path.lexists(folder):
+        return records
+    ensure(folder.is_dir() and not folder.is_symlink(), "Check the Git worktrees directory")
+    for admin in folder.iterdir():
+        path = admin / SCOPE_FILE
+        if admin.is_symlink() or not os.path.lexists(path):
+            continue
+        try:
+            ensure(not path.is_symlink() and path.is_file() and path.stat().st_size <= 32768,
+                   "Invalid scope file")
+            value = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique)
+            ensure(isinstance(value, dict) and set(value) == {"base", "base_sha", "task"}
+                   and isinstance(value["base_sha"], str)
+                   and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", value["base_sha"]),
+                   "Invalid scope fields")
+            validate(dict(base=value["base"], tasks=[value["task"]]))
+        except (OSError, ValueError, RecursionError):
+            raise ValueError(f"Inspect invalid factory scope at {path}") from None
+        records[admin] = value
+    return records
+
+
+def inspect_task(task, base, sha, registry, refs, common, tracked, scopes):
     path = Path(task["path"])
     expected = "refs/heads/" + task["branch"]
     record = registry.get(str(path))
+    own = None
+    if record is not None:
+        link = path / ".git"
+        if (path.is_symlink() or link.is_symlink() or not link.is_file()
+                or record.get("branch") != expected or "prunable" in record or "locked" in record):
+            return "conflict"
+        if (checkout(path) != path or (path / git(path, "rev-parse", "--git-common-dir")).resolve() != common
+                or git(path, "symbolic-ref", "HEAD") != expected):
+            return "conflict"
+        own = Path(git(path, "rev-parse", "--absolute-git-dir")).resolve(strict=True)
+        if own not in scopes or scopes[own]["base"] != base or scopes[own]["task"] != declaration(task):
+            return "conflict"
+        if scopes[own]["base_sha"] != sha:
+            return "changed"
+    for admin, peer in scopes.items():
+        if admin != own:
+            # Both declarations are valid alone. Apply the same collision rules as one manifest.
+            try:
+                validate(dict(base=base, tasks=[declaration(task), peer["task"]]))
+            except ValueError:
+                return "conflict"
     if record is None:
         ref = expected.casefold()
         if (os.path.lexists(path) or "refs/heads/factory" in refs
@@ -138,13 +201,6 @@ def inspect_task(task, sha, registry, refs, common, tracked):
                 or any(row.get("branch", "").casefold() == ref for row in registry.values())):
             return "conflict"
         return "pending"
-    link = path / ".git"
-    if (path.is_symlink() or link.is_symlink() or not link.is_file()
-            or record.get("branch") != expected or "prunable" in record or "locked" in record):
-        return "conflict"
-    if (checkout(path) != path or (path / git(path, "rev-parse", "--git-common-dir")).resolve() != common
-            or git(path, "symbolic-ref", "HEAD") != expected):
-        return "conflict"
     for name in task["reads"] + task["writes"]:
         local = path / name
         if local.resolve() != local:
@@ -182,9 +238,10 @@ def report(repo, manifest, mode="plan"):
     data.update(mode=mode, approval=hashlib.sha256(fingerprint).hexdigest())
     registry = registered(root)
     common = (root / git(root, "rev-parse", "--git-common-dir")).resolve()
+    scopes = active_scopes(common)
     refs = set(git(root, "for-each-ref", "--format=%(refname)", "refs/heads").casefold().splitlines())
     for row in rows:
-        row["status"] = inspect_task(row, sha, registry, refs, common, tracked)
+        row["status"] = inspect_task(row, base, sha, registry, refs, common, tracked, scopes)
     return data
 
 
@@ -194,7 +251,7 @@ def recheck(snapshot):
         ensure(isinstance(snapshot, dict) and snapshot["mode"] in ("plan", "create", "status")
                and type(snapshot["schema"]) is int and isinstance(snapshot["repo"], str),
                "Invalid worktree report")
-        tasks = [{k: row[k] for k in TASK_FIELDS} for row in snapshot["tasks"]]
+        tasks = [declaration(row) for row in snapshot["tasks"]]
         current = report(snapshot["repo"], dict(base=snapshot["base"], tasks=tasks), "status")
         comparable = dict(current, mode=snapshot["mode"], tasks=[])
         for task, original in zip(current["tasks"], snapshot["tasks"], strict=True):
@@ -207,10 +264,28 @@ def recheck(snapshot):
 
 
 def create(repo, manifest, approval):
+    """Serialize local factory creators without a persistent lock file or global registry."""
+    import fcntl
+
+    root = checkout(repo)
+    common = (root / git(root, "rev-parse", "--git-common-dir")).resolve(strict=True)
+    fd = os.open(common, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("Another factory creator is active. Check status and retry.") from None
+        return _create_locked(root, manifest, approval, common)
+    finally:
+        os.close(fd)
+
+
+def _create_locked(repo, manifest, approval, common):
     plan = report(repo, manifest)
     ensure(plan["approval"] == approval, "Approval mismatch. Review a fresh plan.")
-    ensure(all(row["status"] in ("pending", "ready") for row in plan["tasks"]),
-           "Resolve changed or conflicting worktrees before creating more")
+    blocked = [row["id"] for row in plan["tasks"] if row["status"] not in ("pending", "ready")]
+    ensure(not blocked, "Check changed or conflicting worktrees for " + ", ".join(blocked)
+           + ". Compare the plan with active task declarations.")
     root = Path(plan["repo"])
     folder = container_for(root)
     folder.mkdir(mode=0o700, exist_ok=True)
@@ -222,6 +297,7 @@ def create(repo, manifest, approval):
                    == plan["base_sha"], "Base changed. Inspect status.")
             git(root, "worktree", "add", "--quiet", "--no-guess-remote", "--no-track",
                 "-b", row["branch"], row["path"], plan["base_sha"])
+            record_scope(common, row, plan["base"], plan["base_sha"])
     final = recheck(plan)
     ensure(all(row["status"] == "ready" for row in final["tasks"]), "Check worktree status")
     return dict(final, mode="create")

@@ -2,7 +2,7 @@
 
 Use two worktrees when a developer can make progress on independent changes. Each worktree has its own branch, working files and index. You can leave unfinished edits in one tab while running a check in the other. Keep each task small enough to review separately. If the queue is backed up, review an existing change first.
 
-**Git worktrees share the object database, refs, repository configuration and usually hooks. They do not provide security isolation.** Use a trusted, fully cloned local repository, a recent Git with `worktree list --porcelain -z`, and Python 3.11 or newer. Check local filters and shell startup behavior before using a repository. Keep untrusted generated code inside the [isolated verifier](runbook.md).
+**Git worktrees share the object database, refs, repository configuration and usually hooks. They do not provide security isolation.** Use a trusted, fully cloned local repository on Linux or macOS, a recent Git with `worktree list --porcelain -z`, and Python 3.11 or newer. Check local filters and shell startup behavior before using a repository. Keep untrusted generated code inside the [isolated verifier](runbook.md).
 
 ## 1. Review the plan
 
@@ -33,7 +33,7 @@ python3 worktrees.py status examples/worktrees.json --repo . > reports/worktrees
 cat reports/worktrees.json
 ```
 
-Each branch starts at the same immutable commit. The command creates new branches without force or upstream tracking. An identical ready worktree is reused. If the base or plan changed, inspect a fresh plan before proceeding. A status report is a snapshot. Recheck before relying on it.
+Each branch starts at the same immutable commit. The command creates new branches without force or upstream tracking. A clean worktree can be reused only for its original task, including its purpose, ordered paths, base branch and starting revision. If the base or plan changed, inspect a fresh plan before proceeding. A status report is a snapshot. Recheck before relying on it.
 
 ## 3. Use one tab per task
 
@@ -56,6 +56,14 @@ Copy the example to `worktrees.local.json`. Supply a local branch name as `base`
 - `writes` contains existing files or intended new files. Use exact repository-relative paths, up to 40 per list. Exclude globs, hidden paths, symlinks and submodule boundaries. Keep each file in only one list per task.
 - The planner blocks two writers, a writer overlapping another task's input, and parent-versus-file conflicts. It folds case when comparing declarations. It cannot infer a shared service or interface, and these declarations do not restrict filesystem access. Sequence dependent changes separately.
 
+### Coordinate with another developer
+
+Two previews can both show a file as available. **Only creation records the task.** The creator rechecks active declarations across manifests in the same local Git repository. Suppose a teammate creates `quote-wire` to edit `quote.go` after you previewed `update-client`. A stale create request that reads or writes `quote.go` now stops. Two tasks can still read an unchanged contract. A different clone, ordinary Git worktree or undeclared edit is outside this check. Compare plans directly with the other developer.
+
+Creation takes a brief advisory lock on the existing common Git directory. If another creator is running, let it finish and check status again. The lock needs a local filesystem with directory locking support. It does not block ordinary Git commands. Each new task stores its declaration and starting revision in an owner-only `factory-scope-v1.json` file beside that worktree's Git index. Keep purpose text and paths free of secrets. Nothing is added to tracked source or shared with a remote.
+
+To investigate a conflict, run `git worktree list --porcelain`. From a task worktree, `git rev-parse --git-path factory-scope-v1.json` prints the local record path. Compare the original declaration with the proposed one. Keep existing tabs intact. A matching branch without a record, including a worktree from an earlier release, cannot be adopted automatically. Use that tab manually or coordinate a fresh task. If a record is damaged, preserve the work and recover the original declaration with its owner.
+
 ## Recover and retire worktrees
 
 | Status | Action |
@@ -63,7 +71,7 @@ Copy the example to `worktrees.local.json`. Supply a local branch name as `base`
 | `pending` | Neither branch nor destination is occupied. Inspect the plan before creating. |
 | `ready` | The registered branch is clean at the starting commit. The requested files are available. |
 | `changed` | Inspect local edits, new commits, missing files or a moved base. Preserve the work. |
-| `conflict` | Inspect existing branches, detached or locked worktrees, unexpected paths and links. Choose a new task ID when ownership is unclear. |
+| `conflict` | Check for overlapping declarations, a changed task, a missing record, an occupied branch, a detached or locked worktree, or an unexpected path or link. Agree on ownership before proceeding. |
 
 Run `git worktree list --porcelain` and the status command after an interruption. Creation stops on a conflict. If only ready and pending rows remain and the approved inputs are unchanged, repeat the same create command. The helper never force-resets branches or removes partially created worktrees.
 
@@ -82,4 +90,4 @@ git worktree remove ../engineering-factory.worktrees/csv-export
 git branch -d factory/csv-export
 ```
 
-Repeat the inspection for each task. If a check fails or Git refuses removal, stop and preserve the branch for its owner. Keep the private report out of version control because it contains local paths and task descriptions.
+Git removes the declaration with the linked worktree's metadata. Repeat the inspection for each task. If a check fails or Git refuses removal, stop and preserve the branch for its owner. Keep the private report out of version control because it contains local paths and task descriptions.

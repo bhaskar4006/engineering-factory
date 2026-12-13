@@ -458,9 +458,13 @@ def demo():
                                 row("Integration tests", "running" if step == 1 else
                                     "failure" if sha == shas[0] else "success", 18 if step == 1 else 22)]
             if step >= 2 and sha in (shas[1], shas[2], merged):
-                evidence["deployments"] = [row("staging", "success", 26)]
+                # Distinct release attempts keep their IDs as the provider updates status.
+                attempt = (shas[1], shas[2], merged).index(sha)
+                evidence["deployments"] = [row("staging", "success", 24 + attempt)]
                 state = "waiting" if sha == shas[1] else "running" if sha == shas[2] or step == 2 else "success"
-                evidence["deployments"].append(row("production", state, 30 if step == 2 else 33))
+                event = row("production", state, (28 if step == 2 else 31) + attempt)
+                event["id"] = 31 + attempt
+                evidence["deployments"].append(event)
             return evidence
 
     state = blank("example/checkout", "production", "demo")

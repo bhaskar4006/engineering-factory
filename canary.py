@@ -134,7 +134,7 @@ def deployment(state, policy, now, synthetic):
         for row in other["evidence"]["deployments"]:
             if row["name"].casefold() == d["target"].casefold():
                 when = instant(row["time"])
-                require(when < deployed or (when == deployed and row["state"] != "success"),
+                require(when < deployed,
                         "A newer or ambiguous target deployment needs investigation.")
                 # Receipt attempts are scoped to a push. Only native GitHub deployment IDs order across SHAs.
                 if state["mode"] == "github" and "Receipt" not in (active.get("origin"), row.get("origin")):
