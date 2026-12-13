@@ -6,7 +6,7 @@ At the end of a month, choose **one** small change worth testing. If the evidenc
 python3 retro.py demo
 ```
 
-The synthetic example identifies unclear acceptance criteria. It proposes adding a passing example and a counterexample. In a separate simulated comparison, affected cases fall from eight to three across eighteen pairs. The result is DISCUSS. The demo writes nothing.
+The synthetic example identifies unclear acceptance criteria. It proposes adding a passing example and a counterexample. In a separate simulated comparison, affected cases fall from eight to three across eighteen pairs. Six cases improve, one develops the problem, nine remain unaffected and two still have it. The result is DISCUSS. Investigate the newly affected case before deciding. The demo writes nothing.
 
 ## 1. Record a closed period
 
@@ -27,7 +27,9 @@ With at least ten changes, a problem qualifies if it affected three or more chan
 
 ## 2. Challenge the proposal on new cases
 
-A run writes `selection.json` under `reports/retro/PERIOD/`. Set `--out DIR` to choose another private root. A KEEP result ends the review. A PROPOSE result also creates `holdout.template.json` with the selection digest. Copy the template, preserve the digest and fill in the results of an independent manual comparison.
+If no changes were affected, including when you pass an untouched template, `run` prints **PREVIEW • KEEP**. It writes nothing and leaves the period available. You can safely fill in the counts and run again.
+
+Once you report an affected change, the command writes `selection.json` under `reports/retro/PERIOD/`. Set `--out DIR` to choose another private root. A recorded KEEP result ends the review. A PROPOSE result also creates `holdout.template.json` with the selection digest. Copy the template, preserve the digest and fill in the results of an independent manual comparison.
 
 Choose at least twelve previously unused examples before trying the proposed change. Evaluate **both** approaches on each example with identical acceptance checks. Alternate order or use independent reviewers to reduce learning effects. Change only the proposed step. Stop immediately if quality or safety suffers.
 
@@ -41,7 +43,7 @@ Choose at least twelve previously unused examples before trying the proposed cha
 | `baseline_minutes`, `trial_minutes` | Total active minutes for each method, including verification and repair |
 | `fresh_cases`, `same_checks` | Set both to true only if verified by a person |
 
-The remaining pairs had neither occurrence. The tool can check the counts and digest. It cannot verify case independence or human attestations.
+The report and CLI show the total pair count and four mutually exclusive outcomes. **Persistent** means the problem occurred under both approaches. **Unaffected** is the remainder after subtracting fixed, introduced and persistent cases. Other regressions can overlap these groups. The tool can check the counts and digest. It cannot verify case independence or human attestations.
 
 ```bash
 # Complete synthetic rehearsal in a fresh output folder.
@@ -52,6 +54,8 @@ python3 retro.py evaluate reports/rehearsal/2024-02/selection.json examples/retr
 Replace the two paths for a real evaluation. The tool writes `evaluation.json` beside the selection. One selection per period and one evaluation per selection are allowed in the same output directory. Repeats fail without replacing evidence. Keep one directory per workflow and avoid counting the same work in overlapping weekly and monthly reviews.
 
 ## 3. Make the decision
+
+Inspect each **introduced** case, even if the net count fell. Six fixes and three introductions across twelve pairs leave one quarter of the cases newly affected. A single serious harm warrants stopping and restoring the previous workflow, even when the result says DISCUSS. Record any separate regression in `other_regressions`. Keep individual examples out of the aggregate file.
 
 - **ROLLBACK** if the target problem worsens, another regression occurs, or total active effort grows by more than 10%. End the trial and restore the original step.
 - **KEEP** if fewer than twelve pairs were examined or the improvement falls short of three fewer affected cases and a 25% relative reduction.

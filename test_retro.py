@@ -93,6 +93,18 @@ class Selection(unittest.TestCase):
         self.assertEqual("ROLLBACK", choice(baseline_minutes=100, trial_minutes=111))
         self.assertEqual("ROLLBACK", choice(pairs=10, other_regressions=1))
 
+    def test_expose_new_occurrences_even_when_the_total_improves(self):
+        trial = self.trial | dict(pairs=12, fixed=6, introduced=3, both=0)
+        result = retro.evaluate(self.record, trial)
+        self.assertEqual("DISCUSS", result["decision"])
+        self.assertEqual({"pairs": 12, "fixed": 6, "introduced": 3, "unaffected": 3, "persistent": 0},
+                         result["outcomes"])
+        self.assertIn("serious harm", result["caution"])
+        unchanged = retro.evaluate(self.record, trial | dict(fixed=0, introduced=0, both=12))
+        self.assertEqual(0, unchanged["outcomes"]["unaffected"])
+        self.assertEqual(12, unchanged["outcomes"]["persistent"])
+        self.assertIsNone(unchanged["caution"])
+
 
 class Commands(unittest.TestCase):
     def setUp(self):
@@ -115,7 +127,28 @@ class Commands(unittest.TestCase):
             status, text, _ = self.invoke("demo")
         self.assertEqual(0, status)
         self.assertIn("8 → 3", text)
+        self.assertIn("18 pairs", text)
+        self.assertIn("Fixed 6 • introduced 1 • unaffected 9 • persistent 2", text)
+        self.assertIn("newly affected", text)
         self.assertEqual([], list(self.root.iterdir()))
+
+    def test_quiet_month_and_week_leave_the_period_available(self):
+        for flag, period, example in [("--month", MONTH, "month.json"), ("--week", "2020-W53", "week.json")]:
+            root = self.root / period
+            flags = [flag, period, "--out", str(root)]
+            status, template, _ = self.invoke("template", flag, period)
+            self.assertEqual(0, status)
+            source = self.root / "counts.json"
+            for payload in [json.loads(template), {"period": period, "items": 17, "problems": {}}]:
+                source.write_text(json.dumps(payload))
+                status, text, _ = self.invoke("run", str(source), *flags)
+                self.assertEqual(0, status)
+                self.assertIn("PREVIEW", text)
+                self.assertFalse(root.exists())
+            run = ["run", str(retro.EXAMPLES / example), *flags]
+            self.assertEqual(0, self.invoke(*run)[0])
+            self.assertTrue((root / period / "selection.json").exists())
+            self.assertEqual(2, self.invoke(*run)[0])
 
     def test_month_and_evaluation_are_create_once(self):
         self.assertEqual(0, self.invoke(*self.args)[0])
@@ -133,6 +166,8 @@ class Commands(unittest.TestCase):
         self.assertEqual(2, self.invoke(*args)[0])
         self.assertEqual(recorded, result.read_bytes())
         self.assertEqual("DISCUSS", json.loads(recorded)["decision"])
+        self.assertEqual(9, json.loads(recorded)["outcomes"]["unaffected"])
+        self.assertIn("serious harm", json.loads(recorded)["caution"])
 
     def test_weekly_keep_has_no_holdout(self):
         args = ["run", str(retro.EXAMPLES / "week.json"), "--week", "2020-W53", "--out", str(self.out)]

@@ -127,8 +127,12 @@ def evaluate(record, trial):
         decision, reason = "KEEP", "No meaningful reduction. Retain the previous workflow."
     else:
         decision, reason = "DISCUSS", "Review the evidence with a peer before any change."
+    outcomes = dict(pairs=trial["pairs"], fixed=fixed, introduced=new, persistent=both,
+                    unaffected=trial["pairs"] - fixed - new - both)
+    caution = ("Inspect every newly affected case. Stop the trial and restore the previous "
+               "workflow for any serious harm, even if the total improves.") if new else None
     return dict(decision=decision, reason=reason, candidate=selected["candidate"],
-                before=before, after=after, holdout=trial)
+                before=before, after=after, outcomes=outcomes, caution=caution, holdout=trial)
 
 
 def unique(entries):
@@ -163,6 +167,8 @@ def write(path, data):
 
 
 def save(root, record):
+    if not any(row["affected"] for row in record["observations"]["problems"].values()):
+        return None  # An untouched template or quiet period consumes no reporting slot.
     require(not root.is_symlink(), "Use a private local report directory.")
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     folder = root / record["selection"]["window"]["period"]
@@ -216,7 +222,9 @@ def main(argv=None, today=None):
                 print(json.dumps(dict(period=window["period"], items=0, problems=problems), indent=2))
                 return 0
             record = select(load(args.input), window)
-            save(args.out, record)
+            if save(args.out, record) is None:
+                print(window["period"], "PREVIEW • KEEP • No affected changes reported. Nothing saved.")
+                return 0
             show(record)
             print("Saved selection.json in the period directory.")
             if record["selection"]["candidate"]:
@@ -231,7 +239,13 @@ def main(argv=None, today=None):
             record = verify(args.selection, today)
             result = evaluate(record, load(args.holdout))
             write(args.selection.parent / "evaluation.json", result)
-        print(f"{result['before']} → {result['after']} affected cases • {result['decision']}")
+        counts = result["outcomes"]
+        print(f"{result['before']} → {result['after']} affected cases across "
+              f"{counts['pairs']} pairs • {result['decision']}")
+        print(f"Fixed {counts['fixed']} • introduced {counts['introduced']} • "
+              f"unaffected {counts['unaffected']} • persistent {counts['persistent']}")
+        if result["caution"]:
+            print(result["caution"])
         print(result["reason"])
         return 0
     except FileExistsError:
