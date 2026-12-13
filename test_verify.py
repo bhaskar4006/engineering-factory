@@ -44,7 +44,8 @@ class Verification(unittest.TestCase):
 
     def test_internal_links(self):
         root = verify.ROOT
-        for path in [*root.glob("*.md"), *root.glob("docs/*.md")]:
+        for path in [*root.glob("*.md"), *root.glob("docs/*.md"), *root.glob("examples/**/*.md"),
+                     *root.glob("benchmarks/*.md")]:
             for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf8")):
                 if link.startswith(("https://", "#")):
                     continue

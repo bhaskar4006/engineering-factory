@@ -1,5 +1,7 @@
 # Visitor greeting
 
+From this directory, `python3 -B -m unittest discover -s tests -v` runs the one existing test. Use a [throwaway copy](../../docs/day-one.md#practice-the-local-test-in-five-minutes) to add a failure and a preservation check.
+
 The current Python example renders a name exactly as supplied. The proposed display change should substitute **Guest** for an empty or whitespace-only name. It must preserve an existing name byte for byte. It does not modify stored records, validate identities, or localize the message.
 
 | Input | Expected display after the change |

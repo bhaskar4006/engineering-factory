@@ -20,7 +20,7 @@ Use Python 3.11+ on Linux or macOS. From an extracted ZIP, run only the last com
 
 | Today’s work | Start here | Keep it small |
 |---|---|---|
-| Fix a known behavior | [20-minute lab](docs/onboarding.md) | Show the original failure, the correction and one preserved case. Continue with the project's usual tests. |
+| Fix a known behavior | [Your project](docs/day-one.md) or the [five-minute Python example](docs/day-one.md#practice-the-local-test-in-five-minutes) | Show the original failure, the correction and one preserved case. Continue with the project's usual tests. |
 | Clarify a disputed requirement | [A short interview](docs/spec.md) | Ask the question that would change the implementation. Stop when the answer and its test are clear. |
 | Change a shared contract | [System map](docs/architecture.md) and [optional specification](docs/spec.md) or [human handoff in any language](docs/spec.md#a-human-handoff-in-any-language) | Name direct callers and their checks. A relevant change invalidates the plan. |
 | Run several changes | [Worktrees](docs/worktrees.md), [Herdr](docs/herdr.md) and [parallel builds](docs/parallel.md) | Give each writer a separate branch and avoid shared mutable inputs. |

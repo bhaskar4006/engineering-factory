@@ -101,6 +101,17 @@ class LocalReview(unittest.TestCase):
         for secret in ("println", "dirty.go", "private-branch", "worktree-only", "private-subject"):
             self.assertNotIn(secret, detail)
 
+    def test_branch_base_includes_provider_before_client_test(self):
+        first = commit(self.root, {"service/welcome.go": "package welcome\n",
+                                   "client/responses.json": "{}\n"})
+        last = commit(self.root, {"client/welcome.test.mts": "export {};\n"})
+        whole = self.cli("--details")
+        for text in [self.base, last, "3 paths", "service/welcome.go", "client/responses.json",
+                     "client/welcome.test.mts"]:
+            self.assertIn(text, whole)
+        parent_only = change.inspect(self.root, first, last)
+        self.assertEqual(list(parent_only["paths"]), ["client/welcome.test.mts"])
+
     def test_topic_prompts_are_specific_to_instructions_and_manifest_paths(self):
         commit(self.root, {".claude/agents/factory-requirements-coach.md": "requirements",
                            "docs/requirements.md": "spec", "docs/lock-design.md": "concurrency",

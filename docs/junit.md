@@ -47,4 +47,14 @@ The summary separates preserved passes, newly broken cases, newly skipped cases,
 - JUnit XML varies by reporter. Unsupported tags, case or suite attributes, empty identities and inconsistent counts stop the comparison. Compare matching report pairs separately for each engine or shard. A report cannot reveal a shard missing from both revisions.
 - Each report is a regular file of at most 2 MiB, 10,000 cases, 50,000 elements, 16 levels and 40 attributes per element. Identity components are at most 512 printable characters. Links, DTDs, entity declarations and processing instructions are refused. Standard XML escapes are accepted.
 
+## When Node reports just one file
+
+Inspect the raw report privately. If you only see a wrapper such as `client.test.mts`, keep the regular isolated project suite and its results. For a **trusted standalone** file using Node’s built-in test API, run this supplemental diagnostic from that file’s directory. A fresh temporary folder keeps the previous observation intact.
+
+```sh
+report=$(mktemp -d) && node --test-reporter=junit client.test.mts > "$report/client.xml"
+```
+
+Record the exit status and confirm that each expected case appears by name. This command executes the file directly and can omit suite setup or other files. Avoid using it on untrusted tests. For the bundled client use [the exercise runner](../examples/welcome/README.md) to supply its inputs and verify the exact three case names and outcomes.
+
 Run `python3 -m unittest test_junit` to check the comparator locally.

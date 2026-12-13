@@ -4,15 +4,22 @@ Use this optional command when a reviewer needs to know **what changed, who migh
 
 ## Start with Git alone
 
-Use Python 3.11+ on Linux or macOS and local Git supporting `--no-lazy-fetch`. For a quick look at the latest commit relative to its first parent, substitute the path to a trusted checkout with at least two commits.
+Use Python 3.11+ on Linux or macOS and local Git supporting `--no-lazy-fetch`. Start from the trusted factory directory. Set `CHECKOUT` to the project being reviewed. On a fresh branch record the reviewed starting revision before making the change. For an existing branch use its agreed full base SHA.
 
 ```sh
 CHECKOUT=/path/to/project
-BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$CHECKOUT" rev-parse --verify 'HEAD^1')
+BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$CHECKOUT" rev-parse --verify HEAD)
+```
+
+After testing and committing in the project, inspect the whole branch with the saved base.
+
+```sh
 python3 -B change.py --repo "$CHECKOUT" --base "$BASE_SHA"
 ```
 
-For a whole branch, set `BASE_SHA` to the reviewed branch point and use `--head "$HEAD_SHA"` to pin a specific tip. Use full 40-digit SHA-1 commit IDs. Only the literal `HEAD` can stand in for the tip. The command resolves it locally and checks that it stayed put. Detached HEAD and linked worktrees work too. The output excludes staged, unstaged and untracked files.
+Use `--head "$HEAD_SHA"` to pin a specific tip. Use full 40-digit SHA-1 commit IDs. Only the literal `HEAD` can stand in for the tip. The command resolves it locally and checks that it stayed put. Detached HEAD and linked worktrees work too. The output excludes staged, unstaged and untracked files.
+
+For a **last-commit-only** comparison, use the first parent of the latest commit (`HEAD^1`) as the base. A two-commit change might modify a Go service and fixture first, then a TypeScript test. Comparing only the last commit would show one path and miss the other two.
 
 **Check the two printed commits against the intended change.** A valid ancestor may be old. If the target advanced independently, using its latest tip as the base could misreport target-only changes as deletions. The command stops on divergence or missing ancestry. Compare from a verified common ancestor for historical review, then check integration with the current target separately. Repeat after a rebase, squash, new head or change of target.
 

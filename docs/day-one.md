@@ -13,18 +13,64 @@ Say a customer asks for blank names to show “Guest.” Before coding, write th
 
 If the second row is debatable, ask the product owner whether names are display text or normalized identity. The answer changes the implementation. Save it with the project test. If a shared package changes, [identify direct callers](catalog.md) and agree on the [compatibility example](spec.md) before parallel edits.
 
-1. Reproduce the failure in the project. Check that the other case already passes. A failure caused by setup cannot prove a product bug.
-2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout. Already produce JUnit XML? [Compare your reports](junit.md) or try [one Go service with a TypeScript client](../examples/welcome/README.md).
-3. When a teammate needs context, use the optional [commit comparison](change.md). For instance, from a trusted **Git clone** of this factory with two commits, run the following to see how a review opens.
+## Follow one real branch
+
+Stay in the factory checkout for these two optional Git commands. Set `PROJECT` to your working checkout. On a fresh branch at the agreed starting commit, record the base **before** editing. If work has started, get the reviewed branch point instead. Keep its full SHA with your task.
 
 ```sh
-python3 -B change.py --repo . --base "$(git --no-replace-objects rev-parse --verify 'HEAD^1')"
+PROJECT=/path/to/your/project
+BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$PROJECT" rev-parse --verify HEAD)
 ```
 
-It reads committed Git metadata. In a Go, Java, TypeScript or other project, supply that checkout and the branch's reviewed base. For shared behavior, a [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. Run language-specific checks in the project. Only the constrained Python pilot has a built-in candidate writer and Docker verification policy.
+1. Reproduce the failure in the project. Check that the other case already passes. Verify the test names and count. A setup failure or an empty suite cannot prove a product bug.
+2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout. Already produce JUnit XML? [Compare your reports](junit.md) or try [one Go service with a TypeScript client](../examples/welcome/README.md).
+3. After testing and committing in the project, open the [commit comparison](change.md) if a reviewer needs the context. Reuse the saved base to include the full branch.
+
+   ```sh
+   python3 -B change.py --repo "$PROJECT" --base "$BASE_SHA" --details
+   ```
+
+   Check both printed revisions. Only committed changes appear. Comparing just the latest commit can hide an earlier change to the service. A [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. The automated writer covers a constrained Python change.
 
 4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
 5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
+
+## Practice the local test in five minutes
+
+Use this exercise only for the trusted bundled example. No Docker or model is needed. From the factory root, make a scratch copy. Run the remaining commands inside that copy. The first test run should find **one** existing case, `test_regular_name`.
+
+```sh
+trial=$(mktemp -d) && cp -R examples/greeter "$trial/" && cd "$trial/greeter"
+python3 -B -m unittest discover -s tests -v
+```
+
+Add the failure and the invariant. The next command should run three tests and fail only `test_blank`.
+
+```sh
+cat > tests/test_display.py <<'PYTEST'
+import unittest
+from src.greeter import greet
+
+class Display(unittest.TestCase):
+    def test_blank(self):
+        self.assertEqual(greet("   "), "Hello, Guest!")
+
+    def test_padding(self):
+        self.assertEqual(greet(" Ada "), "Hello,  Ada !")
+PYTEST
+python3 -B -m unittest discover -s tests -v
+```
+
+Try `name = name.strip() or "Guest"` as the first indented line of `greet` in `src/greeter.py`. Run the tests again. The score stays at two passes. **Padding now fails.** Replace that line with the conditional below, keeping the original return.
+
+```python
+def greet(name: str) -> str:
+    if not name.strip():
+        name = "Guest"
+    return f"Hello, {name}!"
+```
+
+Run `python3 -B -m unittest discover -s tests -v` again and check for three named passes. Return to the factory with `cd -`. A successful factory demo describes its own fixture. Only the tests in your project can tell you about your change. Keep untrusted code in your approved execution environment.
 
 ## Work in parallel only where it helps
 

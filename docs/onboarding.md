@@ -2,6 +2,8 @@
 
 **Goal** — prove that a proposed change can be wrong even when the existing suite passes. Allow 20 minutes. Take turns as author and reviewer. Use only synthetic inputs.
 
+For a shorter session, start with the [five-minute local test](day-one.md#practice-the-local-test-in-five-minutes). The demo below uses its own fixture and leaves your project untouched.
+
 ## 1. Predict the failure
 
 A visitor with an empty or whitespace-only name should see `Hello, Guest!`. Preserve nonblank names exactly. Write the expected output for each input before opening the code.
