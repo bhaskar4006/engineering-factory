@@ -98,47 +98,69 @@ def unique(pairs):
     return result
 
 
+def npm_reference(key, spec):
+    return (len(key) <= 214 and NPM.fullmatch(key) and isinstance(spec, str)
+            and re.fullmatch(r"(?:workspace:)?[A-Za-z0-9.*+^~<>=| _-]+", spec))
+
+
 def npm(text, gaps):
     data = json.loads(text, object_pairs_hook=unique)
     name = data.get("name")
     require(isinstance(name, str) and len(name) <= 214 and NPM.fullmatch(name), "missing npm name")
-    deps = set()
+    deps, review = set(), set()
     for key, spec in data.get("dependencies", {}).items():
         if key in data.get("optionalDependencies", {}):
             continue
-        if (NPM.fullmatch(key) and isinstance(spec, str)
-                and re.fullmatch(r"(?:workspace:)?[A-Za-z0-9.*+^~<>=| _-]+", spec)):
+        if npm_reference(key, spec):
             deps.add(key)
         else:
             gaps["npm nonstandard or indirect locator omitted"] += 1
     for section in ("devDependencies", "optionalDependencies", "peerDependencies"):
-        if data.get(section):
+        declarations = data.get(section, {})
+        if declarations:
             gaps[f"npm {section} sections excluded"] += 1
-    return name, deps
+            for key, spec in declarations.items():
+                if npm_reference(key, spec):
+                    review.add((key, section))
+    return name, deps, review
 
 
 def canonical(name):
     return re.sub(r"[-_.]+", "-", name.lower())
 
 
+def python_reference(spec):
+    if not isinstance(spec, str):
+        return None
+    match = re.fullmatch(
+        r"\s*([a-zA-Z0-9._-]+)(?:\[[a-zA-Z0-9._, -]+\])?\s*(?:[=<>!~][a-zA-Z0-9.,<>!~=+* _-]*)?",
+        spec)
+    if match and len(match[1]) <= 214 and PYTHON.fullmatch(match[1]):
+        return canonical(match[1])
+
+
 def python_project(text, gaps):
     data = tomllib.loads(text)["project"]
     name = data.get("name")
     require(isinstance(name, str) and len(name) <= 214 and PYTHON.fullmatch(name), "invalid Python name")
-    deps = set()
+    deps, review = set(), set()
     declarations = data.get("dependencies", [])
     require(isinstance(declarations, list), "expected dependencies list")
     for spec in declarations:
-        match = re.fullmatch(
-            r"\s*([a-zA-Z0-9._-]+)(?:\[[a-zA-Z0-9._, -]+\])?\s*(?:[=<>!~][a-zA-Z0-9.,<>!~=+* _-]*)?",
-            spec)
-        if match and PYTHON.fullmatch(match[1]):
-            deps.add(canonical(match[1]))
+        dep = python_reference(spec)
+        if dep:
+            deps.add(dep)
         else:
             gaps["conditional, URL or unsupported Python declaration omitted"] += 1
     if "dependencies" in data.get("dynamic", []) or data.get("optional-dependencies"):
         gaps["dynamic or optional Python sections excluded"] += 1
-    return canonical(name), deps
+    for group in data.get("optional-dependencies", {}).values():
+        if isinstance(group, list):
+            for spec in group:
+                dep = python_reference(spec)
+                if dep:
+                    review.add((dep, "optional-dependencies"))
+    return canonical(name), deps, review
 
 
 def go_module(text, gaps):
@@ -169,7 +191,7 @@ def go_module(text, gaps):
     if uncertain or block:
         gaps["Go requirements suppressed due to replacements, exclusions or invalid block"] += 1
         deps.clear()
-    return names[0], deps
+    return names[0], deps, set()
 
 
 def inspect_repo(root, commit, budget):
@@ -216,12 +238,12 @@ def inspect_repo(root, commit, budget):
         ecosystem = MANIFESTS[filename]
         parser = {"npm": npm, "python": python_project, "go": go_module}[ecosystem]
         try:
-            package, deps = parser(data.decode("utf-8-sig"), gaps)
+            package, deps, review = parser(data.decode("utf-8-sig"), gaps)
         except (ValueError, KeyError, AttributeError, TypeError, RecursionError, OverflowError):
             gaps[f"invalid, unnamed or unsupported {filename}"] += 1
             skipped.append(name)
             continue
-        found.append((path, ecosystem, package, deps))
+        found.append((path, ecosystem, package, deps, review))
     if not found:
         gaps["no supported named packages"] += 1
     return found, [p for p in OWNERS if p in owners], dict(gaps), skipped
@@ -238,7 +260,7 @@ def discover(sources):
     budget, protected = Counter(), []
     repos, coverage, packages, details = [], [], [], []
     seen = set()
-    names, requests = defaultdict(set), defaultdict(set)
+    names, requests, conditional = defaultdict(set), defaultdict(set), defaultdict(set)
     for repo, location, commit in sorted(sources, key=lambda item: item[0].lower()):
         require(repo.lower() not in seen, "duplicate repository name")
         seen.add(repo.lower())
@@ -260,9 +282,10 @@ def discover(sources):
                 continue
             uid = identifier(repo, path, rows[0][2])
             labels = []
-            for _, ecosystem, name, deps in rows:
+            for _, ecosystem, name, deps, review in rows:
                 names[ecosystem, name].add(uid)
                 requests[uid].update((ecosystem, dep) for dep in deps)
+                conditional[uid].update((ecosystem, dep, section) for dep, section in review)
                 labels.append(dict(ecosystem=ecosystem, name=name))
             packages.append(dict(id=uid, repo=repo, root=path, owner="unassigned", depends_on=[]))
             details.append(dict(id=uid, repo=repo, root=path, names=labels, owner="unassigned",
@@ -287,6 +310,21 @@ def discover(sources):
         else:
             item["depends_on"] = sorted(matches)
             detail["candidate_edges"] = edge_evidence
+        # Keep optional and development declarations out of the graph. Report
+        # only unique matches in the supplied checkouts, without raw versions.
+        questions = defaultdict(set)
+        for ecosystem, name, section in conditional[item["id"]]:
+            possible = names.get((ecosystem, name), ())
+            if len(possible) == 1:
+                target = next(iter(possible))
+                if target != item["id"] and target not in matches:
+                    questions[ecosystem, name, target].add(section)
+        if len(questions) > MAX_EDGES:
+            detail["omitted"]["too_many_review_only"] = len(questions)
+        elif questions:
+            detail["review_only"] = [
+                dict(ecosystem=e, name=n, target=t, sections=sorted(sections))
+                for (e, n, t), sections in sorted(questions.items())]
     catalog = dict(schema=1, imports=[],
                    domains=[dict(id="unclassified", owner="unassigned")],
                    systems=[dict(id="unclassified", domain="unclassified", owner="unassigned")],
@@ -340,6 +378,9 @@ def main(argv=None):
         count = len(catalog["packages"])
         edges = sum(len(p["depends_on"]) for p in catalog["packages"])
         print(f"Proposed {count} package roots and {edges} edges. Review catalog.json and review.json before use.")
+        questions = sum(len(d.get("review_only", [])) for d in review["packages"])
+        if questions:
+            print(f"Additional matches to check in review.json · {questions}. Excluded from the graph.")
         return 0
     except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
         parser.error(str(exc) if isinstance(exc, ValueError) else "local Git or filesystem operation failed")

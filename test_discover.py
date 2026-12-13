@@ -189,6 +189,57 @@ class Repositories(unittest.TestCase):
         data, review, _ = scan.discover([("org/one", repo, revision)])
         self.assertFalse(any(p["depends_on"] for p in data["packages"]))
         self.assertTrue(review["repositories"][0]["gaps"])
+        item = next(p for p in review["packages"] if p["root"] == "a")
+        match, = item["review_only"]
+        self.assertEqual((match["ecosystem"], match["name"], match["sections"]),
+                         ("npm", "b", ["optionalDependencies"]))
+
+    def test_feature_and_development_only_names_never_create_runtime_edges(self):
+        repo = self.base / "optional"
+        revision = commit(repo, {
+            "pyproject.toml": """[project]
+name = "client"
+dependencies = ["common"]
+[project.optional-dependencies]
+internal-group = ["common[style]", "Add_On[web]>=1.0", "client[all]", "unselected"]
+other = ["Add.On", "extras; python_version < '3.9'", "link @ https://example.invalid"]
+""",
+            "addons/pyproject.toml": '[project]\nname="add-on"',
+            "core/pyproject.toml": '[project]\nname="common"',
+            "extra/pyproject.toml": '[project]\nname="extras"',
+            "linked/pyproject.toml": '[project]\nname="link"',
+            "app/package.json": package("site", devDependencies={"tool": "workspace:*", "b": "file:../b"},
+                                        peerDependencies={"tool": "^1.0", "ambiguous": "1", "site": "1"}),
+            "tool/package.json": package("tool"),
+            "b/package.json": package("b"),
+            "x/package.json": package("ambiguous"),
+            "y/package.json": package("ambiguous"),
+        })
+        graph, review, _ = scan.discover([("org/app", repo, revision)])
+        detail = {p["root"]: p for p in review["packages"]}
+        self.assertEqual([r["name"] for r in detail["."]["candidate_edges"]], ["common"])
+        self.assertEqual(detail["."]["review_only"], [
+            dict(ecosystem="python", name="add-on", target=detail["addons"]["id"],
+                 sections=["optional-dependencies"])])
+        self.assertEqual(detail["app"]["review_only"], [
+            dict(ecosystem="npm", name="tool", target=detail["tool"]["id"],
+                 sections=["devDependencies", "peerDependencies"])])
+        self.assertEqual([p["depends_on"] for p in graph["packages"] if p["depends_on"]], [[detail["core"]["id"]]])
+        for raw in ("file:../b", "https://example.invalid", "internal-group", "unselected", "workspace:*"):
+            self.assertNotIn(raw, json.dumps([graph, review]))
+
+    def test_optional_overflow_is_counted_without_suppressing_real_dependencies(self):
+        repo = self.base / "overflow"
+        revision = commit(repo, {
+            "package.json": package("app", dependencies={"base": "1"}, devDependencies={"x": "1", "y": "1"}),
+            **{name + "/package.json": package(name) for name in ("base", "x", "y")}
+        })
+        with patch.object(scan, "MAX_EDGES", 1):
+            graph, review, _ = scan.discover([("org/app", repo, revision)])
+        root = next(p for p in review["packages"] if p["root"] == ".")
+        self.assertNotIn("review_only", root)
+        self.assertEqual(root["omitted"]["too_many_review_only"], 2)
+        self.assertEqual(len(next(p for p in graph["packages"] if p["root"] == ".")["depends_on"]), 1)
 
     def test_reject_output_inside_repo_and_existing_target(self):
         source = fixture(self.base)[0]

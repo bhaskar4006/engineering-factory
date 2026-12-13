@@ -39,9 +39,36 @@ Exit 0 means a draft was written. Exit 1 means no supported named package was fo
 
 1. Compare each commit with the intended release. Check out-of-scope directories, unsupported manifests and repos with zero detected packages. A root declaration can hide gaps in nested packages.
 2. Replace the provisional domain and system. Inspect the listed CODEOWNERS files at the same revision and confirm current owners. The CLI detects file presence only. Add package `contract` and `test` paths where applicable.
-3. For each `candidate_edges` entry, compare the declared name with workspace membership, actual resolution, lockfiles and the release version. Delete false positives and add missing runtime, generated-client, cross-language, optional and test links as appropriate. Verify the direction from consumer to dependency.
+3. For each `candidate_edges` entry, compare the declared name with workspace membership, actual resolution, lockfiles and the release version. Check the separate `review_only` matches for optional features or development tools in the release. Delete false positives and add missing links as appropriate. Verify the direction from consumer to dependency.
 4. Review combined roots and cycles. The schema allows one package per repository root. Agree on ownership when several ecosystems share a directory. Resolve ambiguous names explicitly.
 5. Rerun `catalog.py check`, then test a file with known downstream consumers. For example, after replacing the sample path with a real one, run `python3 -B catalog.py locate "$DRAFT/catalog.json" example/shared-library src/index.ts`. Investigate discrepancies before relying on the result. Keep private catalog files out of public issues, forks and logs.
+
+## What might the dependency graph miss?
+
+An optional extension or development tool can need a test even when the deployed service never imports it. Look for `review_only` under each consumer in `review.json`. Each match gives the ecosystem, package name, proposed target ID and manifest sections. Ask the owner whether the feature is installed or that tool runs in CI. Add the relevant consumer test to your plan when the answer is yes.
+
+The scanner checks Python `optional-dependencies` and npm `devDependencies`, `peerDependencies` and `optionalDependencies`. It keeps simple declarations with one distinct local match. It skips self-references, ambiguous names, targets already linked directly and unsupported locators. Multiple sections for the same match appear together. More than 100 such matches on one package produce a count in `omitted.too_many_review_only` instead of a partial list.
+
+Only the review file changes. No candidate from these sections enters `depends_on` or changes the map, release order or review rules. A missing match is inconclusive. See [the AutoRA and Archon exercise](../benchmarks/package-maps.md) for two real examples.
+
+For a large draft, use the `package` ID from `catalog.py locate` on **the same draft**. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
+
+```sh
+PACKAGE=pkg-archon-providers-1a4a07ec37  # Replace with the ID from your draft
+python3 -I - "$DRAFT/review.json" "$PACKAGE" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as stream:
+    rows = json.load(stream)["packages"]
+if sys.argv[2] not in {p["id"] for p in rows}:
+    raise SystemExit("Check the package ID and the draft")
+for consumer in rows:
+    if consumer["omitted"].get("too_many_review_only"):
+        print("Check manifest manually", consumer["repo"], consumer["root"])
+    for m in consumer.get("review_only", []):
+        if m["target"] == sys.argv[2]:
+            print(consumer["repo"], consumer["root"], ", ".join(m["sections"]))
+PY
+```
 
 ## What is detected
 

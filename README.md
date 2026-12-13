@@ -60,6 +60,8 @@ python3 architecture.py --demo --output reports/map.html
 
 Open `reports/map.html` and select **greeter**. Follow the path from a shared package to a receipt or the storefront. To prepare your own local map, start with [manifest discovery](docs/discovery.md). Keep code in its original repositories. Record revisions and ownership in a [small private catalog](docs/catalog.md), with optional digest-pinned child catalogs. Have owners check missing runtime dependencies before acting.
 
+Changing a shared library? Check **which extra tests might run** as well as what ships. In the [AutoRA and Archon examples](benchmarks/package-maps.md), the scan flagged twelve optional or development relationships separately from the release graph.
+
 ![Example system map tracing the greeter to two direct consumers and two indirect consumers](docs/images/system-map.png)
 
 ## Run two changes side by side
