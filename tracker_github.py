@@ -42,8 +42,8 @@ def _sha(value):
 
 
 def _id(value):
-    if type(value) is not int or value <= 0:
-        raise ValueError("Expected a positive integer.")
+    if type(value) is not int or not 0 < value < 2**53:
+        raise ValueError("Expected a positive integer representable in the report.")
     return value
 
 
@@ -216,8 +216,16 @@ def _pages(endpoint, field=None, *, expected_sha=None):
             raise ValueError
         # A row repeated across pages can hide an item when a live collection
         # changes while being paged. Treat the snapshot as incomplete.
-        ids = {_id(row.get("id", row.get("number"))) for row in data}
-        if page_ids.intersection(ids):
+        ids = [_id(row.get("id", row.get("number"))) for row in data]
+        keys = ([(ident, _id(row["run_attempt"])) for ident, row in zip(ids, data)]
+                if field == "workflow_runs" else ids)
+        # Identical repeat links to one PR are harmless. Conflicting links,
+        # duplicate check results and overlap across pages are not.
+        repeated = len(set(keys)) != len(data)
+        if repeated and endpoint.endswith("/pulls"):
+            unique = {}
+            repeated = any(unique.setdefault(k, row) != row for k, row in zip(keys, data))
+        if repeated or page_ids.intersection(ids):
             raise ValueError
         page_ids.update(ids)
         rows.extend(data)
@@ -288,6 +296,8 @@ def _workflows(repo, sha):
         name = _name(row["name"] or f"Workflow {workflow}")
         key = f"workflow:{workflow}:{event}:{branch}"
         created, current = _time(row["created_at"]), _time(row["updated_at"])
+        if datetime.fromisoformat(current) < datetime.fromisoformat(created):
+            raise ValueError
         # Higher IDs supersede older executions even if an older run finished later.
         rank = (ident, attempt, current)
         if key not in latest or rank > latest[key][0]:
@@ -328,6 +338,8 @@ def _checks(repo, sha, covered):
         if key not in latest or ident > latest[key]["id"]:
             created = _time(row.get("started_at") or row.get("created_at") or row["completed_at"])
             current = _time(row["completed_at"]) if row.get("completed_at") else created
+            if datetime.fromisoformat(current) < datetime.fromisoformat(created):
+                raise ValueError
             latest[key] = dict(
                 id=ident, key=key, attempt=1, name=name, branch=branch, state=state,
                 url=f"https://github.com/{repo}/commit/{sha}/checks", created=created, time=current,
@@ -365,6 +377,8 @@ def _deployment_status(repo, ident, name, created):
         raise ValueError
     if not statuses:
         return "pending", created, ""
+    if len({_id(status["id"]) for status in statuses}) != len(statuses):
+        raise ValueError
     latest = max(statuses, key=lambda status: _id(status["id"]))
     if latest["deployment_url"].lower() != f"https://api.github.com/{path}".lower():
         raise ValueError

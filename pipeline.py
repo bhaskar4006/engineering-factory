@@ -1,6 +1,6 @@
 """Read-only, per-commit pipeline tracking. No deploy, retry or approval operations."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timezone
 import fcntl
 import hashlib
@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import threading
 import time
 
 from dashboard import save
@@ -25,9 +26,12 @@ def check(condition, message):
 
 def timestamp(value):
     check(isinstance(value, str), 'Invalid timestamp')
-    parsed = datetime.fromisoformat(value)
-    check(parsed.tzinfo is not None, "Use timezone-aware dates")
-    return parsed.astimezone(timezone.utc).isoformat(timespec="microseconds")
+    try:
+        parsed = datetime.fromisoformat(value)
+        check(parsed.tzinfo is not None, "Use timezone-aware dates")
+        return parsed.astimezone(timezone.utc).isoformat(timespec="microseconds")
+    except OverflowError:
+        raise ValueError("Timestamp outside supported UTC dates") from None
 
 
 def now():
@@ -48,8 +52,9 @@ def empty():
 
 def read_feed(path, repo, at=None, offline=True):
     """Read a cumulative receipt file. Repeated pushes require explicit identities."""
-    check(path.is_file() and path.stat().st_size <= 5_000_000, "Use a regular receipt file under 5 MB")
-    heads, rows, states = {}, {}, {}
+    check(not path.is_symlink() and path.is_file() and path.stat().st_size <= 5_000_000,
+          "Use a regular, unlinked receipt file under 5 MB")
+    heads, rows, states, earliest = {}, {}, {}, {}
     cutoff = timestamp(at or now())
     for i, line in enumerate(path.read_text(encoding="utf8").splitlines(), 1):
         if not line.strip():
@@ -74,7 +79,11 @@ def read_feed(path, repo, at=None, offline=True):
         check(kind in {"ci", "deploy"} and set(e) == {
             "repo", "sha", "time", "kind", "state", "name", "attempt"
         } and name(e["name"]) and e["state"] in STATES and type(e["attempt"]) is int
-              and e["attempt"] > 0, error)
+              and 0 < e["attempt"] < 2**53, error)
+        if offline:
+            # Check even superseded rows. A retry must not conceal bad lineage.
+            pair = sha, event
+            earliest[pair] = min(earliest.get(pair, when), when)
         key = sha, event, kind, e["name"].casefold()
         order = e["attempt"], when
         identity = key, order
@@ -88,12 +97,12 @@ def read_feed(path, repo, at=None, offline=True):
         for sha, event in heads:
             if not event:
                 check(sum(s == sha for s, _ in heads) == 1, "Repeated pushes need explicit push_id values")
+        for key, when in earliest.items():
+            check(key in heads, "Every receipt needs a matching push")
+            check(when >= heads[key]["time"], "Receipt predates push")
     evidence = {}
     for (sha, event, kind, _), (_, row) in rows.items():
         key = sha, event
-        if offline:
-            check(key in heads, "Every receipt needs a matching push")
-            check(row["time"] >= heads[key]["time"], "Receipt predates push")
         evidence.setdefault(key, empty())["runs" if kind == "ci" else "deployments"].append(row)
     return list(heads.values()), evidence
 
@@ -190,16 +199,36 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
     for head in heads:
         register(head)
 
+    # A PR, branch and pinned commit can require the same read. Share that
+    # exact read (or its failure) in this observation only. Never hold the
+    # lock across I/O or submit a nested job to a possibly exhausted pool.
+    reads, guard = {}, threading.Lock()
+
+    def once(operation, *args):
+        key = operation, args
+        with guard:
+            first = key not in reads
+            if first:
+                reads[key] = Future()
+            pending = reads[key]
+        if first:
+            try:
+                pending.set_result(getattr(github, operation)(repo, *args))
+            except BaseException as exc:
+                pending.set_exception(exc)
+                raise
+        return pending.result()
+
     def discover(method, *args):
         try:
-            return method(repo, *args)
+            return once(method, *args)
         except (RuntimeError, ValueError, OSError, TimeoutError):
-            result["errors"].append(f"Could not refresh {method.__name__} for {args[0]}. Check GitHub access.")
+            result["errors"].append(f"Could not refresh {method} for {args[0]}. Check GitHub access.")
             return None
 
     if github:
         for branch in branches:
-            changes = discover(github.pushes, branch, limit)
+            changes = discover("pushes", branch, limit)
             if not changes:
                 unavailable.add(branch)
             for i, head in enumerate(changes or []):
@@ -207,13 +236,13 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
                 if i == 0:
                     pinned.add(key)
         for sha in shas:
-            head = discover(github.commit, sha)
+            head = discover("commit", sha)
             if head:
                 pinned.add(register(dict(head, origin="commit")))
             else:
                 unavailable.add(sha)
         for n in prs:
-            pr = discover(github.pr, n)
+            pr = discover("pr", n)
             if pr:
                 known[n] = pr
                 register(dict(sha=pr["head"], branch=pr["branch"], time=pr["time"],
@@ -239,14 +268,14 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
         if github:
             try:
                 if item["number"] is None:
-                    candidates = github.associated(repo, sha)
+                    candidates = once("associated", sha)
                     if len(candidates) == 1:
                         item["number"] = candidates[0]
                     elif candidates:
                         item["errors"].append("Several PRs match. Track a specific PR in its own output directory.")
                 n = item["number"]
                 if n:
-                    review = known.get(n) or github.pr(repo, n)
+                    review = known.get(n) or once("pr", n)
                     item["pr"] = review
                     if review["head"] == sha and review["merged"]:
                         check(valid_sha(review["merge_sha"]) and timestamp(review["time"]), "Missing merge or date")
@@ -257,7 +286,7 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
             live = empty()
             if github:
                 try:
-                    live = github.inspect_sha(repo, rev)
+                    live = once("inspect_sha", rev)
                 except (RuntimeError, ValueError, OSError, TimeoutError):
                     live["errors"].append("Checks and deployment data unavailable.")
             receipt_key = rev, None if github else head.get("event_id")
@@ -320,8 +349,16 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
     if not github:
         cap = len(ordered)
         check(cap <= 100, "Limit offline snapshots to 100 changes")
+    selected = ordered[:cap]
+    # Start distinct commits before aliases so a repeated SHA cannot occupy
+    # every worker waiting for one remote read. Preserve the requested order.
+    first_by_sha = {}
+    for h in selected:
+        first_by_sha.setdefault(h["sha"], h["key"])
+    queue = sorted(selected, key=lambda h: h["key"] != first_by_sha[h["sha"]])
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        result["changes"] = list(pool.map(follow, ordered[:cap]))
+        jobs = {h["key"]: pool.submit(follow, h) for h in queue}
+        result["changes"] = [jobs[h["key"]].result() for h in selected]
     available = {r for item in result["changes"] for r in (item["sha"], item["release"])}
     if any(sha not in available for sha, _ in receipts):
         result["errors"].append("Some receipts have no selected revision. Check selectors and rolling limits.")

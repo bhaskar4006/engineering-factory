@@ -162,6 +162,9 @@ class TrackerGitHubTests(unittest.TestCase):
             pull(), pull(),
         ]
         self.assertEqual(g.associated(REPO, HEAD), [7])
+        self.api.return_value = [pull(), pull(merged=True, state="closed")]
+        with self.assertRaises(RuntimeError):
+            g.associated(REPO, HEAD)
 
     def test_latest_workflow_attempt_and_distinct_triggers(self):
         result = self.inspect(runs(
@@ -226,6 +229,21 @@ class TrackerGitHubTests(unittest.TestCase):
                 info = self.inspect(runs(), checks(), [deployment()], [status()], legacy_page=page)
                 self.assertTrue(info["errors"])
                 self.assertNotIn("PRIVATE", json.dumps(info))
+
+    def test_duplicate_evidence_in_one_page_is_incomplete(self):
+        for observations in (
+            (runs(action(), action(conclusion="failure")), checks(), []),
+            (runs(), checks(check(), check(conclusion="failure")), []),
+            (runs(), checks(), [deployment(), deployment(task="restart")]),
+            (runs(), checks(), [deployment()], [status(), status(state="failure")]),
+        ):
+            with self.subTest(inputs=observations):
+                self.assertTrue(self.inspect(*observations)["errors"])
+
+    def test_inverted_workflow_or_check_clock_is_incomplete(self):
+        for workflows, jobs in [(runs(action(created_at=LATER, updated_at=TIME)), checks()),
+                                (runs(), checks(check(started_at=LATER, completed_at=TIME)))]:
+            self.assertTrue(self.inspect(workflows, jobs, [])["errors"])
 
     def test_same_check_name_in_two_external_suites_cannot_hide_failure(self):
         first = check(10, check_suite=dict(id=600), conclusion="failure")

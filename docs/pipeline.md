@@ -60,7 +60,11 @@ python3 pipeline.py --repo OWNER/REPO --sha FULL_LOWERCASE_40_CHARACTER_SHA \
 | `--watch` and `--cycles` | Use a 30–3,600 second pause and 1–480 rounds. With watch enabled the default is 30 rounds. Without watch the command runs once. |
 | `--out` | One directory per repository, selectors, target, limit and receipt path. Use a fresh path when these change. Avoid simultaneous writers. |
 
-Start with one PR. A typical poll reads the PR and four sources per SHA, plus environment status calls. Large histories, multiple observers and repeated polling consume [API quota](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Use a longer pause and a smaller selection when necessary. If access is denied, resolve the missing read or stop. The observer has no need for a credential with deployment authority.
+Start with one PR. When several selectors refer to the same revision, their tabs stay separate. They share one collection of CI and deployment evidence for that SHA in the current observation. A read failure is shared too. The next refresh starts fresh, including a retry of any missing source. Independent revisions can still use separate workers.
+
+For example, a branch, a PR and a manually pinned commit can all point to one PR head. After a squash merge, they need evidence for two revisions, the head and the merge. A [controlled test](../test_pipeline.py) counted six revision checks before sharing reads and two afterward. Each revision check can make several requests. The reduction depends on selector overlap.
+
+A typical poll reads the PR and four sources per SHA, plus environment status calls. Large histories, multiple observers and repeated polling consume [API quota](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Use a longer pause and a smaller selection when necessary. If access is denied, resolve the missing read or stop. The observer has no need for a credential with deployment authority.
 
 ## What the evidence means
 
@@ -88,7 +92,7 @@ It should show a gate waiting on `1111111111` and deployment success on `2222222
 | `ci` | `name` of the check, positive integer `attempt`, `state` |
 | `deploy` | `name` of the environment, positive integer `attempt`, `state` |
 
-Use UTC ISO 8601 timestamps or explicit offsets. Keep one repository per file and the full lowercase SHA. Use a stable check name per provider. States are `pending`, `running`, `waiting`, `success`, `failure`, `cancelled`, `skipped`, `inactive` or `unknown`. Highest attempt wins, then the newest time. Conflicting duplicate states at the same attempt and time stop the import. Write a complete temporary file and rename it into place. Rotate at 5 MB or 100 offline pushes.
+Use UTC ISO 8601 timestamps or explicit offsets. Keep one repository per file and the full lowercase SHA. Use a stable check name per provider. States are `pending`, `running`, `waiting`, `success`, `failure`, `cancelled`, `skipped`, `inactive` or `unknown`. Use positive integer attempts smaller than 2⁵³. Highest attempt wins, then the newest time. Conflicting duplicate states at the same attempt and time stop the import. Every offline receipt must follow its own push, even when a later attempt supersedes it. Use a regular file without a symbolic link. Write a complete temporary file and rename it into place. Rotate at 5 MB or 100 offline pushes.
 
 For a live GitHub PR whose external CI is missing from GitHub, use `--repo OWNER/REPO --pr 42 --feed reports/ci.local.jsonl`. Supply CI or deployment lines only, without `push_id`. Bind post-merge evidence to the actual release SHA. Keep the supplement scoped to monitored commits. Unmatched receipts raise a warning. Two sources claiming the same target result in **Incomplete**. Pick one authoritative target feed.
 

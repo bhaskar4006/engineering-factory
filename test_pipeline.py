@@ -118,6 +118,57 @@ class Lifecycle(unittest.TestCase):
         self.poll(branches=["fix"], workers=2)
         self.assertEqual(len(self.snap["changes"]), 2)
 
+    def test_overlapping_selectors_share_only_current_round_reads(self):
+        self.src.lineage = [12]
+        self.end["deployments"] = [row()]
+        selectors = dict(branches=["fix"], shas=[HEAD], prs=[12], workers=3)
+        with patch.object(self.src, "inspect_sha", wraps=self.src.inspect_sha) as inspected, \
+                patch.object(self.src, "associated", wraps=self.src.associated) as linked, \
+                patch.object(self.src, "pr", wraps=self.src.pr) as fetched:
+            self.poll(**selectors)
+            self.assertEqual(len({r["key"] for r in self.snap["changes"]}), 3)
+            self.assertEqual({r["status"] for r in self.snap["changes"]}, {"Deployed"})
+            self.assertEqual((inspected.call_count, linked.call_count, fetched.call_count), (2, 1, 1))
+            self.end["deployments"] = [row("failure")]
+            self.poll(**selectors)
+            self.assertEqual({r["status"] for r in self.snap["changes"]}, {"Failed"})
+            self.assertEqual((inspected.call_count, fetched.call_count), (4, 2))
+
+    def test_independent_push_windows_share_reads_without_starving_other_revision(self):
+        self.src.events = [head(event="second", minute=20), head(event="first", minute=2),
+                           head(OTHER, event="other", minute=1)]
+        calls = []
+        barrier = threading.Barrier(2, timeout=5)
+        def inspect(repo, sha):
+            calls.append(sha)
+            barrier.wait()
+            if sha == OTHER:
+                return p.empty()
+            return dict(p.empty(), deployments=[row(minute=25, created=when(18))])
+        self.src.inspect_sha = inspect
+        self.poll(branches=["fix"], workers=2)
+        self.assertCountEqual(calls, [HEAD, OTHER])
+        self.assertEqual({r["event_id"]: r["status"] for r in self.snap["changes"]},
+                         {"first": "Deployed", "second": "No evidence", "other": "No evidence"})
+
+    def test_read_error_shared_for_one_poll_then_retried_once(self):
+        with patch.object(self.src, "inspect_sha", side_effect=[TimeoutError("PRIVATE"),
+                          dict(p.empty(), deployments=[row()])]) as reads:
+            self.poll(branches=["fix"], shas=[HEAD])
+            self.assertEqual(reads.call_count, 1)
+            self.assertEqual([r["status"] for r in self.snap["changes"]], ["Incomplete"] * 2)
+            self.assertNotIn("PRIVATE", json.dumps(self.snap))
+            self.poll(branches=["fix"], shas=[HEAD])
+            self.assertEqual(reads.call_count, 2)
+            self.assertEqual([r["status"] for r in self.snap["changes"]], ["Deployed"] * 2)
+
+    def test_automatic_pr_lookup_is_shared_across_multiple_pushes(self):
+        self.src.events = [head(event="y", minute=4), head(event="x", minute=3)]
+        self.src.lineage = [3]
+        with patch.object(self.src, "pr", wraps=self.src.pr) as fetched:
+            self.poll()
+            fetched.assert_called_once_with(REPO, 3)
+
     def test_merged_pr_uses_exact_new_revision(self):
         self.start["deployments"] = [row()]
         self.src.review = pr(merged=False)
@@ -268,6 +319,14 @@ class Receipts(unittest.TestCase):
     def test_conflict_is_rejected_even_out_of_order(self):
         self.write(self.push, dict(self.event, attempt=2), self.event, dict(self.event, state="failure"))
         with self.assertRaisesRegex(ValueError, "Conflicting"):
+            self.outcome()
+
+    def test_earlier_invalid_receipt_cannot_hide_under_newer_success(self):
+        self.write(dict(self.event, time=when(0)), dict(self.event, attempt=2), self.push)
+        with self.assertRaisesRegex(ValueError, "predates"):
+            self.outcome()
+        self.write(self.push, dict(self.event, attempt=2**53))
+        with self.assertRaises(ValueError):
             self.outcome()
 
     def test_repeated_offline_pushes_need_ids(self):
