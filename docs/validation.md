@@ -40,6 +40,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Existing tests | [Go 1.25.14 and a TypeScript client](../examples/welcome/README.md) with Node 24.22.3. The [JUnit comparison](junit.md) caught the 2/3 pass swap and recognized the 3/3 repair in real Node, pytest and JUnit Jupiter reports. | Confirm runner status, test inventory and assertions. A missing test in both reports is invisible. |
 | Human review | The pinned greeter passed two of four visible examples before the change and all four after it. The manual policy exercise reached `AUTHOR_ELIGIBLE`. Tests include invalid and stale evidence, changed types and missing approvals. | Trust in the operator and CI, real policy, behavioral correctness, human authorization and rollback. |
 | Build to draft | Two concurrent factory builds plus a design-gated build used the real CLI and Docker with local simulated provider and GitHub responses. The checks covered usage recording, both reviews, the draft request and the resulting tracking command. | Live access, model decisions, branch permissions, Actions triggered on push and human approval. |
+| [Interrupted writes](runbook.md#if-draft-creation-loses-its-connection) | A 44-case response matrix checked missing or mismatched identities and a valid draft. Six disposable Git trials exercised lost replies, wrong replies, an existing branch and normal completion. The tool sent each write at most once. | Verify GitHub state after an interruption. A missing response cannot prove a write failed. |
 | Herdr 0.9.5 on Linux | A disposable local session opened five tabs for two synthetic worktrees. Two suites ran concurrently. Repeating the request reused the verified workspace. An overlapping task in a separate manifest was refused and changes to a worktree prevented reopening. | Your shell startup scripts, local session and machine configuration. |
 | Delivery tracker | Live read-only observations of a GitHub Pages success, a merged PR with no corresponding release record and pushes without CI. Synthetic tests cover stale results, failures, retries, competing reports, repeated revisions and incomplete evidence. Overlapping selectors shared one lookup per revision per observation. | Your deployment provider, artifacts, rollout stages, alert thresholds and customer journey. |
 | Browser | Checked filters, pinned tabs, reload behavior and narrow screens. Synthetic examples were served on loopback where local file URLs were restricted. | Your browser's treatment of downloaded HTML and your data-sharing rules. |
@@ -47,6 +48,12 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Research | [Forty distinct scheduling policies](iterations.md), holdout checks and a [controlled comparison](comparison.md) of two local test harnesses. | Effects on your real costs, waiting time, quality and delivery outcomes. |
 
 No live paid model, remote issue creation, PR publication, merge or deployment was needed for these checks. A local result cannot authorize a release.
+
+### Follow one candidate across the handoffs
+
+A local rehearsal used a real Git repository, the Claude Code CLI with fixed replies, Docker checks and a simulated GitHub API. Changed issue text invalidated the first approval before any write. Restoring the approved inputs produced a draft on its own branch. A separate test step constructed a two-parent merge commit with the same tree and a different SHA.
+
+The tracker followed that PR across 17 observations and a final retirement. A production success for the PR head was insufficient for the merge commit. A staging success for the merge left production awaiting its own evidence. Missing responses led to **Incomplete**. A confirmed deployment allowed a separate service check. After retirement, the prior success could no longer support a new check.
 
 ## Teach by reproducing failure
 

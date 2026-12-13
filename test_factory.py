@@ -1,7 +1,9 @@
 """Offline contract tests for the builder, independent decisions and publishing gates."""
 import base64
+import copy
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch, MagicMock
@@ -19,6 +21,13 @@ class Harness(unittest.TestCase):
         self.repo = {"full_name": self.cfg["repo"], "private": True}
         self.branch = {"commit": {"sha": "base", "commit": {"tree": {"sha": "old"}}}}
         self.writes = []
+        self.commit = "c" * 40
+        branch = "factory/issue-1"
+        self.ref = dict(ref="refs/heads/" + branch, object=dict(type="commit", sha=self.commit))
+        self.draft = dict(number=31, draft=True, state="open",
+                          head=dict(repo=self.repo, ref=branch, sha=self.commit),
+                          base=dict(repo=self.repo, ref=self.cfg["base"], sha="base"),
+                          html_url="https://github.com/" + self.cfg["repo"] + "/pull/31")
         self.folder = tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
         self.out = Path(self.folder.name) / "run"
@@ -32,9 +41,8 @@ class Harness(unittest.TestCase):
         self.assertEqual(repo, self.cfg["repo"])
         if data:
             self.writes.append((route, data))
-            return {"/git/trees": {"sha": "new"}, "/git/commits": {"sha": "commit"},
-                    "/git/refs": {}, "/pulls": {"draft": True, "head": {"sha": "commit"},
-                    "base": {"sha": "base"}, "html_url": "draft-url"}}[route]
+            return {"/git/trees": {"sha": "b" * 40}, "/git/commits": {"sha": self.commit},
+                    "/git/refs": self.ref, "/pulls": self.draft}[route]
         if route.startswith("/git/blobs/"):
             body = self.files[route.removeprefix("/git/blobs/")]
             return {"encoding": "base64", "content": base64.b64encode(body.encode()).decode()}
@@ -61,7 +69,7 @@ class Harness(unittest.TestCase):
 
     def test_draft_contract(self):
         ev = self.evidence()
-        self.assertEqual(self.publish(ev), "draft-url")
+        self.assertEqual(self.publish(ev), self.draft["html_url"])
         self.assertEqual([r for r, _ in self.writes],
                          ["/git/trees", "/git/commits", "/git/refs", "/pulls"])
         self.assertEqual(self.writes[0][1]["base_tree"], "old")
@@ -69,6 +77,67 @@ class Harness(unittest.TestCase):
         self.assertEqual(self.writes[2][1]["ref"], "refs/heads/factory/issue-1")
         self.assertTrue(self.writes[3][1]["draft"])
         self.assertNotIn(f.FIX, self.writes[3][1]["body"])
+
+    def test_ambiguous_writes_stop_once_and_report_only_safe_recovery_details(self):
+        ev = self.evidence()
+        for route in ("/git/refs", "/pulls"):
+            for response in (subprocess.TimeoutExpired(["gh"], 60), f.Stop("sensitive error"),
+                             KeyboardInterrupt(), None, {}):
+                self.writes.clear()
+                def interrupted(repo, path, data=None):
+                    result = self.api(repo, path, data)
+                    if path != route:
+                        return result
+                    if isinstance(response, BaseException):
+                        raise response
+                    return response
+                with self.subTest(route=route, response=response), patch.object(f, "api", interrupted):
+                    with self.assertRaises(f.Stop) as stopped:
+                        self.publish(ev)
+                    msg = str(stopped.exception)
+                    for term in (self.cfg["repo"], "factory/issue-1", self.commit, "before retrying"):
+                        self.assertIn(term, msg)
+                    self.assertNotIn("sensitive error", msg)
+                    self.assertEqual([r for r, _ in self.writes],
+                                     ["/git/trees", "/git/commits", "/git/refs"]
+                                     + (["/pulls"] if route == "/pulls" else []))
+
+    def test_no_pr_request_after_mismatched_ref_or_commit(self):
+        ev = self.evidence()
+        original = self.ref
+        for wrong in (dict(ref="refs/heads/main"),
+                      dict(object=dict(type="tag", sha=self.commit)),
+                      dict(object=dict(type="commit", sha="a" * 40))):
+            self.writes.clear()
+            self.ref = original | wrong
+            with self.assertRaisesRegex(f.Stop, "No PR requested"):
+                self.publish(ev)
+            self.assertEqual(self.writes[-1][0], "/git/refs")
+        self.writes.clear()
+        self.commit = "0" * 40
+        with self.assertRaisesRegex(f.Stop, "No branch requested"):
+            self.publish(ev)
+        self.assertEqual(self.writes[-1][0], "/git/commits")
+
+    def test_only_exact_draft_and_canonical_link_can_start_tracking(self):
+        ev = self.evidence()
+        good = self.draft
+        for key, bad in (("head.sha", "a" * 40), ("base.sha", "changed"),
+                         ("head.ref", "other"), ("base.ref", "staging"),
+                         ("head.repo", dict(full_name="other/private")),
+                         ("base.repo", dict(full_name="other/private")),
+                         ("number", True), ("number", 33), ("draft", "false"),
+                         ("state", "closed"), ("draft", False),
+                         ("html_url", "https://other.invalid/sensitive"),
+                         ("html_url", good["html_url"] + "/files")):
+            self.draft = copy.deepcopy(good)
+            self.writes.clear()
+            parent, _, field = key.rpartition(".")
+            (self.draft[parent] if parent else self.draft)[field] = bad
+            with self.subTest(key=key), self.assertRaisesRegex(f.Stop, "Draft creation unconfirmed") as error:
+                self.publish(ev)
+            self.assertNotIn("sensitive", str(error.exception))
+            self.assertEqual(self.writes[-1][0], "/pulls")
 
     def test_drift_and_stale_approvals(self):
         ev = self.evidence()

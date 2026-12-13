@@ -397,6 +397,33 @@ def assemble(cfg, snap, changes, folder, demo=False, host=False, reserved=False,
     return evidence
 
 
+_UNCONFIRMED_WRITE = (Stop, OSError, ValueError, TypeError, AttributeError, KeyError,
+                      subprocess.SubprocessError, RecursionError, KeyboardInterrupt)
+
+
+def _new_object(repo, route, data):
+    sha = api(repo, route, data)["sha"]
+    require(isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) and sha != "0" * 40,
+            "Missing Git object identity. No branch requested.")
+    return sha
+
+
+def _confirm_draft(pr, cfg, branch, base, commit):
+    """Only a draft for the exact two refs in this repository is a success."""
+    repo = cfg["repo"]
+    number = pr["number"]
+    require(pr["draft"] is True and pr["state"] == "open" and type(number) is int and number > 0,
+            "Expected an open draft")
+    for side, ref, sha in (("head", branch, commit), ("base", cfg["base"], base)):
+        item = pr[side]
+        require(item["repo"]["full_name"].lower() == repo.lower()
+                and item["ref"] == ref and item["sha"] == sha, "Unexpected pull request identity")
+    url = pr["html_url"]
+    require(re.fullmatch(r"https://github\.com/(?i:" + re.escape(repo) + r")/pull/" + str(number), url),
+            "Unexpected pull request link")
+    return url
+
+
 def publish(cfg, evidence, approval, inspected_diff):
     require(digest(evidence) == approval and evidence["mode"] == "live",
             "Evidence approval mismatch or demo run")
@@ -420,11 +447,20 @@ def publish(cfg, evidence, approval, inspected_diff):
     owner = repo.split("/")[0]
     require(not api(repo, f"/pulls?state=open&head={owner}:{branch}"), "Existing draft or PR")
     entries = [dict(path=n, mode="100644", type="blob", content=v) for n, v in changes.items()]
-    tree = api(repo, "/git/trees", {"base_tree": snap["tree"], "tree": entries})["sha"]
+    tree = _new_object(repo, "/git/trees", {"base_tree": snap["tree"], "tree": entries})
     title = f"Factory change for #{number}"
-    commit = api(repo, "/git/commits", dict(tree=tree, parents=[snap["base"]], message=title))["sha"]
+    commit = _new_object(repo, "/git/commits", dict(tree=tree, parents=[snap["base"]], message=title))
     require(digest(snapshot(cfg, number)) == evidence["snapshot"], "Inputs moved before branch creation")
-    api(repo, "/git/refs", dict(ref="refs/heads/" + branch, sha=commit))
+    ref = "refs/heads/" + branch
+    recovery = f"Check {repo} branch {branch} against {commit} and inspect existing PRs before retrying."
+    # A lost response can follow a successful write. Never retry implicitly or
+    # issue the next write until the server confirms the expected identity.
+    try:
+        ack = api(repo, "/git/refs", dict(ref=ref, sha=commit))
+        require(ack["ref"] == ref and ack["object"]["type"] == "commit"
+                and ack["object"]["sha"] == commit, "Unexpected branch identity")
+    except _UNCONFIRMED_WRITE:
+        raise Stop("Branch creation unconfirmed. No PR requested. " + recovery) from None
     body = (f"Refs #{number}\n\nBase `{snap['base']}` • Candidate `{commit}`\n\n"
             f"Evidence SHA-256 `{approval}`\n\nRegression green on both. Acceptance red → green. "
             "Two separate model reviews passed. Human review required.\n\n"
@@ -433,10 +469,9 @@ def publish(cfg, evidence, approval, inspected_diff):
             "- [ ] Service owner approves release and closes issue after verification")
     try:
         pr = api(repo, "/pulls", dict(head=branch, base=cfg["base"], title=title, body=body, draft=True))
-    except Exception as e:
-        raise Stop(f"Branch {branch} created at {commit}. Check GitHub before retrying draft creation.") from e
-    require(pr["draft"] and pr["head"]["sha"] == commit and pr["base"]["sha"] == snap["base"], "Inspect remote PR head before continuing")
-    return pr["html_url"]
+        return _confirm_draft(pr, cfg, branch, snap["base"], commit)
+    except _UNCONFIRMED_WRITE:
+        raise Stop("Branch created. Draft creation unconfirmed. " + recovery) from None
 
 
 def main():

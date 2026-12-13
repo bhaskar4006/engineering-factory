@@ -97,6 +97,27 @@ python3 factory.py --policy pilot.local.json draft "$OUT" --approve 'EVIDENCE_SH
 
 Compare the PR head and base with the reported evidence and resulting commit. The local check and remote write are separate operations. Revalidate at merge time, especially after a rebase.
 
+### If draft creation loses its connection
+
+**Stop before retrying.** A request can succeed while its response is lost. The factory checks the branch name and commit returned by GitHub before it requests a draft. It then verifies the open draft, its number, both repositories, branches, revisions and the returned link. These checks use the responses already received.
+
+An unconfirmed write reports the expected repository, branch and candidate SHA. Use the approved destination and issue number. The following commands only read GitHub.
+
+```sh
+ISSUE=1  # Replace with the approved issue number
+BRANCH="factory/issue-$ISSUE"
+gh api --hostname github.com --method GET "repos/$TARGET/git/ref/heads/$BRANCH" \
+  --jq '{ref, commit: .object.sha}'
+gh pr list --repo "github.com/$TARGET" --state all --head "$BRANCH" \
+  --json number,state,isDraft,headRefOid,baseRefName,url
+```
+
+- **Branch creation unconfirmed** means this invocation made no PR request. A branch may already exist. If its commit differs, leave the branch untouched and consult its owner.
+- **Draft creation unconfirmed** means GitHub confirmed the branch. Look for an existing PR before considering another write. Check the same-repository head, exact revision, base and current review state. A closed or merged PR also needs investigation.
+- **Missing or inaccessible results** leave the outcome unknown. Check access, pagination, the GitHub page and any triggered CI before deciding how to recover. If the process died before reporting a commit, compare against the approved diff and base. Never infer identity from the branch name alone.
+
+The tool performs no automatic retry, cleanup, deletion or force-push. If the right draft exists, resume [delivery tracking](#follow-the-draft-through-delivery). Otherwise follow the recovery table below with a maintainer.
+
 ## Adapt to a real project
 
 1. In an approved **private location**, copy the policy and checks. Map one user journey to an existing small Python module. Choose the fewest context files. Use slash-separated paths from the repository root. The working directory must be a named subdirectory. The runner only receives listed files. It cannot download missing dependencies. Build a reviewed image with required dependencies and a Python entrypoint, then pin its digest.
