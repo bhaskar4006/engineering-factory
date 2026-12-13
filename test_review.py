@@ -219,6 +219,60 @@ class ChangeRisk(unittest.TestCase):
                      "b"*40 + " run 28 failed", "0"*40 + " job 12"):
             self.assertIn("ci", self.route(ci="passed", ci_evidence=note)["topics"])
 
+    def test_identity_includes_case_whitespace_and_compatibility_normalization(self):
+        for variant in ("SAMPLE WRITER", "Sample   Writer", "Ｓａｍｐｌｅ Writer"):
+            d = self.design | dict(owner="Sample Writer", reviewer=variant)
+            with self.subTest(name=variant):
+                self.assertIn("scope", r.analyze(self.policy, d, self.orig, {f.SAMPLE: f.FIX})[1])
+                with self.assertRaisesRegex(f.Stop, "separate"):
+                    agent.validate_design(d)
+        p = self.policy | dict(maintainer="Service   Maintainer")
+        self.assertIn("scope", r.analyze(p, self.design, self.orig, {f.SAMPLE: f.FIX})[1])
+
+    def test_contextual_terms_including_program_identifiers(self):
+        routine = ("book author", "wall clock", "code block", "accessibility guide", "author display",
+                   "clockwise chart", "spelling guide", "wall poster", "glossary", "welcome page", "game caption")
+        specialist = ("payroll slip", "credit card statement", "medical record", "patient file", "bank balance",
+                      "tax return", "salary statement", "identity verification", "access control", "payment receipt",
+                      "billing page", "private token", "story role", "OAuthToken", "refreshAccessToken", "db_migrations",
+                      "authentication", "authorization", "service-account", "userPermissions", "HTTPClient")
+        for word in routine + specialist:
+            with self.subTest(context=word):
+                d = self.design | dict(goal=f"Show the greeting in a {word}.")
+                topics = r.analyze(self.policy, d, self.orig, {f.SAMPLE: f.FIX})[1]
+                self.assertEqual("risk" in topics, word in specialist)
+        self.assertIn("risk", self.route(contract="The trial passes for names in a payroll report.")["topics"])
+
+    def test_only_real_leading_literal_documentation_is_ignored(self):
+        doc = '"""Show the guest name for a blank string."""\n'
+        source = doc + f.FIX.replace("    if not", "    " + doc + "    if not")
+        self.assertEqual(set(), r.analyze(self.policy, self.design, self.orig, {f.SAMPLE: source})[1])
+        for changed in (doc + source, f.FIX + doc, source.replace(doc, 'f"discard"\n'),
+                        source.replace("    if not", "    1\n    if not")):
+            self.assertFalse(r.shape(changed, self.design["cases"])[3])
+        self.assertIn("risk", r.analyze(self.policy, self.design, self.orig,
+                                        {f.SAMPLE: source.replace("guest", "patient")})[1])
+
+    def test_new_literal_exception_needs_a_direct_example(self):
+        for literal in ("Anonymous", "-", "an untested label"):
+            code = f.FIX.replace("not name.strip()", f"not name.strip() or name == {literal!r}")
+            self.assertIn("examples", r.analyze(self.policy, self.design, self.orig, {f.SAMPLE: code})[1])
+            self.assertFalse(r.uncovered_comparison(code, code, self.design["cases"]))
+        for expr in ("name == ''", "'' == name", "name != 'Ada'"):
+            known = f.FIX.replace("not name.strip()", expr)
+            self.assertFalse(r.uncovered_comparison(f.FIX, known, self.design["cases"]))
+        code = 'def show(a: str, b: str) -> bool:\n    return b == "A"\n'
+        self.assertTrue(r.uncovered_comparison(f.FIX, code, [dict(args=["A", "B"])]))
+        self.assertTrue(r.uncovered_comparison(f.FIX, code.replace('b == "A"', 'b == 1'), [dict(args=["A", True])]))
+
+    def test_contradictory_claims_go_to_a_peer(self):
+        self.assertIn("behavior", self.route(contract="I did not run any of the tests.")["topics"])
+        self.assertIn("scope", self.route(alternative="I did not consider any other options.")["topics"])
+        cost = "O(1) time to format the full name. O(1) space including the entire output string."
+        self.assertIn("cost", self.route(complexity=cost)["topics"])
+        cost = "O(n) time to format the full name. O(1) space excluding input and output."
+        self.assertNotIn("cost", self.route(complexity=cost)["topics"])
+
     def test_unexercised_bad_return_branches(self):
         for result in ("", " False", " 7", " name.isspace()", " name if name else True", " str",
                        " name and 3", " name == 'x'", " None"):

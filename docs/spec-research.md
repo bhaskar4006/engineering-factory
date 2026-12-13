@@ -16,7 +16,7 @@ Use the dependency order and limit the batch. Have the engineer check facts agai
 | R2. All other names retain their original spacing | Check that `" Ada "` keeps both spaces. A blanket trim would violate R2. |
 | R3. Formatting has no storage side effects | In a service with persistence, assert no write occurs. Keep missing fields and nulls explicitly undecided until the API owner defines them. |
 
-The [local comparison](comparison.md) illustrates why the counterexample matters. Stronger acceptance checks caught six deliberately faulty changes in both runners. This small synthetic exercise measures those checks, with no evidence about relative model quality.
+The [local comparison](comparison.md) illustrates why the counterexample matters. Stronger acceptance checks caught eight deliberately faulty changes in both runners. This small synthetic exercise measures those checks, with no evidence about relative model quality.
 
 ## Pick one durable specification
 

@@ -25,7 +25,7 @@ for value in ["Ada", "Renée", "A B", "  Ada  "]:
 print("PASS: guest fallback and nonblank names")
 '''
 
-# The first two obey the contract. The other six are deliberate regressions.
+# The first two obey the contract. The other eight are deliberate regressions.
 CASES = {
     "strip-fallback": 'name if name.strip() else "Guest"',
     "isspace-fallback": '"Guest" if not name or name.isspace() else name',
@@ -35,6 +35,8 @@ CASES = {
     "ASCII-only": r'name if name.strip(" \t\n\r\f\v") else "Guest"',
     "constant": '"Guest"',
     "limited-Unicode": r'name if name.strip(" \t\n\r\f\v\u2003") else "Guest"',
+    "sentinel-anonymous": 'name if name.strip() and name != "Anonymous" else "Guest"',
+    "sentinel-dash": 'name if name.strip() and name != "-" else "Guest"',
 }
 
 
@@ -78,7 +80,9 @@ def pilot(cfg, base, candidate):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("upstream", type=Path, help="Path to a pinned AI Software Factory checkout")
-    parser.add_argument("--previous", action="store_true", help="Replay the original acceptance script")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--unicode-only", action="store_true", help="Replay the second acceptance script")
+    variants.add_argument("--previous", action="store_true", help="Replay the original acceptance script")
     args = parser.parse_args()
     ci = (args.upstream / "template/harness/ci.py").read_bytes()
     if sha256(ci).hexdigest() != CI_SHA:
@@ -86,6 +90,11 @@ def main():
     cfg = factory.policy(ROOT / "pilot.json")
     if args.previous:
         cfg["probe"] = PREVIOUS
+    elif args.unicode_only:
+        data = Path(__file__).with_name("unicode-probe.txt").read_bytes()
+        if sha256(data).hexdigest() != "7e33382ae395a0991c406d6019ca6ee866a26f4d078c78445fc1f4526468d4a0":
+            raise SystemExit("Unexpected contents for the historical Unicode probe.")
+        cfg["probe"] = data.decode("utf8")
     base = {n: (ROOT / n).read_text(encoding="utf-8") for n in cfg["files"]}
     print("Acceptance SHA-256", sha256(cfg["probe"].encode()).hexdigest())
     print(f"{'candidate':21} {'unit':8} {'unit+probe':13} pilot")
@@ -100,10 +109,14 @@ def main():
         results.append((a, b, c))
     for i, column in enumerate(zip(*results)):
         print(("unit", "unit+probe", "pilot")[i], "valid accepted", column[:2].count("pass"),
-              "of 2, faults stopped", column[2:].count("stop"), "of 6")
-    # Keep new runs honest. The documented original probe has one known miss.
-    expected = ("pass", "pass", "stop", "stop", "stop", "stop", "stop",
-                "pass" if args.previous else "stop")
+              "of 2, faults stopped", column[2:].count("stop"), "of", len(CASES) - 2)
+    # Historical checks intentionally miss selected faults. Require the exact verdict per row.
+    allowed = {"strip-fallback", "isspace-fallback"}
+    if args.previous:
+        allowed.add("limited-Unicode")
+    if args.previous or args.unicode_only:
+        allowed.update(("sentinel-anonymous", "sentinel-dash"))
+    expected = ["pass" if case in allowed else "stop" for case in CASES]
     controls = ["stop" if case == "constant" else "pass" for case in CASES]
     if results != list(zip(controls, expected, expected, strict=True)):
         raise SystemExit("Unexpected result. Inspect the table before accepting a change.")

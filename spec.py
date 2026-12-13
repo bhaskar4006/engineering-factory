@@ -116,7 +116,7 @@ def review(spec, design, loaded):
         questions.append("Remove stale consumer references after inspecting the current graph.")
     reviewer = spec["reviewed_by"]
     if not (answered(reviewer) and design.get("status") == "approved" and reviewer == design.get("reviewer")
-            and reviewer.strip().casefold() != str(design.get("owner")).strip().casefold()):
+            and agent.identity(reviewer) != agent.identity(str(design.get("owner")))):
         questions.append("Has a distinct human reviewer accepted this design and the recorded answers?")
     if not questions:
         try:

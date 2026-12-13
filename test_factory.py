@@ -97,6 +97,12 @@ class Harness(unittest.TestCase):
         with self.assertRaisesRegex(f.Stop, "changed nonblank"):
             f.verify(self.cfg, self.snap, {f.SAMPLE: bad}, True)
 
+    def test_missing_value_labels_and_padded_names_are_literal(self):
+        for value in ("Anonymous", "-", "Unknown", "N/A", "\u00a0李\u00a0", "e\u0301"):
+            bad = f.FIX.replace("not name.strip()", f"not name.strip() or name == {value!r}")
+            with self.subTest(name=value), self.assertRaisesRegex(f.Stop, "changed nonblank"):
+                f.verify(self.cfg, self.snap, {f.SAMPLE: bad}, True)
+
     def test_no_tests(self):
         with patch.object(f, "run_check", return_value=(0, "Ran 0 tests in 0s")):
             with self.assertRaisesRegex(f.Stop, "No positive"):

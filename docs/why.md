@@ -17,7 +17,7 @@ The useful design choices below combine existing techniques. They make no claim 
 
 ## What the tests changed
 
-- **Stronger tests beat a bigger claim.** The [controlled Archon comparison](comparison.md) initially missed a nonbreaking space. After revising the check, both runners rejected all six deliberately faulty implementations. A managed agent platform may suit you better if queue orchestration is the bottleneck.
+- **Stronger tests beat a bigger claim.** The [controlled Archon comparison](comparison.md) initially missed a nonbreaking space. A later critique caught two more omissions involving real names that looked like placeholders. With the same improved test, both runners rejected all eight faulty implementations. A managed agent platform may suit you better if queue orchestration is the bottleneck.
 - **The fastest candidate can be wrong for tomorrow.** In the [40-trial experiment](iterations.md), a correction helped when estimates excluded startup cost. The median got 5.08% worse when estimates became accurate. The baseline remains the default.
 - **Parallelism has a cost.** The [local Docker trial](../benchmarks/README.md) showed a 25.5% median reduction across 40 matched pairs. Eight pairs slowed down. Opt into two workers where capacity allows.
 - **A passing pilot still has limits.** The automated code-writing path is for constrained Python changes. Live model behavior, communication overhead, production reliability and financial return require a trial with your own services. Fresh model contexts can share blind spots. Keep mandatory project review, ownership and release procedures.

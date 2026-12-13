@@ -4,7 +4,7 @@ On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pa
 
 ## Reproduce the analysis
 
-From the factory root, check the [raw timings](local-checks.csv) without starting Docker.
+The first run used commit [820693e](https://github.com/bhaskar4006/engineering-factory/commit/820693e099e6a4c2820d12339cdeac5ae273d255) with the second Unicode acceptance check. From the factory root, check the [raw timings](local-checks.csv) without starting Docker.
 
 ```sh
 python3 benchmarks/summarize.py benchmarks/local-checks.csv

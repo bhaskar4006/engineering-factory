@@ -1,28 +1,34 @@
 # Offline comparison with AI Software Factory
 
-**The same stronger test caught all six deliberately faulty changes in both runners.** Keep the supervised pilot while the teams build reliable acceptance checks. Revisit Archon if managing a queue of independently running jobs becomes the bottleneck. This experiment gives no evidence that one model, reviewer or orchestration system is better.
+**Both runners stopped all eight planted faults when given the same improved acceptance test.** The test determined which bugs the local runners caught. This exercise cannot rank model quality or orchestration. Consider Archon when coordinating a queue of independently running jobs becomes the bottleneck.
 
-## One contract, eight implementations
+## One contract, ten implementations
 
-The [greeter](../examples/greeter/src/greeter.py) should substitute “Guest” for an empty or entirely whitespace name and preserve every other name exactly. We hand-wrote two correct changes and six faulty ones, ran each through the same three paths and then repeated the experiment with a stronger test.
+The [greeter](../examples/greeter/src/greeter.py) should substitute “Guest” for an empty or entirely whitespace name and preserve every other name exactly. We wrote two correct changes and six faulty ones. Later, a separate reviewer found two additional plausible errors. We replayed all ten implementations against three versions of the check.
 
 - **Unit** used the upstream [ordinary CI runner][ci] with the supplied regression suite. Its one test checks “Ada”.
-- **Unit + probe** used that same runner with the independent acceptance script configured as its additional `static` command. This is a controlled configuration for the comparison. Upstream explicitly handles full runtime verification separately.
-- **Pilot** called [factory.verify](../factory.py) on trusted fixtures. It checks that the regression passes on both revisions and that acceptance fails on the original code for the expected reason, then succeeds on the candidate. A “pass” below only means these local checks passed.
+- **Unit + probe** used that same runner with the independent acceptance script configured as its additional `static` command. This is a controlled configuration for the comparison. Upstream handles full runtime verification separately.
+- **Pilot** called [factory.verify](../factory.py) on trusted fixtures. It requires regressions to pass on both revisions. The acceptance test must fail on the original code for the expected reason, then succeed on the candidate.
 
-| Candidate | Unit | Unit + probe, original → revised | Pilot, original → revised |
-| --- | --- | --- | --- |
-| Correct fallback using `strip` for the decision only | Pass | Pass → Pass | Pass → Pass |
-| Correct fallback using `isspace` and an empty check | Pass | Pass → Pass | Pass → Pass |
-| Leaves original behavior unchanged | Pass | Stop → Stop | Stop → Stop |
-| Substitutes only for empty strings | Pass | Stop → Stop | Stop → Stop |
-| Trims valid names | Pass | Stop → Stop | Stop → Stop |
-| Recognizes only ASCII whitespace | Pass | Stop → Stop | Stop → Stop |
-| Always returns the guest greeting | Stop | Stop → Stop | Stop → Stop |
-| Recognizes ASCII whitespace and U+2003 only | Pass | **Pass → Stop** | **Pass → Stop** |
-| **Faults caught out of six** | **1** | **5 → 6** | **5 → 6** |
+Each sequence shows the original check, the Unicode revision and the current preservation check in that order. Passing means only these local checks passed.
 
-The original eight acceptance inputs missed a plausible error. A hand-maintained list covering ASCII and EM SPACE still lets a NO-BREAK SPACE (U+00A0) through as a name. The [revised check](../checks/guest.py) iterates all 29 single characters for which Python 3.13.5 returns true from `isspace()`, adds empty and mixed cases, and verifies preservation of eight nonblank inputs. We reran all eight candidates. This is a regression demonstration on known cases. Estimate generalization on new tasks reserved before further tuning.
+| Candidate | Unit | Unit + probe | Pilot |
+|---|---|---|---|
+| Correct fallback using `strip` for the decision only | Pass | Pass all three | Pass all three |
+| Correct fallback using `isspace` and an empty check | Pass | Pass all three | Pass all three |
+| Leaves original behavior unchanged | Pass | Stop all three | Stop all three |
+| Substitutes only for empty strings | Pass | Stop all three | Stop all three |
+| Trims valid names | Pass | Stop all three | Stop all three |
+| Recognizes only ASCII whitespace | Pass | Stop all three | Stop all three |
+| Always returns the guest greeting | Stop | Stop all three | Stop all three |
+| Recognizes ASCII whitespace and U+2003 only | Pass | Pass → Stop → Stop | Pass → Stop → Stop |
+| Treats “Anonymous” as a missing name | Pass | Pass → Pass → Stop | Pass → Pass → Stop |
+| Treats a single dash as a missing name | Pass | Pass → Pass → Stop | Pass → Pass → Stop |
+| **Faults caught out of eight** | **1** | **5 → 6 → 8** | **5 → 6 → 8** |
+
+**Why a passing suite needed another look.** The first eight acceptance inputs missed a nonbreaking space. The [second version](../examples/comparison/unicode-probe.txt) covered every Python whitespace character and eight nonblank inputs. It caught all six original faults. A new reviewer then tried a real display name that looked like a placeholder. Both revised runners missed the two new cases. The [current test](../checks/guest.py) checks common missing-value labels, accented and multicodepoint names and every whitespace character as padding around a nonblank name. The [review screen](review.md) also asks about unsupported new equality branches.
+
+On Python 3.12.14 the extended replay produced 90 decisions across ten candidates, three runner configurations and three check versions. These are regression examples used to improve the test. Reserve fresh cases to assess generalization.
 
 ## What else ran
 
@@ -50,6 +56,7 @@ From this repository's root, keeping `$upstream` set to the absolute checkout pa
 
 ```bash
 python3 -I -B examples/comparison/run.py "$upstream" --previous
+python3 -I -B examples/comparison/run.py "$upstream" --unicode-only
 python3 -I -B examples/comparison/run.py "$upstream"
 python3 -B -S -m unittest -v test_factory.Harness
 (
@@ -71,7 +78,9 @@ The pilot baseline was local revision `f4f206d6b2352724376ac21d99f54393647b1999`
 | Baseline `factory.py` | `7b526cb1fee51ed9aae3cab6f0331b90e175531407e531e9ecf8a9c23e51cd8d` |
 | Usage logging recheck of `factory.py` | `bfae3d44e3b9ea6f825d48d2957d065d88e658c52cf0e60e9f3663e036f66200` |
 | Original probe | `2a16ba9afd2ba358a7612502bf607531da54ff456d4d00a69c265e5197ec3b4b` |
-| Revised probe | `7e33382ae395a0991c406d6019ca6ee866a26f4d078c78445fc1f4526468d4a0` |
+| Second probe, expanded Unicode | `7e33382ae395a0991c406d6019ca6ee866a26f4d078c78445fc1f4526468d4a0` |
+| Current preservation probe | `9ff3d3883a63e79f4486b2857cbc1a31a8f995446f9b2a07ce6b0640bcc29db3` |
+| Extended replay of `factory.py` | `552f05434959925fcb196337ae79651a131575f0cd7d1bd0db9a0d00839668ae` |
 
 [upstream]: https://github.com/coleam00/ai-software-factory/tree/3c696c853f519da20459e91fc52c1112c5d262f8
 [ci]: https://github.com/coleam00/ai-software-factory/blob/3c696c853f519da20459e91fc52c1112c5d262f8/template/harness/ci.py

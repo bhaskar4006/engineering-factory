@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import uuid
+import unicodedata
 from pathlib import Path
 
 import factory as f
@@ -13,6 +14,11 @@ ROOT = Path(__file__).resolve().parent
 DEMO = ROOT / "examples/design.json"
 FIELDS = ("issue status size owner reviewer goal non_goals choice rollback staging one_way_changes "
           "unresolved attempts entrypoint cases").split()
+
+
+def identity(label):
+    """Compare human labels conservatively. This does not authenticate the people."""
+    return " ".join(unicodedata.normalize("NFKC", label).casefold().split())
 
 
 def design(path, cfg):
@@ -34,7 +40,7 @@ def validate_design(d, cfg=None):
                   and value.strip().casefold().rstrip(".?!") not in
                   {"", "-", "tbd", "todo", "unknown", "pending", "n/a", "none", "unassigned",
                    "placeholder", "to be determined", "to be confirmed"}, "Check " + key)
-    f.require(d["owner"].strip().casefold() != d["reviewer"].strip().casefold(), "Name a separate reviewer")
+    f.require(identity(d["owner"]) != identity(d["reviewer"]), "Name a separate reviewer")
     f.require(type(d["attempts"]) is int and 1 <= d["attempts"] <= 3, "Use 1 to 3 attempts")
     entry = d["entrypoint"]
     f.require(isinstance(entry, str) and re.fullmatch(r"src(?:\.[a-zA-Z][a-zA-Z_0-9]*){2,}", entry),

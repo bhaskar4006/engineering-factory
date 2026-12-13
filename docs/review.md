@@ -84,6 +84,12 @@ The narrow syntax accepts a single typed function, a stable signature, simple sc
 
 For the isolated greeter, there is no external call to time out, shared state to order or request latency budget to measure. No service measurement is inferred. A human must confirm those assumptions about usage. If the code sits on a hot path, handles sensitive data or has unknown callers, route it to a peer even when the text looks simple.
 
+## Challenge the routing decision
+
+Try giving the greeter a new exception such as treating “Anonymous” as blank. That input is a valid nonblank name. The four design examples still pass. The [independent check](../checks/guest.py) rejects it. The routing screen separately asks about new equality branches without a matching direct argument example. An example cannot prove every path ran.
+
+The screen compares labels after whitespace, case and Unicode normalization. It recognizes some common sensitive terms in English prose, paths and identifiers. A term such as “author” or “clock” alone should not trigger a referral. “Role” still can. Genuine leading Python docstrings are allowed. The code checks a few explicit contradictions, such as reporting that no tests ran or constant time and space for a full string scan. It cannot understand a service or authenticate a person from text.
+
 ## Questions for the independent engineer
 
 Use the questions that fit the design. Cite evidence or explain why a dimension does not apply. A missing observation stays unknown.

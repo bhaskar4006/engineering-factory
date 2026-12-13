@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sys
 
-from agent import FIELDS
+from agent import FIELDS, identity
 import factory as f
 from release import unique_fields
 
@@ -22,13 +22,23 @@ ANSWERS = dict(contract="", alternative="", complexity="", behavior="unknown", r
 CHECKS = [("base", "regression", 0), ("base", "acceptance", 1),
           ("candidate", "regression", 0), ("candidate", "acceptance", 0)]
 EXIT = {"AUTHOR_ELIGIBLE": 0, "PEER_REVIEW": 1, "BLOCK": 2}
+# These are referral hints, never proof that a scope is safe. Treat identifiers
+# as words so that e.g. book authors and clocks do not match auth and lock.
 SENSITIVE = re.compile(
-    r"auth|acl|access|permission|role|admin|token|session|secret|password|credential|"
-    r"encrypt|decrypt|security|privacy|oauth|payment|billing|invoice|ledger|refund|"
-    r"migrat|schema|database|sql|gateway|deploy|infra|workflow|terraform|"
-    r"socket|network|http|request|thread|async|parallel|lock|worker|queue|retry|timeout|"
-    r"concurr|webhook|cache|subprocess|permissions|sensitive|pii|audit|financial|crypto",
-    re.I)
+    r"(?:auth(?:n|z|entic\w*|oriz\w*|oris\w*)?|acl|access|permission|role|admin\w*|token|session|"
+    r"secret|password|credential|encrypt\w*|decrypt\w*|security|privacy|oauth|jwt|sso|identity|"
+    r"payment|billing|invoice|ledger|refund|financial|bank\w*|payroll|credit|debit|tax|salary|"
+    r"transaction|account|medical|patient|clinical|healthcare|personal|sensitive|pii|audit|crypto\w*|"
+    r"migrat\w*|schema|database|sql|gateway|deploy\w*|infra(?:structure)?|workflow|terraform|"
+    r"socket|network|https?|request|thread\w*|async\w*|parallel\w*|lock(?:ing|ed)?|worker|queue|"
+    r"retr(?:y|ies|ied|ying)|timeout|concurr\w*|webhook|cach(?:e|ing|ed)|subprocess)s?")
+
+
+def sensitive(text):
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
+    return any(SENSITIVE.fullmatch(w) for w in re.findall(r"[^\W\d_]+", identity(words)))
+
+
 TEST_FILE = re.compile(r"(^|/)(tests?|test_[^/]*|[^/]+_test\.py|conftest\.py)(/|$)", re.I)
 UNKNOWN = re.compile(
     r"\b(tbd|todo|unknown|placeholder|n/?a|unsure|unverified|pending|unassigned|unset|"
@@ -278,6 +288,7 @@ PROMPTS = {
     "parallel": "Prove ordering, bounded fan-out and thread safety. Test cancellation, contention and deadlock.",
     "faults": "Exercise exceptions and partial failures. Show timeouts, bounded retries, idempotency and recovery.",
     "cost": "Derive worst-case time and auxiliary space against input size. Compare a simpler alternative.",
+    "examples": "Explain every new special case. Show a test at that boundary and a nearby preserved input.",
     "behavior": "Run the exact design cases. Show the original failure, preserved behavior and a counterexample.",
     "ci": "Check required CI on the exact revision. Inspect flaky checks and unrelated regressions.",
     "trust": "Have a peer verify provenance using the protected policy and original runner artifacts.",
@@ -294,7 +305,10 @@ def shape(source, cases):
     def depth(node):
         return int(isinstance(node, BRANCH)) + max((depth(c) for c in ast.iter_child_nodes(node)), default=0)
 
-    fn = tree.body[0] if len(tree.body) == 1 and isinstance(tree.body[0], ast.FunctionDef) else None
+    # A genuine leading literal is documentation. A later expression is still unsupported.
+    docs = {tree.body[0]} if ast.get_docstring(tree) is not None else set()
+    body = tree.body[len(docs):]
+    fn = body[0] if len(body) == 1 and isinstance(body[0], ast.FunctionDef) else None
     pure = False
     signature = None
     if fn and not fn.decorator_list and isinstance(fn.returns, ast.Name):
@@ -313,7 +327,9 @@ def shape(source, cases):
         methods = {n.func for n in nodes if isinstance(n, ast.Call)}
         annotations = {fn.returns, *(arg.annotation for arg in args.args)}
         # A single typed local, defined before use, can make a fallback easier to read.
-        first = fn.body[0]
+        if ast.get_docstring(fn) is not None:
+            docs.add(fn.body[0])
+        first = fn.body[1] if len(fn.body) > 1 and fn.body[0] in docs else fn.body[0]
         local = None
         if (isinstance(first, ast.Assign) and len(first.targets) == 1
                 and isinstance(first.targets[0], ast.Name) and first.targets[0].id not in simple | set(types)
@@ -323,6 +339,8 @@ def shape(source, cases):
                 local = first
                 types[first.targets[0].id] = inferred
         for n in nodes:
+            if n in docs:
+                continue
             if not isinstance(n, PURE) or isinstance(n, ast.FunctionDef) and n is not fn:
                 pure = False
             if isinstance(n, ast.Name) and n.id not in types and n not in annotations:
@@ -369,6 +387,30 @@ def output_type(expr, types):
     return None
 
 
+def uncovered_comparison(before, after, cases):
+    """New equality branches need a matching example for the corresponding argument."""
+    def comparisons(tree):
+        return {ast.dump(n): n for n in ast.walk(tree) if isinstance(n, ast.Compare)}
+    tree = ast.parse(after)
+    old, new = comparisons(ast.parse(before)), comparisons(tree)
+    functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    params = [a.arg for a in functions[0].args.args] if len(functions) == 1 else []
+    for key in new.keys() - old.keys():
+        expr = new[key]
+        if len(expr.ops) != 1 or not isinstance(expr.ops[0], (ast.Eq, ast.NotEq)):
+            return True
+        name, value = expr.left, expr.comparators[0]
+        if isinstance(name, ast.Constant):
+            name, value = value, name
+        if not (isinstance(name, ast.Name) and name.id in params and isinstance(value, ast.Constant)):
+            return True
+        pos = params.index(name.id)
+        if not any(len(c["args"]) > pos and type(c["args"][pos]) is type(value.value)
+                   and c["args"][pos] == value.value for c in cases):
+            return True
+    return False
+
+
 def analyze(policy, design, original, changes):
     """Use the actual old and new modules. Do not infer safety from diff size alone."""
     peer = set()
@@ -378,12 +420,12 @@ def analyze(policy, design, original, changes):
             or design["size"] != "small" or design["status"] != "approved"
             or design["unresolved"] != [] or design["one_way_changes"] != []
             or len(changes) != 1 or len(policy["editable"]) != 1
-            or design["owner"].strip().casefold() in {
-                design["reviewer"].strip().casefold(), policy["maintainer"].strip().casefold()}):
+            or identity(design["owner"]) in {
+                identity(design["reviewer"]), identity(policy["maintainer"])}):
         peer.add("scope")
     if policy["scope"] != "pure-local":
         peer.update(("risk", "latency", "parallel", "faults"))
-    if SENSITIVE.search(policy["repo"]) or any(SENSITIVE.search(design[k]) for k in
+    if sensitive(policy["repo"]) or any(sensitive(design[k]) for k in
             ("goal", "choice", "non_goals", "entrypoint", "rollback", "staging")):
         peer.add("risk")
     module, _, func = design["entrypoint"].rpartition(".")
@@ -392,7 +434,7 @@ def analyze(policy, design, original, changes):
         peer.add("scope")
     for name, after in changes.items():
         before = original[name]
-        if SENSITIVE.search(name) or SENSITIVE.search(after) or SENSITIVE.search(before):
+        if sensitive(name) or sensitive(after) or sensitive(before):
             peer.add("risk")
         for op, a, b, c, d in difflib.SequenceMatcher(
                 None, before.splitlines(), after.splitlines()).get_opcodes():
@@ -403,6 +445,8 @@ def analyze(policy, design, original, changes):
             continue
         old = shape(before, design["cases"])
         new = shape(after, design["cases"])
+        if uncovered_comparison(before, after, design["cases"]):
+            peer.add("examples")
         metrics["complexity"] = max(metrics["complexity"], old[1], new[1])
         metrics["nesting"] = max(metrics["nesting"], old[2], new[2])
         if old[0] != new[0] or not new[0] or new[0][0] != func:
@@ -441,10 +485,12 @@ def route(material, assessment, trusted_policy=None, trusted_run=None):
             peer.add("trust")
         else:
             require(pin == binding[key], "Trusted record hash mismatch. Stop and inspect provenance.")
-    if a["behavior"] != "verified" or not substantive(a["contract"]):
+    if (a["behavior"] != "verified" or not substantive(a["contract"])
+            or re.search(r"\b(?:not|never|didn.t)\s+(?:run|check|test|verify|exercise)\b", a["contract"], re.I)):
         peer.add("behavior")
-    if not substantive(a["alternative"]) or len(set(a[k].casefold().strip()
-            for k in ("contract", "alternative", "complexity"))) != 3:
+    if (not substantive(a["alternative"]) or len({identity(a[k]) for k in
+            ("contract", "alternative", "complexity")}) != 3
+            or re.search(r"\b(?:not|never|didn.t)\s+(?:consider|compare|evaluate)\b", a["alternative"], re.I)):
         peer.add("scope")
     if a["risk"] != "pure-local":
         peer.update(("risk", "latency", "parallel", "faults"))
@@ -453,6 +499,13 @@ def route(material, assessment, trusted_policy=None, trusted_run=None):
             or a["ci"] == "pre-pr" and a["ci_evidence"]):
         peer.add("ci")
     cost = a["complexity"]
+    if any(sensitive(a[k]) for k in ("contract", "alternative", "complexity")):
+        peer.add("risk")
+    if (len(re.findall(r"\bO\(\s*1\s*\)", cost)) == 2 and any(
+            isinstance(node, ast.FormattedValue)
+            or (isinstance(node, ast.Attribute) and node.attr in ("strip", "isspace"))
+            for name, source in changes.items() if name.endswith(".py") for node in ast.walk(ast.parse(source)))):
+        peer.add("cost")
     if (not substantive(cost) or len(re.findall(r"\bO\s*\(", cost)) != 2
             or len(re.findall(r"\bO\(\s*(?:1|n)\s*\)", cost)) != 2
             or not re.search(r"\btime\b", cost, re.I) or not re.search(r"\b(space|memory)\b", cost, re.I)):
