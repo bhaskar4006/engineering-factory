@@ -1,6 +1,7 @@
 """Offline contract tests for the builder, independent decisions and publishing gates."""
 import base64
 import copy
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -230,9 +231,11 @@ class Harness(unittest.TestCase):
                 f.build(self.cfg, self.snap)
 
     def test_responses_request(self):
-        message = dict(type="message", content=[dict(type="output_text", text='{"pass":true}')])
+        message = dict(type="message", role="assistant", status="completed",
+                       content=[dict(type="output_text", text='{"pass":true}')])
         response = MagicMock()
-        response.__enter__.return_value.read.return_value = json.dumps(dict(status="completed", output=[message]))
+        output = [dict(type="reasoning", summary=[]), message]
+        response.__enter__.return_value.read.return_value = json.dumps(dict(status="completed", output=output))
         with patch.dict(f.os.environ, {"OPENAI_API_KEY": "test"}), patch.object(
                 f.urllib.request, "urlopen", return_value=response) as call:
             self.assertTrue(f.model("example", "review", {}, {"pass": {"type": "boolean"}})["pass"])
@@ -240,6 +243,52 @@ class Harness(unittest.TestCase):
             self.assertFalse(data["store"])
             self.assertNotIn("tools", data)
             self.assertTrue(data["text"]["format"]["strict"])
+
+    def test_conflicting_or_incomplete_review_cannot_approve(self):
+        part = dict(type="output_text", text='{"pass":true,"reason":"OK"}')
+        message = dict(type="message", role="assistant", status="completed", content=[part])
+        refusal = dict(type="refusal", refusal="no")
+        result = dict(status="completed", output=[message])
+        answers = [dict(result, output=items) for items in (
+            [message, message], [message, dict(message, content=[refusal])],
+            [dict(message, content=[part, refusal])], [dict(message, status="incomplete")],
+            [dict(message, role="user")], [dict(type="function_call"), message])]
+        answers.extend([dict(result, error={"message": "no"}),
+                        dict(result, incomplete_details={"reason": "max_output_tokens"})])
+        for text in ('{"pass":false,"pass":true,"reason":"OK"}', '{"pass":true,"reason":[]}',
+                     '{"pass":true,"reason":"","reason":"OK"}', '{"pass":1,"reason":"OK"}'):
+            answers.append(dict(result, output=[dict(message, content=[dict(part, text=text)])]))
+        responses = [json.dumps(row) for row in answers]
+        responses.append('{"status":"failed",' + json.dumps(result)[1:])
+        for raw in responses:
+            with self.subTest(raw=raw), patch.dict(f.os.environ, {"OPENAI_API_KEY": "test"}), \
+                    patch.object(f.urllib.request, "urlopen", return_value=BytesIO(raw.encode())) as request:
+                with self.assertRaises((f.Stop, ValueError)):
+                    f.review(dict(reviewer="example"), self.snap, "diff", "behavior")
+                request.assert_called_once()
+
+    def test_builder_schema_checked_locally(self):
+        file = dict(path=f.SAMPLE, content=f.FIX)
+        for row in (file, dict(file, path="other/src/file.py"), dict(file, extra=1), dict(file, content=1)):
+            part = dict(type="output_text", text=json.dumps(dict(files=[row])))
+            msg = dict(type="message", role="assistant", status="completed", content=[part])
+            raw = json.dumps(dict(status="completed", output=[msg])).encode()
+            with self.subTest(row=row), patch.dict(f.os.environ, {"OPENAI_API_KEY": "test"}), \
+                    patch.object(f.urllib.request, "urlopen", return_value=BytesIO(raw)):
+                if row == file:
+                    self.assertEqual(f.build(dict(self.cfg, builder="example"), self.snap), self.changes)
+                else:
+                    with self.assertRaisesRegex(f.Stop, "Invalid model output"):
+                        f.build(dict(self.cfg, builder="example"), self.snap)
+
+    def test_ambiguous_operator_and_github_data_rejected(self):
+        raw = b'{"review":[{"PRIVATE":false,"PRIVATE":true}]}'
+        self.out.write_bytes(raw)
+        with self.assertRaisesRegex(ValueError, "^duplicate JSON field$"):
+            f.read(self.out)
+        with patch.object(f.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, raw)):
+            with self.assertRaisesRegex(ValueError, "^duplicate JSON field$"):
+                self._original_api("owner/project", "/pulls")
 
     def test_github_transport(self):
         with patch.object(f.subprocess, "run", return_value=f.subprocess.CompletedProcess(
@@ -252,7 +301,6 @@ class Harness(unittest.TestCase):
     _original_api = staticmethod(f.api)
 
     def test_incomplete_usage_is_recorded_without_content(self):
-        from io import BytesIO
         fake = MagicMock()
         result = dict(model="test-123", status="incomplete", usage={
             "input_tokens": 123, "input_tokens_details": {"cached_tokens": 30}, "output_tokens": 15})
@@ -267,3 +315,18 @@ class Harness(unittest.TestCase):
             f.USAGE.reset(token)
         self.assertEqual(json.loads(sink.getvalue()), dict(model="test", resolved_model="test-123",
                         input_tokens=123, output_tokens=15, cached_tokens=30, status="incomplete"))
+
+    def test_unexpected_usage_fields_do_not_copy_payloads_into_costs(self):
+        result = dict(model=["PRIVATE"], status="PRIVATE", usage={
+            "input_tokens": True, "input_tokens_details": "PRIVATE", "output_tokens": {"PRIVATE": 10}})
+        sink = BytesIO()
+        token = f.USAGE.set(sink)
+        try:
+            with patch.dict(f.os.environ, {"OPENAI_API_KEY": "test"}), patch.object(
+                    f.urllib.request, "urlopen", return_value=BytesIO(json.dumps(result).encode())):
+                with self.assertRaises(f.Stop):
+                    f.model("example", "test", {}, {})
+        finally:
+            f.USAGE.reset(token)
+        self.assertEqual(json.loads(sink.getvalue()), dict(model="example", resolved_model=None,
+                         status="failed", input_tokens=None, cached_tokens=None, output_tokens=None))

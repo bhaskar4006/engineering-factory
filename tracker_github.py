@@ -11,6 +11,8 @@ import re
 import subprocess
 from urllib.parse import quote
 
+from release import unique_fields
+
 _PAGE_SIZE = 100
 _MAX_PAGES = 3
 _MAX_ENVIRONMENTS = 12
@@ -75,7 +77,7 @@ def _api(endpoint, query=None):
         )
         if response.returncode:
             raise RuntimeError
-        data = json.loads(response.stdout)
+        data = json.loads(response.stdout, object_pairs_hook=unique_fields)
         if query is not None and data.get("errors"):
             raise RuntimeError
         return data

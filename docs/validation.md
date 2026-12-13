@@ -50,6 +50,12 @@ These results describe the tested examples. Repeat the relevant checks on your o
 
 No live paid model, remote issue creation, PR publication, merge or deployment was needed for these checks. A local result cannot authorize a release.
 
+### Check the reviewers
+
+Run `python3 -m unittest -v test_factory test_claude_cli test_release test_tracker_github`. The offline examples include a response that gives two different approval values, a refusal alongside a positive review, a builder that names the wrong file and an ambiguous deployment status. Each is rejected. The normal review can include a separate reasoning item.
+
+A separate rehearsal used the native Claude Code CLI with simulated replies. An empty patch, a regression and an operational veto each stopped new tasks. Work already underway could finish. A repeated proposal ended the iterative run. All four cost reports identified incomplete coverage.
+
 ### Follow one candidate across the handoffs
 
 A local rehearsal used a real Git repository, the Claude Code CLI with fixed replies, Docker checks and a simulated GitHub API. Changed issue text invalidated the first approval before any write. Restoring the approved inputs produced a draft on its own branch. A separate test step constructed a two-parent merge commit with the same tree and a different SHA.

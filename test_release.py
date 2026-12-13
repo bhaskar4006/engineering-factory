@@ -232,6 +232,14 @@ class PlannerTests(unittest.TestCase):
 
 class TransportTests(unittest.TestCase):
     @patch("release.subprocess.run")
+    def test_conflicting_issue_numbers_are_not_accepted(self, launch):
+        launch.return_value.returncode = 0
+        launch.return_value.stdout = '{"number": 11, "number": 12}'
+        with self.assertRaisesRegex(release.PlanError, "duplicate JSON field"):
+            release.api("repos/acme/project/issues", {"title": "Issue"})
+        launch.assert_called_once()
+
+    @patch("release.subprocess.run")
     def test_payload_uses_stdin_and_gh_without_shell(self, launch):
         launch.return_value.stdout = '{"number": 12}'
         launch.return_value.returncode = 0

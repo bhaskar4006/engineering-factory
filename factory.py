@@ -25,6 +25,9 @@ if __name__ == "__main__" and sys.flags.isolated:
     # parallel.py launches with -I. Load siblings only from the trusted harness.
     sys.path.insert(0, str(ROOT))
 
+from model_output import conforms, response_text
+from release import unique_fields
+
 SAMPLE = "examples/greeter/src/greeter.py"
 EXAMPLE = """## Outcome
 Greet visitors without a name.
@@ -59,7 +62,7 @@ def digest(data):
 
 
 def read(path):
-    return json.loads(Path(path).read_text(encoding="utf8"))
+    return json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=unique_fields)
 
 
 def write(path, data):
@@ -123,7 +126,7 @@ def api(repo, route, data=None):
     result = subprocess.run(cmd, input=encode(data) if data is not None else None,
                             capture_output=True, timeout=60)
     require(result.returncode == 0, "GitHub request failed at " + route + ". Check access and remote state.")
-    return json.loads(result.stdout)
+    return json.loads(result.stdout, object_pairs_hook=unique_fields)
 
 
 def dependencies(body):
@@ -226,22 +229,30 @@ def model(name, task, payload, fields):
                                  headers={"Authorization": "Bearer " + key,
                                           "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=180) as response:
-        result = json.load(response)
+        result = json.load(response, object_pairs_hook=unique_fields)
+    require(isinstance(result, dict), "Invalid model response")
     stream = USAGE.get()
     if stream is not None:
-        usage = result.get("usage") or {}
-        cached = (usage.get("input_tokens_details") or {}).get("cached_tokens")
-        record = dict(model=name, resolved_model=result.get("model"), status=result.get("status"),
-                      input_tokens=usage.get("input_tokens"), cached_tokens=cached,
-                      output_tokens=usage.get("output_tokens"))
+        usage = result.get("usage")
+        usage = usage if isinstance(usage, dict) else {}
+        details = usage.get("input_tokens_details")
+        resolved, status = result.get("model"), result.get("status")
+
+        def counter(value):
+            return value if type(value) is int and 0 <= value <= 10**14 else None
+
+        record = dict(model=name, resolved_model=resolved if valid_model(resolved) else None,
+                      status=status if status in ("completed", "incomplete", "failed") else "failed",
+                      input_tokens=counter(usage.get("input_tokens")),
+                      cached_tokens=counter(details.get("cached_tokens")) if isinstance(details, dict) else None,
+                      output_tokens=counter(usage.get("output_tokens")))
         stream.write(encode(record) + b"\n")
         stream.flush()
-    require(result["status"] == "completed", "Incomplete model response")
-    texts = [x["text"] for msg in result["output"] if msg["type"] == "message"
-             for x in msg["content"] if x["type"] == "output_text"]
-    require(len(texts) == 1, "Missing or ambiguous model response")
-    out = json.loads(texts[0])
-    require(isinstance(out, dict) and set(out) == set(fields), "Invalid model output")
+    require(result.get("status") == "completed", "Incomplete model response")
+    text = response_text(result)
+    require(isinstance(text, str), "Missing or ambiguous model response")
+    out = json.loads(text, object_pairs_hook=unique_fields)
+    require(conforms(out, schema), "Invalid model output")
     return out
 
 

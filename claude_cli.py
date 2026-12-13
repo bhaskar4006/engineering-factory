@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
+from model_output import conforms
+
 MAX_TURNS = 3
 MAX_USD = "2.00"
 TIMEOUT = 180
@@ -41,19 +43,6 @@ def public_schema(node):
     if kind in ("boolean", "string") and set(node) == {"type"}:
         return node
     raise ValueError
-
-
-def conforms(value, node):
-    kind = node["type"]
-    if kind == "object":
-        props = node["properties"]
-        return (isinstance(value, dict) and value.keys() == props.keys()
-                and all(conforms(value[k], sub) for k, sub in props.items()))
-    if kind == "array":
-        return isinstance(value, list) and all(conforms(v, node["items"]) for v in value)
-    if kind == "boolean":
-        return type(value) is bool
-    return isinstance(value, str) and ("enum" not in node or value in node["enum"])
 
 
 def unique(pairs):

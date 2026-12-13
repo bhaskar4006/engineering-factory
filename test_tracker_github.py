@@ -358,6 +358,13 @@ class TrackerGitHubTests(unittest.TestCase):
 
 class TransportTests(unittest.TestCase):
     @patch("tracker_github.subprocess.run")
+    def test_conflicting_statuses_make_the_read_unavailable(self, run):
+        raw = '[{"state":"failure","state":"success"}]'
+        run.return_value = subprocess.CompletedProcess([], 0, raw)
+        with self.assertRaisesRegex(RuntimeError, "GitHub read failed"):
+            g._api("repos/example/greeter/deployments/1/statuses")
+
+    @patch("tracker_github.subprocess.run")
     def test_cli_get_and_redacted_failures(self, run):
         run.return_value = subprocess.CompletedProcess([], 0, "[]")
         g.associated(REPO, HEAD)

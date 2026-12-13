@@ -23,7 +23,7 @@ def unique_fields(pairs):
     obj = {}
     for key, value in pairs:
         if key in obj:
-            raise PlanError(f"duplicate JSON field {key!r}")
+            raise PlanError("duplicate JSON field")
         obj[key] = value
     return obj
 
@@ -163,7 +163,7 @@ def api(endpoint, payload=None):
     )
     if response.returncode:
         raise PlanError(f"GitHub request failed ({response.returncode}). Check gh auth status and permissions.")
-    return json.loads(response.stdout)
+    return json.loads(response.stdout, object_pairs_hook=unique_fields)
 
 
 def existing_issues(repo, release, items, publish):

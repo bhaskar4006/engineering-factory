@@ -13,6 +13,8 @@ For ordinary work start with a [local Docker check](onboarding.md#3-bring-your-o
 - **Data boundary.** `plan` prints the issue and source locally. `build` sends issue body and approved file contents to OpenAI's [Responses API](https://platform.openai.com/docs/api-reference/responses/create). Reviews also receive the diff. Use only if approved for that data. The requests set `store: false`, which does not guarantee zero retention. The separate probe is withheld from the requests. Inspect the data before approval. Use `check` instead if provider access is unsuitable.
 - Set `OPENAI_API_KEY` only for build through your approved secret manager. No key is bundled. The pilot makes at most three serial requests per build attempt, up to 8,000 output tokens each, with no model retry. Set project spend limits and review price and model availability before use. Every rerun may cost money. Use distinct approved model choices when possible. The defaults use separate contexts on the same model.
 
+Both providers' proposals and reviews are checked locally against the requested fields, types and allowed paths. The Responses API route requires a single completed assistant answer. A refusal alongside an approval, an incomplete message or repeated JSON fields stop the run. Inspect the input and reconcile usage before deciding to retry. A provider may bill for a rejected response.
+
 ## First live exercise
 
 From the public harness root, set `TARGET` to your approved private sandbox. These optional commands seed a **new empty** repository only. They copy just the two synthetic files, without this repository's history.
