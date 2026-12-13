@@ -8,7 +8,7 @@ Give each project one goal in its own session. The coordinator chooses a workflo
 
 ## Start with one goal
 
-[Set up your project](docs/day-one.md) or open the [Checkout practice folder](docs/parallel-work.md). In chat, send the command and your goal in the same message. Here’s the practice example for Claude Code or regular Kiro. In Codex, start with `$factory-goal`.
+[Set up your project](docs/day-one.md) or open the [Checkout practice folder](docs/parallel-work.md). Send the command and your goal together in chat. Try this in Claude Code or regular Kiro. In Codex, start with `$factory-goal`.
 
 ```text
 /factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
@@ -16,7 +16,7 @@ Give each project one goal in its own session. The coordinator chooses a workflo
 
 The coordinator can investigate, plan, implement or check a saved report. Where supported, two read-only agents trace the code and find failure cases in parallel. Otherwise the coordinator reports the fallback. It edits and tests only on request. People decide what ships.
 
-[Try two projects](docs/parallel-work.md) · [View the workflow diagram](docs/images/goals.png)
+[Try two projects](docs/parallel-work.md) · [Workflow diagram](docs/images/goals.png)
 
 ## Other ways to use the factory
 
@@ -35,14 +35,14 @@ Simulated checkout target — 99% of requests within 350 milliseconds. The previ
 
 ## Try it in two minutes
 
-The offline tour uses Git and Python 3.11+ on Linux or macOS. No AI account required.
+**Prepare a prompt without installing anything.** Open the [goal composer](examples/sessions/index.html) locally. On GitHub, choose **Download raw file** first. The page prepares text only.
+
+For the full offline tour, use Git and Python 3.11+ on Linux or macOS.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
 python3 start.py
 ```
-
-Open the printed page to prepare a goal.
 
 [All features](docs/tools.md) · [Without skills](docs/pattern.md) · [Validation](docs/validation.md) · [Credits](docs/appendix.md) · [MIT](LICENSE)
