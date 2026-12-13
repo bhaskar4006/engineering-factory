@@ -36,7 +36,7 @@ Review the exact title, scope, acceptance criteria and rollback in that output. 
 python3 release.py examples/release.json --repo "$repo" --limit 1 --publish
 ```
 
-Use the printed issue number in the [factory walkthrough](../README.md). For the first ticket, keep the tests read-only and review the held-out acceptance check. Only a human should add `factory:ready` after design approval. An issue's list of planned files cannot expand the policy's editable paths.
+In [Inspect the issue](runbook.md#1-inspect-the-issue), skip the publication command and set `N` to the issue number you just received. For the first ticket, keep the tests read-only and review the held-out acceptance check. Only a human should add `factory:ready` after design approval. An issue's list of planned files cannot expand the policy's editable paths.
 
 Omit `--limit 1` to select the whole release. The limit counts the scheduled prefix, including matching existing tickets. Repeating the same command therefore selects the same work. Without `--repo`, everything runs offline. With `--repo` alone, the tool reads GitHub. Only `--repo` together with `--publish` can create issues.
 

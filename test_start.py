@@ -1,5 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import base64
+import hashlib
 import json
 import shutil
 import subprocess
@@ -22,6 +24,17 @@ class Links(HTMLParser):
 
 
 class FirstRun(unittest.TestCase):
+    def test_worksheet_is_local_and_has_one_pinned_script(self):
+        html = (start.ROOT / "examples/research/worksheet.html").read_text(encoding="utf8")
+        self.assertEqual(html.count("<script"), 1)
+        code = html.split("<script>")[1].split("</script>")[0]
+        digest = base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()
+        self.assertIn("default-src 'none'", html)
+        self.assertIn(f"script-src 'sha256-{digest}'", html)
+        self.assertIn("form-action 'none'", html)
+        for term in ("fetch(", "XMLHttpRequest", "localStorage", "sessionStorage", "indexedDB"):
+            self.assertNotIn(term, code)
+
     def test_feature_cards_require_supporting_evidence(self):
         trial = {"demo": True, "decision": "DISCUSS", "holdout": {"median_gain_pct": 7.82, "builds": 14},
                  "trials": [{}, {}]}
@@ -99,6 +112,9 @@ class Display(unittest.TestCase):
             self.assertIn("delivery/index.html", parser.links)
             self.assertIn("research.txt", parser.links)
             self.assertIn("stopping.html", parser.links)
+            self.assertIn("worksheet.html", parser.links)
+            self.assertEqual((out / "worksheet.html").read_bytes(),
+                             (start.ROOT / "examples/research/worksheet.html").read_bytes())
             self.assertEqual((out / "stopping.html").read_bytes(),
                              (start.ROOT / "examples/iterations/report.html").read_bytes())
             self.assertNotIn("<script", html)

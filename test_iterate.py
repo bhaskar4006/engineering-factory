@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 
 import iterate as it
-from benchmarks import exploration
+from benchmarks import exploration, replay_exploration
 
 EXAMPLE = Path(__file__).resolve().parent / "examples" / "iterations" / "ci"
 LOCK = "6e92802863c9ae0f8bc45cf32923f4841021e73a43026e0e08663ac940c0408d"
@@ -170,6 +170,32 @@ class Trials(unittest.TestCase):
         self.assertIsNone(lock["secretary_first_record"])
         self.assertEqual(4, lock["selected_round"])
         self.assertEqual(lock["rounds"][3]["policy"], lock["selected_policy"])
+
+    def test_report_names_the_baseline_and_handles_a_single_improvement(self):
+        with TemporaryDirectory() as tmp:
+            trial = Path(tmp) / "short"
+            with redirect_stdout(StringIO()) as first:
+                it.train(trial, None, budget=2)
+            self.assertIn("1 improvement • locked round 2", first.getvalue())
+            rows, modules = replay_exploration.read_trace()
+            cases = replay_exploration.cases(rows[:11], modules, "training", 10)
+            data = Path(tmp) / "observed.json"
+            data.write_text(json.dumps(cases), encoding="utf-8")
+            run = Path(tmp) / "measured"
+            with redirect_stdout(StringIO()) as message:
+                key = it.train(run, data, budget=10, stop_on_record=True)
+                it.show_replay(it.replay(it.read_lock(run, key)))
+            self.assertIn("no option qualified", message.getvalue())
+            self.assertIn("kept the current schedule", message.getvalue())
+            self.assertNotIn("round 0", message.getvalue())
+
+    def test_measured_trace_keeps_reference_across_both_evaluations(self):
+        result = replay_exploration.replay()
+        self.assertEqual(result, {
+            "serial_runs": 54, "modeled_builds": 50, "minimum": 4, "alternatives": 10,
+            "best_training_median_pct": 0.262, "selected_policy": it.ORIGINAL._asdict(),
+            "first_evaluation": "KEEP_BASELINE", "final_evaluation": "RETAINED_BASELINE",
+        })
 
     def test_early_stop_preserves_evaluation_and_calibration_constraints(self):
         with TemporaryDirectory() as d, redirect_stdout(StringIO()):

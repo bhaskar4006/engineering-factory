@@ -46,7 +46,13 @@ Open **your application folder** in a fresh session. Type `/` in Claude Code or 
 | What should I measure? | `/factory-research Our Java worker retries the whole batch. How can we detect lost orders?` |
 | What do we intend to build? | `/factory-design Retry failed orders only. Keep one write per order. Preserve the API.` |
 
-In Codex the first command begins with `$factory-grill`. Give each command the relevant facts. Text questions ask for no file reads. If a single test settles the question, go straight to the test.
+In Codex, start each skill with `$`. For example, type this in chat.
+
+```text
+$factory-research Our Java worker retries the whole batch. How can we detect lost orders?
+```
+
+Give each command the relevant facts. Text questions ask for no file reads. If a single test settles the question, go straight to the test.
 
 ### Research a specific file
 

@@ -1,4 +1,4 @@
-# What I expect from a frontier engineer
+# A simple way to check a change
 
 Take a change from a user's problem to a result someone else can check. You can do this with your usual editor, tests and release process. **No assistant, skills or new meeting required.**
 
@@ -18,9 +18,11 @@ For a routine fix, a test and a few words in the existing pull request may be en
 
 The useful part is the **wrong version the test caught**. Keep the test, so the next person can spot the same mistake.
 
+For other stacks, [check which clients still work](../examples/welcome/README.md) or [test a Java retry with AWS Lambda and SQS](../examples/java-sqs/README.md).
+
 ## When research can run alongside the build
 
-Give one person the smallest fix. Give another the question most likely to change it. For example, a peer can check how the mobile app displays the saved name while you fix the service. Agree on the input, time limit and the result that would make you stop. Compare results before merging. [Try the three-tab workflow](10x.md).
+Give one person the smallest fix. Give another the question most likely to change it. For example, a peer can check how the mobile app displays the saved name while you fix the service. Agree on the input, time limit and the result that would make you stop. Compare results before merging. [Try the three-tab workflow](parallel-work.md).
 
 ## Improve how you build
 

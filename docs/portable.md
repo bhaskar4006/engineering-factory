@@ -50,7 +50,7 @@ By default, `factory-research` compares your current approach with one alternati
 /factory-research Budget 10 options. How could we cut time to the first failing test while still running every check?
 ```
 
-Expect a plan for at least **4 different approaches**. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate.
+Expect a plan for at least **4 different approaches**. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate. With a Factory copy, [record the results locally](iterations.md#record-your-own-results).
 
 The [secretary problem](iterations.md) inspires a simple rule of thumb. Measure at least 37% of the options, rounded up (4 of 10 or 15 of 40), before narrowing the field. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is **inconclusive**.
 

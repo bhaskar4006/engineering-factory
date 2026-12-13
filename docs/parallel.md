@@ -2,7 +2,7 @@
 
 For interactive sessions, use [one Git worktree per task](worktrees.md) and optionally [Herdr](herdr.md). A batch instead takes approved issue snapshots and prepares local evidence without opening an editor.
 
-Start with one successful [private pilot](runbook.md) before running a live batch. A developer can use two slots to prepare two unrelated candidates while another engineer reviews the designs. If reviews are waiting, finish those before feeding the queue. Keep research on separate, bounded questions and use [the offline lab](lab.md) for historical traces.
+Start with one successful [private pilot](runbook.md) before running a live batch. Once both designs have been independently reviewed, a developer can prepare two unrelated candidates in parallel. If reviews are waiting, finish those before feeding the queue. Keep research on separate, bounded questions and use [the offline lab](lab.md) for historical traces.
 
 ## Rehearse without credentials
 

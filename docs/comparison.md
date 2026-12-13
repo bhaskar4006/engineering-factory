@@ -42,6 +42,8 @@ On Linux with CPython 3.13.5 and Git 2.47.3, we ran selected tests in disposable
 | [Pilot contract tests](../test_factory.py) with the original check | 14 passed, 0 failed | 0.594 s |
 | Same pilot tests with the revised check | 14 passed, 0 failed | 1.306 s |
 
+The pilot counts describe the original comparison. The current suite includes additional tests, so a fresh run will report more than 14.
+
 Upstream's fake board exercised occupied slots and abandoned work. Its holdout tests exercised access controls. Pilot tests used simulated GitHub and model calls for stale approvals, review vetoes and draft creation. No installer, running Archon workflow, live agent, remote write, scheduled task, merge, deployment or hosted CI was exercised. The local fixture path bypasses Docker. The comparison does not test containment, review quality, latency, total spend or production readiness.
 
 ## Reproduce

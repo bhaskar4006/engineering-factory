@@ -19,6 +19,18 @@ This prints a plan. Start with the current behavior, a success measure, a limit 
 
 For example, compare four ways to group a slow test suite. Keep the same workers, tests and inputs. Count each distinct assignment you measured once. Exclude the current assignment and retries. Keep the best result that passes every check, including an early one. If you hit a limit before the minimum, stop and report **inconclusive**. Check any winner once on fresh examples.
 
+### Record your own results
+
+Choose **Compare your own experiments** on the page from `python3 start.py`. You can also open the [offline worksheet](../examples/research/worksheet.html) locally. It accepts measurements from any stack. Run the checks in your own environment first.
+
+1. Choose **Try sample data**. Four measurements cover only three options. The fastest one skipped a required check.
+2. Record **Smaller batches** at **215** with all checks passed. The fourth option meets the minimum. Choose it for a fresh test.
+3. On new inputs, enter **310** for the current version and **221** for the new one. Mark the checks passed. Read the note, then try a failed check in a separate run.
+
+For your own experiment, set the metric, required behavior, current result, target and budget before entering measurements. Pick a higher target for throughput or a lower one for latency. Use the same option name for a retry. The worksheet uses the least favorable measurement and excludes an option if any required check failed. Ties favor the first entry.
+
+Copy the note before closing or refreshing. Include the evidence in your existing review. The worksheet cannot detect renamed ideas, verify measurements or tell whether you reserved fresh data. Keep private data out. No changes are made to your project.
+
 ## Run a search offline
 
 ```sh
@@ -70,6 +82,12 @@ Choose the stop rule up front. Keep the full search when trials are cheap. When 
 Run `python3 -m benchmarks.exploration` from the project root. The [script](../benchmarks/exploration.py) fixes both strategies, trains on the same 40 synthetic builds per pair, then generates 40 new builds after both selections. No windows overlap. The script prints a CSV and a summary. Read the pass columns as well as the median. A high median gain can still hide a large slowdown on one build.
 
 </details>
+
+## What happened with our own tests?
+
+We also tried ten schedules using timings from this project's actual tests. The best training result saved only **0.26%** at the median in a two-worker model. Our target was 3%. We kept the original schedule.
+
+Run `python3 -m benchmarks.replay_exploration` to [replay the measurements](../benchmarks/verification/README.md#when-ten-alternatives-fell-short). The 54 test runs were real. The split across workers was modeled. This comparison cannot establish a live build speedup.
 
 ## What the experiment taught us
 

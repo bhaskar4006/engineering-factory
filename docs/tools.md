@@ -33,8 +33,8 @@ A skill is a set of instructions for your coding assistant. In Claude Code and K
 | Which option is safer? | `factory-research` | A question or [up to three reviewed files](day-one.md#research-a-specific-file). |
 | What should change? | `factory-design` | The decision, one example and what must keep working. |
 | Who uses this package? | `factory-map` | A reviewed [context file](spec.md) in `reports/ticket`. |
-| What would a small Python fix look like? | `factory-build` | A [prepared exercise](onboarding.md) and fresh run ID. Kiro returns text only. |
-| What did our checks miss? | `factory-review` | In a fresh independent chat, a saved [diff and evidence](review.md). Optional, human-requested only. |
+| What would a small Python fix look like? | `factory-build` | A [prepared exercise](cli-lab.md#propose-one-small-change) and fresh run ID. Kiro returns text only. |
+| What did our checks miss? | `factory-review` | In a fresh independent chat, a saved [diff and evidence](cli-lab.md#request-an-independent-critique). Optional, human-requested only. |
 | Did it ship? | `factory-monitor` | A [saved delivery report](pipeline.md). It explains that snapshot once. |
 
 The [project installer](day-one.md) copies the first three. All seven are available in this Factory checkout. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
@@ -44,7 +44,7 @@ The [project installer](day-one.md) copies the first three. All seven are availa
 | Decision | Open when needed |
 |---|---|
 | Change a shared contract | [Check callers](architecture.md), [discover packages](discovery.md) or build a [catalog](catalog.md). |
-| Run two changes at once | [Try three tabs](10x.md) or [order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
+| Run two changes at once | [Try three tabs](parallel-work.md) or [order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
 | Prove the change | [Compare commits](change.md), [compare JUnit tests](junit.md) and [choose a reviewer](review.md). |
 | Follow a release | [Track a push](pipeline.md) in a separate tab. [Check the service](canary.md) after deployment. |
 | Study a bottleneck | [Test a hypothesis](experiments.md), [inspect 40 trials](iterations.md) or [measure a workflow](lab.md). |

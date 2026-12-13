@@ -53,3 +53,20 @@ These earlier timings include worker startup and test execution. They exclude th
 - Temporary homes and temporary directories are separate. The workers share the checkout, host, ports and available cores. Use serial execution for order-sensitive cases, import side effects, tests writing shared files, custom suites, exclusive resources or small machines. Run `python3 -m unittest discover -v` to investigate a failure.
 - Both processes import all test modules. Run only code you trust. The flag targets the factory’s own checks. It cannot automatically certify another project’s tests as safe to parallelize.
 - Keep the default when extra process cost outweighs saved wait time. To test another suite, first record its real dependency constraints and compare complete runs under its normal load.
+
+## When ten alternatives fell short
+
+Could the [research loop](../../docs/iterations.md) improve an already balanced schedule? We measured the [526-test revision](https://github.com/bhaskar4006/engineering-factory/tree/43deb9233d841b7ccc0dfb8ea15341df6f36818b) on one Linux host using CPython 3.12.14. The best alternative in training, trial 8, cut modeled median time by **0.262%**. The minimum was 3%. All ten fell short. We kept the reference.
+
+```sh
+python3 -m benchmarks.replay_exploration
+```
+
+The [replay](../replay_exploration.py) checks the [54 recorded runs](exploration-timings.jsonl), rebuilds all four windows and compares the original training and calibration commitments. It does not rerun the tests.
+
+1. **Measure.** Run all 526 tests serially in a fresh process with a clean temporary home for each pass. Match the sorted test names by SHA-256. Stop on any failure, skip or inventory change. Sum elapsed time between `startTest` and `stopTest` for each of 35 modules. Round to the nearest millisecond, with a minimum of one. Discovery and module fixtures are outside those module times. The separate `cost_ms` field includes discovery.
+2. **Forecast.** Start each window with a separate measurement. Forecast each next run from the previous measurement in that window. Ten training, ten first evaluation, twenty calibration and ten final evaluation cases require 54 runs. Neighbors share one timing observation within a window. The four windows share none.
+3. **Choose.** Model two identical workers and use `refine` as the comparison. Explore four distinct alternatives first. Allow an early stop on a new qualifying record after four. Require a median reduction of at least 3%, lower total time, no increase in the 90th percentile and no slowdown above 10%. Record the selection before collecting the next window. Freeze calibration before collecting the last window.
+4. **Check the fallback.** The first evaluation kept the reference and the final evaluation retained it. Comparing the reference with itself yields zero gain. Neither evaluation tells us how a discarded alternative would have performed.
+
+The serial durations reflect real tests and varying host load. The two-worker estimates omit startup and contention. This experiment uses a different baseline from the earlier serial comparison. It changes neither the verification command nor any pipeline.

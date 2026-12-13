@@ -6,6 +6,8 @@ labels: ''
 assignees: ''
 ---
 
+<!-- For a public issue, use synthetic examples only. Keep customer data, credentials and private logs out. -->
+
 ## Outcome
 <!-- Describe one observable behavior and who needs it. -->
 

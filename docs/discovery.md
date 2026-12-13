@@ -25,9 +25,8 @@ DRAFT="$HOME/storefront-catalog-draft"
 python3 -B discover.py \
   --repo example/storefront "$APP" "$APP_SHA" \
   --repo example/shared-library "$LIB" "$LIB_SHA" \
-  --out "$DRAFT"
-
-python3 -B catalog.py check "$DRAFT/catalog.json"
+  --out "$DRAFT" &&
+  python3 -B catalog.py check "$DRAFT/catalog.json"
 ```
 
 Pass one `--repo` per checkout. For a monorepo use a single input. The output must be a new directory under an existing private parent outside the input checkouts and Git metadata. The CLI creates the directory with mode 0700 and files with mode 0600. Keep the outputs in approved storage. They include repository identities, revisions, package names, paths and dependency candidates.

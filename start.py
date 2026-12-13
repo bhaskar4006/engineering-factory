@@ -104,6 +104,8 @@ def rehearse(out):
     # A fixed, separate replay. Never run 40 candidate searches just to open the tour.
     replay = ROOT / "examples/iterations/report.html"
     (out / "stopping.html").write_bytes(replay.read_bytes())
+    worksheet = ROOT / "examples/research/worksheet.html"
+    (out / "worksheet.html").write_bytes(worksheet.read_bytes())
     page = render_lesson(out / "agent", cards(pages), next_steps(research, delivery))
     (out / "index.html").write_text(page, encoding="utf8")
     return out / "index.html"

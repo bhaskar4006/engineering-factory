@@ -38,10 +38,16 @@ def exploration_plan(budget):
     return {"budget": budget, "minimum_exploration": minimum, "remaining": budget - minimum}
 
 
+def options(count):
+    return f"{count} distinct option" + ("" if count == 1 else "s")
+
+
 def show_plan(plan):
-    print(f"Explore at least {plan['minimum_exploration']} distinct alternatives "
+    print(f"Explore at least {options(plan['minimum_exploration'])} "
           f"before narrowing the search. Budget {plan['budget']}.")
-    print(f"Up to {plan['remaining']} trials remain for refinement. Keep earlier results.")
+    remaining = plan["remaining"]
+    unit = "trial remains" if remaining == 1 else "trials remain"
+    print(f"Up to {remaining} {unit} for refinement. Keep earlier results.")
     print("Measure against the same baseline. A repeat or retry adds no new option.")
     print("If blocked before the minimum, report inconclusive. Confirm the winner on fresh data.")
 
@@ -208,16 +214,21 @@ def show_replay(result):
 
     print("Recorded scheduling trials only. No new builds, model calls or releases.")
     actual = result["recorded"]
+    selected = choice(actual["selected_round"]) if actual["selected_round"] else "the current schedule"
     print(f"Original run — budget {actual['budget']}, exploration {actual['minimum_exploration']}, "
-          f"completed {actual['trials']}, kept {choice(actual['selected_round'])}.")
+          f"completed {actual['trials']}, kept {selected}.")
     if result["minimum_exploration"] is not None:
-        print(f"For a new search of this size, explore at least {result['minimum_exploration']} "
-              "distinct options before narrowing.")
-    print(f"Observe {result['observe']} of {result['budget']} trials. "
+        print(f"For a new search of this size, explore at least {options(result['minimum_exploration'])} "
+              "before narrowing.")
+    unit = "trial" if result["budget"] == 1 else "trials"
+    print(f"Observe {result['observe']} of {result['budget']} {unit}. "
           f"The classic secretary problem suggests {result['classic_observe']} for random order.")
     print(f"Stop at the next qualifying record — {choice(result['first_record'])}. "
           f"Unused trials — {result['unused']}.")
-    print(f"Keep the best qualifying result across the budget — {choice(result['best_round'])}.")
+    if result["best_round"]:
+        print(f"Keep the best qualifying result across the budget — {choice(result['best_round'])}.")
+    else:
+        print("No option qualified. Keep the current schedule.")
     print("This order adapted to feedback. A training result needs independent validation.")
 
 
@@ -381,7 +392,7 @@ def ledger(path, lock):
 
 def train(folder, path, budget=ROUNDS, stop_on_record=False):
     plan = exploration_plan(budget)
-    print(f"Explore {plan['minimum_exploration']} distinct options first. "
+    print(f"Explore {options(plan['minimum_exploration'])} first. "
           f"Then {'stop on the next qualifying record' if stop_on_record else 'use the full budget'} "
           f"within {budget} trials.")
     mode = "synthetic" if path is None else "local"
@@ -390,7 +401,10 @@ def train(folder, path, budget=ROUNDS, stop_on_record=False):
     write_json(folder / "lock.json", lock)
     ledger(folder / "rounds.csv", lock)
     kept = sum(r["action"] == "KEEP" for r in lock["rounds"])
-    print(f"{len(lock['rounds'])} distinct trials • {kept} kept • locked round {lock['selected_round']}")
+    decision = (f"locked round {lock['selected_round']}" if kept else
+                "kept the current schedule because no option qualified")
+    unit = "improvement" if kept == 1 else "improvements"
+    print(f"{len(lock['rounds'])} distinct trials • {kept} {unit} • {decision}")
     print("Training commitment", digest(lock))
     return digest(lock)
 

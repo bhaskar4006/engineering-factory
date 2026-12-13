@@ -29,13 +29,13 @@ python3 agent.py plan design.local.json --policy pilot.local.json
 # Only after review, using the displayed fingerprint
 python3 agent.py run design.local.json --policy pilot.local.json \
   --approve 'DESIGN_PLAN_SHA256' --out runs/candidate-1
-python3 cost.py runs/candidate-1 --prices prices.local.json
+python3 cost.py runs/candidate-1
 # Inspect all diffs, trial decisions, test and review evidence first
 python3 factory.py --policy pilot.local.json draft runs/candidate-1 \
   --design design.local.json --approve 'EVIDENCE_SHA256'
 ```
 
-For a change to a shared contract, the [optional specification](spec.md) binds the reviewed callers and the two example indices to this plan, run and draft. Omit those flags for a contained change. The two model critiques are part of this supervised command only. If you want to run tests without a provider, follow [the local lab](onboarding.md).
+For a change to a shared contract, the [optional specification](spec.md) binds the reviewed callers and the two example indices to this plan, run and draft. Omit those flags for a contained change. Both the standard and iterative supervised builds request two model critiques. Local checks run without them. The cost command counts recorded usage. [Supply approved rates](cost.md) to estimate spend. If you want to run tests without a provider, follow [the local lab](onboarding.md).
 
 ## What the loop can decide
 
