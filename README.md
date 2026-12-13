@@ -1,19 +1,34 @@
 # Engineering Factory
 
-**A simple workflow for building with AI.**
+**A simple workflow for building software with AI.**
+
+Decide what to build, compare ideas in parallel and check what changed for customers.
 
 **Define the outcome → Research + Build → Observe**
 
-Describe what should change and what must keep working. While tests run, look for a case that could break the fix.
+## What’s different
 
-- **[Research while you build.](docs/parallel-work.md)** Check a risky assumption in a separate folder while tests run.
-- **[Catch a bad fix.](docs/junit.md)** See which tests broke even when the pass count stayed the same.
-- **[Follow each push.](docs/pipeline.md)** Track a change through review, automated checks and deployment.
-- **[Improve the next build.](docs/experiments.md)** Compare test schedules and verify the winner on fresh data.
+This open-source toolkit helps you compare ideas, test fixes and check releases against one customer goal.
+
+- **[Work in three tabs.](docs/parallel-work.md)** Build, investigate a risk while tests run and follow the release.
+- **[Compare experiments.](docs/iterations.md#record-your-own-results)** With ten trials, explore at least four distinct ideas. Exclude retries. Retest the best on fresh examples. [Why 37%?](docs/iterations.md#compare-with-the-secretary-problem)
+- **[Refine a small Python fix.](docs/agent.md)** Try up to three patches. Discard those that break earlier examples.
+- **[Catch hidden failures.](docs/junit.md)** See which tests broke despite an unchanged pass count.
+- **[Follow each push.](docs/pipeline.md)** Track review and deployment. [Check how the exact release performed](docs/canary.md).
+- **[Improve the build.](docs/experiments.md)** Compare test schedules without dropping checks.
+
+<details>
+<summary>See an example without installing anything</summary>
+
+A simulated receipt update shows the correct tax. The target is 99% of checkout requests within 350 milliseconds. The previous version takes 260. The update takes 430.
+
+**I’d pause the rollout.** Try `python3 canary.py demo`. The team controls releases.
+
+</details>
 
 ## Try it in two minutes
 
-Use a terminal with Git and Python 3.11+ on Linux or macOS. No AI account, cloud setup or extra packages needed.
+Use Git and Python 3.11+ on Linux or macOS. No AI account required.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
@@ -21,16 +36,10 @@ cd engineering-factory
 python3 start.py
 ```
 
-Open the printed page in a browser. Two fixes pass **three of four tests**. Which one broke something that used to work? Choose **Reveal the decision and final patch**. The proposals are scripted. The tests run on your machine.
-
-**How many ideas should you test?** With ten trials, explore at least four options first. Choose **Try the secretary problem** to [replay 40 trials](docs/iterations.md) or [compare your own experiments](docs/iterations.md#record-your-own-results).
+Open the page it prints. Can you show **Guest** for a blank name without changing saved names? Choose **Reveal the decision and final patch**. The proposals are scripted. Tests run locally.
 
 ## Use it on your project
 
-**[Use the pattern without installing anything](docs/pattern.md)** or [add three optional skills](docs/day-one.md) for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) or [Kiro](docs/kiro.md).
+This is the most useful [pattern](docs/pattern.md) I’ve found across stacks. [Optional skills](docs/day-one.md) support [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) and [Kiro](docs/kiro.md). No hooks or schedules are installed.
 
-This is the most useful pattern I’ve found across different stacks.
-
-The [supervised builder](docs/agent.md) can try up to three patches for a small Python change. It drops fixes that break earlier examples. People own merges and releases. No hooks or schedules are installed.
-
-[Three-tab workflow](docs/parallel-work.md) · [All features](docs/tools.md) · [Java and AWS example](examples/java-sqs/README.md) · [Workflow image](docs/images/workflow.png) · [What we tested](docs/validation.md) · [Research and credits](docs/appendix.md) · [MIT](LICENSE)
+[All features](docs/tools.md) · [Java and AWS](examples/java-sqs/README.md) · [Workflow image](docs/images/workflow.png) · [Evidence](docs/validation.md) · [Credits](docs/appendix.md) · [MIT](LICENSE)
