@@ -223,7 +223,8 @@ def search(train_path, holdout_path, target=10, candidates=(), generate=0, model
     check(type(target) is int and 1 <= target <= 90, "target must be 1–90 percent")
     check(type(generate) is int and 0 <= generate <= MAX_EXTRA - len(candidates),
           "at most two extra proposals, including model calls")
-    check(re.fullmatch(r"[a-zA-Z0-9._-]{1,64}", model), "invalid model name")
+    check(factory.valid_model(model) and (model.startswith("claude-code:") or
+          re.fullmatch(r"[a-zA-Z0-9._-]{1,64}", model)), "invalid model name")
     train = load_cases(train_path)
     if generate:
         image = subprocess.run(["docker", "image", "inspect", IMAGE],
@@ -324,7 +325,7 @@ def main(argv=None):
     tune.add_argument("--candidate", type=Path, action="append", default=[],
                       help="evaluate a local source file only inside Docker")
     tune.add_argument("--generate", type=int, default=0, choices=(0, 1, 2),
-                      help="opt into this many paid model requests, requires Docker")
+                      help="opt into this many paid model invocations, requires Docker")
     tune.add_argument("--model", default="gpt-5-mini")
     plan = commands.add_parser("plan", help="preview a built-in policy on future estimates")
     plan.add_argument("policy", choices=RULES)

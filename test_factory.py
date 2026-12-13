@@ -175,3 +175,20 @@ class Harness(unittest.TestCase):
             self.assertIn("POST", call.call_args.args[0])
 
     _original_api = staticmethod(f.api)
+
+    def test_incomplete_usage_is_recorded_without_content(self):
+        from io import BytesIO
+        fake = MagicMock()
+        result = dict(model="test-123", status="incomplete", usage={
+            "input_tokens": 123, "input_tokens_details": {"cached_tokens": 30}, "output_tokens": 15})
+        fake.__enter__.return_value.read.return_value = json.dumps(result)
+        sink = BytesIO()
+        token = f.USAGE.set(sink)
+        try:
+            with patch.dict(f.os.environ, {"OPENAI_API_KEY":"hidden"}), patch.object(
+                    f.urllib.request, "urlopen", return_value=fake), self.assertRaises(f.Stop):
+                f.model("test", "private text", {}, {})
+        finally:
+            f.USAGE.reset(token)
+        self.assertEqual(json.loads(sink.getvalue()), dict(model="test", resolved_model="test-123",
+                        input_tokens=123, output_tokens=15, cached_tokens=30, status="incomplete"))

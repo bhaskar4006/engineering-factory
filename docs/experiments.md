@@ -86,3 +86,7 @@ A useful research note takes five lines.
 - Who can roll this back and when will the team review it?
 
 This adapts the design, execution and analysis cycle in [AutoRA](https://github.com/AutoResearch/autora) and the fixed evaluation budget in [autoresearch](https://github.com/karpathy/autoresearch). The evaluator here is deliberately specialized to independent CI checks. Build a separate trusted evaluator for a different engineering objective.
+
+## Optional Claude Code proposals
+
+For an authorized provider run, choose `--model claude-code:sonnet` with the existing `--generate` option. The [Claude Code transport](claude-transport.md) requires an approved API key. This changes the proposal source. The fixed evaluator, Docker requirements, holdout and maximum proposal count still apply. Interactive `/factory-research` only drafts an experiment and does not send a second request to the factory.

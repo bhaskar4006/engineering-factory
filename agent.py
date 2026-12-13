@@ -165,6 +165,7 @@ def main():
     plan = {"design": d, "snapshot": snap, "max_calls": d["attempts"] + 2}
     if args.mode == "plan":
         print(json.dumps(plan, indent=2))
+        print("Builder", cfg["builder"], "Reviewer", cfg["reviewer"])
         print("Review policy and design. Plan SHA-256", f.digest(plan))
         return
     f.require(f.digest(plan) == args.approve, "Plan, policy, design or source changed")

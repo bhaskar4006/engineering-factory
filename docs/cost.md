@@ -48,3 +48,7 @@ A response with 1,000 input tokens, 400 already cached and 200 output tokens cos
 - A non-completed response with complete counters contributes to the estimate and triggers a warning. Missing counters, including unknown cache hits, exclude the whole response from pricing. Known counters are still reported individually. Invalid rows are counted separately. Unknown prices leave the response unpriced. A null subtotal means no amount could be calculated.
 - JSON subtotals are decimal strings. Use `totals.usd_subtotal` once. The per-model rows are its breakdown. Do not add both or combine logs from overlapping runs. The local format has no provider request ID for deduplication.
 - A timeout or crash may leave no response record. The estimate excludes unrecorded attempts, infrastructure, taxes, discounts outside the supplied rates and engineer time. Verify actual spend with the provider. Configure provider-side limits separately. The report cannot stop a build or cap spending.
+
+## Claude Code accounting
+
+A [headless Claude invocation](claude-transport.md) can include multiple API requests. The log records one summary per factory invocation. Cache writes and multiple resolved models do not fit this simple price table. Such rows remain unpriced. Reconcile provider bills and separately include interactive Claude subscriptions or usage, developer time and runner costs in any business case.

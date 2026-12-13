@@ -2,6 +2,8 @@
 
 **Decide first who owns the outcome.** Choose an engineer, a different reviewer and a release owner. Keep one active issue. Make the first exercise synthetic. Hold production credentials, personal data, access-control changes, infrastructure, schema migrations, payment logic and irreversible operations outside this pilot.
 
+For interactive work from Claude Code, start with [the CLI lab](claude-code.md). It uses your normal Claude session and a separate local Docker check. For provider-driven builds, choose the model for each role before planning. This runbook describes the default OpenAI configuration. The optional [Claude Code API route](claude-transport.md) sends the selected context to Anthropic and uses a separate provider key, limits and accounting. Each CLI invocation can make multiple provider requests.
+
 ## Before any live run
 
 - Use a trusted checkout of this harness on Linux or macOS, Python 3.11+, GitHub CLI and Docker. Review [pilot.json](../pilot.json). The runner invokes Python in a Linux container. Use a dedicated disposable host for untrusted code. Do not give the candidate access to a Docker socket or a credential-bearing self-hosted runner.
@@ -90,6 +92,16 @@ Before running draft, remove model credentials from this process. The draft step
 | Branch exists but no PR | Compare `factory/issue-N` to the recorded commit and current base. If verified, create a draft through GitHub on that branch. If uncertain, leave it for the owner. Never force-push. |
 | Misbehavior in staging | Block release, record a reproducible synthetic case, revert through the service's reviewed process and verify the recovery signal. Reopen or file a new issue. |
 | Stop all work | Stop the local command and remove the ready label. Check for an unfinished container or remote branch. Revoke the runner's access if needed. No persistent worker is installed. |
+
+## Follow the draft through delivery
+
+Use the printed PR number with the [delivery tracker](pipeline.md). For example, replace 42 with your draft number and confirm the actual environment name.
+
+```sh
+python3 pipeline.py --repo "$TARGET" --pr 42 --target staging --out reports/pr-42
+```
+
+Review the pull request head and release SHA separately. Verify the environment reports the correct release. Reopen review after a changed head. If the team promotes a different artifact, follow its actual release commit and verify the mapping with the owner.
 
 ## Staging handoff
 

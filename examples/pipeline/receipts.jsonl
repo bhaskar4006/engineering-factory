@@ -1,0 +1,8 @@
+{"kind":"push","repo":"example/checkout","branch":"main","sha":"1111111111111111111111111111111111111111","time":"2026-01-01T10:00:00Z","subject":"Fix CSV heading order"}
+{"kind":"ci","repo":"example/checkout","sha":"1111111111111111111111111111111111111111","time":"2026-01-01T10:01:00Z","name":"Integration tests","attempt":1,"state":"failure"}
+{"kind":"ci","repo":"example/checkout","sha":"1111111111111111111111111111111111111111","time":"2026-01-01T10:03:00Z","name":"Integration tests","attempt":2,"state":"success"}
+{"kind":"deploy","repo":"example/checkout","sha":"1111111111111111111111111111111111111111","time":"2026-01-01T10:07:00Z","name":"staging","attempt":1,"state":"success"}
+{"kind":"deploy","repo":"example/checkout","sha":"1111111111111111111111111111111111111111","time":"2026-01-01T10:09:00Z","name":"production","attempt":1,"state":"waiting"}
+{"kind":"push","repo":"example/checkout","branch":"main","sha":"2222222222222222222222222222222222222222","time":"2026-01-01T10:10:00Z","subject":"Remember timezone during export"}
+{"kind":"ci","repo":"example/checkout","sha":"2222222222222222222222222222222222222222","time":"2026-01-01T10:12:00Z","name":"Unit tests","attempt":1,"state":"success"}
+{"kind":"deploy","repo":"example/checkout","sha":"2222222222222222222222222222222222222222","time":"2026-01-01T10:13:00Z","name":"production","attempt":1,"state":"success"}

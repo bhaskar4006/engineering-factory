@@ -6,3 +6,15 @@ runs/
 *.local.json
 reports/
 .DS_Store
+*.local.*
+*.usage.jsonl
+!examples/billing/trial.usage.jsonl
+*.key
+*.pem
+*.log
+.claude/settings.local.json
+.claude/worktrees/
+.claude/sessions/
+CLAUDE.local.md
+private/
+local/

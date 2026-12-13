@@ -15,7 +15,7 @@ import factory
 from release import slug, unique_fields
 
 ROOT = Path(__file__).resolve().parent
-# factory.py build uses one generation and two independent review requests, no retry.
+# factory.py build uses one generation and two independent review invocations.
 CALLS_PER_BUILD = 3
 MAX_WORKERS = 4
 
@@ -62,7 +62,7 @@ def load_manifest(path, live):
     if not isinstance(entries, list) or not entries:
         raise ValueError("tasks must be a nonempty list")
     if type(limit) is not int or limit < len(entries) * CALLS_PER_BUILD:
-        raise ValueError(f"request_limit must cover {len(entries) * CALLS_PER_BUILD} model requests")
+        raise ValueError(f"request_limit must cover {len(entries) * CALLS_PER_BUILD} model invocations")
     jobs = []
     for item in entries:
         if not isinstance(item, dict) or set(item) != {"id", "policy", "issue", "approval"}:
@@ -97,7 +97,7 @@ def summary(jobs, workers, limit, mode):
                          evidence=None, evidence_sha256=None, log=None, error=None))
     return dict(schema=1, mode=mode, workers=workers, request_limit=limit,
                 request_ceiling=0 if mode == "demo" else CALLS_PER_BUILD * len(jobs),
-                tasks=rows)
+                request_unit="factory_invocation", tasks=rows)
 
 
 def validate_evidence(job, folder):

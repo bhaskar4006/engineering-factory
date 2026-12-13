@@ -1,11 +1,9 @@
-"""Offline experiment runner. No network, commands from input, or policy changes."""
+"""Replay independent serial CI checks. No network, external commands or policy changes."""
 
 from __future__ import annotations
 
 import argparse
 import csv
-from collections import defaultdict
-from datetime import date
 from hashlib import sha256
 from io import BytesIO, StringIO
 import json
@@ -19,11 +17,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 CHECKS = "build,check,seconds,result"
-PILOT = "team,phase,date,eligible,reviewed,median_minutes,rework,escalations,load_minutes,stop"
 EXAMPLES = Path(__file__).resolve().parent / "examples" / "lab"
 TARGET = 20  # Minimum practical improvement, percent.
 MIN_PAIRS = 10
-MIN_REVIEWS = 20
 MAX_RATIO = 1.10
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 100_000
@@ -102,7 +98,7 @@ def verdict(summary, breaches, sufficient):
     if (summary["median_reduction_pct"] < TARGET or not summary["interval_pct"]
             or summary["interval_pct"][0] <= 0):
         return "KEEP", ["improvement is too small or inconsistent"]
-    return "DISCUSS", ["review confounders and ask the team before a reversible next step"]
+    return "DISCUSS", ["verify the proposed order in a separate CI run"]
 
 
 def parse_checks(data):
@@ -175,78 +171,12 @@ def order_report(data):
     return dict(report, decision=decision, reasons=reasons)
 
 
-def parse_pilot(data):
-    teams = defaultdict(lambda: {"baseline": {}, "pilot": {}})
-    for row in read_csv(data, PILOT):
-        team, phase, day, total, done, wait, rework, escalations, load, stop = row
-        if phase not in ("baseline", "pilot") or stop not in ("0", "1"):
-            raise ValueError("phase must be baseline or pilot and stop must be 0 or 1")
-        try:
-            when = date.fromisoformat(day)
-        except ValueError:
-            raise ValueError("expected a valid ISO date") from None
-        phases = teams[label(team)]
-        if when.isoformat() != day or any(when in dates for dates in phases.values()):
-            raise ValueError("expected one YYYY-MM-DD row per team and day")
-        total, done, rework, escalations = map(count, (total, done, rework, escalations))
-        if not total or done > total or max(rework, escalations) > total:
-            raise ValueError("need eligible work and consistent review and event counts")
-        if not done and (wait or load != "0"):
-            raise ValueError("use blank median and zero load when reviewed is zero")
-        phases[phase][when] = {
-            "eligible": total, "reviewed": done, "rework": rework,
-            "escalations": escalations, "stop": stop == "1",
-            "minutes": positive(wait) if done else None,
-            "load": positive(load) if done else 0,
-        }
-    return teams
-
-
-def team_report(team, phases):
-    base, pilot = phases["baseline"], phases["pilot"]
-    if base and pilot and max(base) >= min(pilot):
-        raise ValueError("pilot dates must follow the baseline window")
-    windows = [base, pilot]
-    report = {"experiment": "review-rotation", "team": team, "days": [len(w) for w in windows]}
-    for field in ("eligible", "reviewed", "rework", "escalations", "load"):
-        report[field] = [sum(row[field] for row in w.values()) for w in windows]
-    if any(row["stop"] for row in pilot.values()):
-        return dict(report, decision="STOP", reasons=["pilot stop signal"])
-    pending = []
-    if not base or not pilot:
-        pending.append("missing window")
-    if report["eligible"] != report["reviewed"]:
-        pending.append("incomplete follow-up, include all eligible reviews")
-    # Compare Monday with Monday, in order of appearance within each window.
-    days = [sorted(w, key=lambda day: (day.weekday(), day)) for w in windows]
-    if [d.weekday() for d in days[0]] != [d.weekday() for d in days[1]]:
-        pending.append("weekday counts differ, review the sampling plan")
-    if pending:
-        return dict(report, decision="HOLD", reasons=pending)
-    waits = [[w[d]["minutes"] for d in dates] for w, dates in zip(windows, days)]
-    report.update(paired(*waits))
-    report["daily_medians_minutes"] = [median(times) for times in waits]
-    issues = []
-    for field in ("rework", "escalations", "load"):
-        first, last = report[field]
-        n0, n1 = report["eligible"]
-        report[field + "_per_review"] = [first / n0, last / n1]
-        if field == "load":
-            if last > first * MAX_RATIO or last / n1 > first / n0 * MAX_RATIO:
-                issues.append("total or per-review effort grew by more than 10%")
-        elif last * n0 > first * n1:
-            issues.append(field + " rate increased")
-    sufficient = min(report["eligible"]) >= MIN_REVIEWS and len(base) >= MIN_PAIRS
-    decision, reasons = verdict(report, issues, sufficient)
-    return dict(report, decision=decision, reasons=reasons)
-
-
 def analyze(mode, data):
     if len(data) > MAX_BYTES:
         raise ValueError("limit each dataset to 16 MiB")
-    results = ([order_report(data)] if mode == "order" else
-               [team_report(t, p) for t, p in sorted(parse_pilot(data).items())])
-    return {"sha256": sha256(data).hexdigest(), "reports": results}
+    if mode != "order":
+        raise ValueError("expected serial check order")
+    return {"sha256": sha256(data).hexdigest(), "reports": [order_report(data)]}
 
 
 def measure(stream):
@@ -275,23 +205,14 @@ def measure(stream):
 
 def show(result):
     print("Dataset SHA-256", result["sha256"])
-    for report in result["reports"]:
-        r = report
-        print(f"\n{r.get('team', 'Serial checks')}  |  {r['decision']}  |  {', '.join(r['reasons'])}")
-        if "team" in r:
-            print("  baseline → pilot   days", r["days"], "  reviews", r["reviewed"],
-                  "of", r["eligible"], "  rework", r["rework"], "  escalations", r["escalations"],
-                  "  effort (min)", r["load"])
-            if "daily_medians_minutes" in r:
-                a, b = r["daily_medians_minutes"]
-                print(f"  Median daily wait (min) {a:.1f} → {b:.1f}")
-        else:
-            print(f"  Failed builds   training {r['train_red']}/{r['train_builds']}"
-                  f"   holdout {r['holdout_red']}/{r['holdout_builds']}")
-            print("  Selected", r["rule"], "  order", " → ".join(r["proposed"]))
-            if "mean_seconds" in r:
-                a, b = r["mean_seconds"]
-                print(f"  Mean first failure on held-out red builds (s) {a:.5g} → {b:.5g}")
+    for r in result["reports"]:
+        print(f"\nSerial checks  |  {r['decision']}  |  {', '.join(r['reasons'])}")
+        print(f"  Failed builds   training {r['train_red']}/{r['train_builds']}"
+              f"   holdout {r['holdout_red']}/{r['holdout_builds']}")
+        print("  Selected", r["rule"], "  order", " → ".join(r["proposed"]))
+        if "mean_seconds" in r:
+            a, b = r["mean_seconds"]
+            print(f"  Mean first failure on held-out red builds (s) {a:.5g} → {b:.5g}")
         if "pairs" in r:
             ci = r["interval_pct"]
             interval = "unavailable" if not ci else f"[{ci[0]:.1f}%, {ci[1]:.1f}%]"
@@ -306,9 +227,8 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="mode", required=True)
     commands.add_parser("measure", help="print timed release-check traces as CSV")
     for name, help_text in [
-        ("demo", "analyze synthetic examples"),
+        ("demo", "analyze a synthetic CI history"),
         ("order", "replay serial check order on CSV history"),
-        ("team", "compare matched review windows in a CSV file"),
     ]:
         cmd = commands.add_parser(name, help=help_text)
         if name != "demo":
@@ -319,22 +239,18 @@ def main(argv=None):
         measure(sys.stdout)
         return
     demo = args.mode == "demo"
-    files = ([("order", EXAMPLES / "checks.csv"), ("team", EXAMPLES / "pilot.csv")]
-             if demo else [(args.mode, args.csv)])
+    path = EXAMPLES / "checks.csv" if demo else args.csv
     try:
-        results = []
-        for mode, path in files:
-            with path.open("rb") as source:
-                results.append(analyze(mode, source.read(MAX_BYTES + 1)))
+        with path.open("rb") as source:
+            result = analyze("order", source.read(MAX_BYTES + 1))
     except (csv.Error, OSError, ValueError) as exc:
         parser.error(str(exc))
     if args.json:
-        print(json.dumps({"synthetic_demo": demo, "datasets": results}, indent=2, allow_nan=False))
+        print(json.dumps({"synthetic_demo": demo, "datasets": [result]}, indent=2, allow_nan=False))
     else:
         if demo:
-            print("SYNTHETIC EXAMPLES • Replace with local data before making decisions.\n")
-        for result in results:
-            show(result)
+            print("SYNTHETIC EXAMPLE • Replace with local data before making decisions.\n")
+        show(result)
 
 
 if __name__ == "__main__":

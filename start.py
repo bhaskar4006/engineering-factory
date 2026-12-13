@@ -31,8 +31,7 @@ def rehearse(out):
             ("lab", "experiment.txt", "demo")]]
         for job in jobs:
             job.result()
-    command(out, "portfolio", "programs.txt", "--demo", "--batch", "batch/summary.json",
-            "--output", "programs.html")
+    command(out, "pipeline", "pipeline.txt", "--demo", "--out", "delivery")
     command(out, "dashboard", "queue.txt", "--demo", "--output", "queue.html")
     decision = json.loads(command(out, "readiness", "decision.json", ROOT / "examples/trials.csv"))
     runs = json.loads((out / "jobs.json").read_text())["tasks"]
@@ -41,7 +40,7 @@ def rehearse(out):
         raise RuntimeError("Incomplete demonstration")
     gain = research["holdout"]["median_gain_pct"]
     pages = [
-        ("01", "Program review", "programs.html", "Inspect the flagged outcomes. Move benefit realization to zero in Value."),
+        ("01", "Delivery tracker", "delivery/index.html", "Pin a push in a separate tab. Compare the pull request head with the deployed merge commit."),
         ("02", "Review queue", "queue.html", "Filter the worklist. Choose the oldest review you can unblock."),
         ("03", "Release plan", "plan.txt", "Three issues in two waves. Find the shared file and its ordering constraint."),
         ("04", "Build evidence", "batch/greet-blank/evidence.json",
@@ -50,7 +49,7 @@ def rehearse(out):
          "See the baseline, a partial gain, a discarded regression and the final repair."),
         ("06", "Research result", "research.txt",
          f"Five strategies tried. The selected schedule reduced modeled time by {gain:.1f}% on synthetic holdouts."),
-        ("07", "Team experiment", "experiment.txt", "Two teams saved similar time. See why only one should keep exploring."),
+        ("07", "Serial checks", "experiment.txt", "Compare time to first failure without dropping checks."),
         ("08", "Autonomy review", "decision.json",
          f"{decision['decision']} • Look for abandoned work, rescues and uncertainty before expanding scope.")]
     links = "".join(f'<a href="{url}"><span>{n}</span><div><b>{title}</b><p>{html.escape(note)}</p></div></a>'
@@ -68,7 +67,7 @@ padding:19px 22px;margin:12px 0;border-radius:12px;color:inherit;text-decoration
 a:hover{border-color:#087064}b{font-size:18px}nav{margin-top:25px}
 </style><main><small>ENGINEERING FACTORY / OFFLINE REHEARSAL</small>
 <h1>From a release plan to a decision</h1>
-<p>These separate exercises use synthetic data. The batch and program register share IDs. The release preview and queue are independent scenarios. No GitHub writes or paid calls. Open each result to inspect the evidence.</p>
+<p>These separate exercises use synthetic data. The release, queue and delivery reports are independent scenarios. No GitHub writes or paid calls. Open each result to inspect the evidence.</p>
 <nav>""" + links + "</nav></main></html>"
     (out / "index.html").write_text(page, encoding="utf8")
     return out / "index.html"

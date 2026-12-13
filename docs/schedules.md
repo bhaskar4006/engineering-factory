@@ -21,6 +21,6 @@ python3 dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
 
 Use a read-only identity, a private output location, a fixed working directory, one run at a time, a timeout and an owner for failed or stale snapshots. Never publish the report to the public repo. Check even title-free data for sensitive metadata. Use a separate disposable runner without GitHub credentials for synthetic checks. Run `python3 -m unittest test_factory.Harness.test_wrong_but_plausible` and `python3 factory.py demo --docker` for the second row.
 
-For the third row, supply a **fresh** complete, ordered trace CSV under the lab schema. Run `python3 lab.py order reports/checks.csv --json`. Read the decision field. A successful exit only confirms that the analysis ran. Keep the team trial on its agreed end date after outcomes mature. Repeatedly checking for a favorable result makes the comparison less reliable.
+For the third row, supply a **fresh** complete, ordered trace CSV under the lab schema. Run `python3 lab.py order reports/checks.csv --json`. Read the decision field. A successful exit only confirms that the analysis ran. Repeatedly checking for a favorable result makes the comparison less reliable.
 
 Do not schedule label approval, model submissions, merges, deployments, performance scoring or changes to team membership. Record the owner, expiration date, monthly budget, alert route and disable procedure before enabling a job.

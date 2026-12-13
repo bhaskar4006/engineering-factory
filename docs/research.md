@@ -24,7 +24,7 @@ This recommendation draws on primary sources and upstream code inspection. No ve
 
 ## Test the decision in each team
 
-Run one experiment at a time. The offline [lab](../lab.py) compares review rotation across time windows and can separately replay a proposed order of serial checks. Before-and-after review data can reflect seasonal workload. Serial replay assumes the checks are independent and retain the same costs. Confirm each promising change in a fresh trial.
+Run one experiment at a time. The offline [lab](../lab.py) can replay a proposed order of serial checks. Serial replay assumes the checks are independent and retain the same costs. Confirm each promising change in a fresh trial.
 
 For a **separate** trial of factory-assisted development, use this protocol. It needs ticket-level records outside the lab's aggregate input.
 

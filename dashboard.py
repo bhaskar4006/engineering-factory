@@ -499,8 +499,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.output.suffix.lower() not in {".html", ".htm"}:
         parser.error("Choose an HTML file as the output path.")
-    if args.output.resolve() == Path(__file__).resolve().parent / "portfolio.html":
-        parser.error("Refusing to replace the portfolio template.")
+    if args.output.resolve() == Path(__file__).resolve().parent / "pipeline.html":
+        parser.error("Refusing to replace the pipeline template.")
     if args.review_hours < 1:
         parser.error("--review-hours must be a positive integer.")
     labels = args.blocked_label or ["blocked", "status:blocked"]

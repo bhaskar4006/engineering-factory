@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Delivery tracker · Engineering Factory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152d37;background:#f3f6f7;font:15px/1.5 system-ui,sans-serif}
+header{background:#0d333b;color:white}main,.wrap{max-width:1380px;margin:auto;padding:24px 4%}
+.wrap,.row,.tools,.brand,.navline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.row{justify-content:space-between}.wrap{padding-top:17px;padding-bottom:17px}.brand{font-size:18px;font-weight:700}
+#mode{font-size:12px;letter-spacing:1px;color:#9ceacc;font-weight:680}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,38px);letter-spacing:-1.3px}
+h2{font-size:23px;letter-spacing:-.5px;line-height:1.25;margin:8px 0}
+h3{font-size:16px}p,.muted{color:#566d75}a{color:#05665f;text-underline-offset:3px}a:hover{color:#09333a}
+button,input,select{font:inherit;max-width:100%;border:1px solid #c9d7dc;background:white;border-radius:9px;color:#23454c;padding:9px 12px}
+button,select{cursor:pointer}button:hover{border-color:#198b79}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2d9187;outline-offset:2px}
+code,.mono{font:13px/1.5 ui-monospace,monospace}small,.cap{font-size:12px;letter-spacing:.3px;font-weight:600}
+main *{overflow-wrap:anywhere;min-width:0}.cap{color:#506a71;text-transform:uppercase;letter-spacing:.75px}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:21px 0}
+.metric,.panel{background:white;border-radius:14px;border:1px solid #d6e2e5}
+.metric{padding:13px 18px;display:flex;align-items:center;gap:12px}
+.metric strong{font-size:26px;font-weight:680}.metric:first-child{background:#134849;color:#fff;border-color:#134849}
+.metric span{font-size:14px;font-weight:570}.layout{display:grid;grid-template-columns:minmax(300px,34%) 1fr;gap:18px;align-items:start}
+.panel{padding:20px}.tools{gap:8px;margin-bottom:14px}input{width:100%}.tools select{flex:1}
+#list{display:flex;flex-direction:column;gap:9px;max-height:700px;overflow:auto;padding:3px}
+.lane{text-align:left;display:block;width:100%;padding:13px;border-color:#dbe4e5}
+.lane b{display:block;font-size:15px;line-height:1.38;margin:7px 0}.lane[aria-current=true]{border-color:#10786f;box-shadow:inset 3px 0 #10786f;background:#eef8f6}
+.dot,.tag::before{display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor}
+.tag::before{content:"";margin-right:5px;vertical-align:1px}
+.tag{display:inline-block;color:#49646f;background:#edf1f4;border-radius:7px;line-height:1.45;padding:4px 8px;font-size:12px;font-weight:660}
+.green{color:#086650;background:#d9f6eb}.red{color:#9d3629;background:#ffebe7}.amber{color:#89500c;background:#fff1d7}.blue{color:#215b91;background:#e3f0fc}
+.navline{gap:8px;font-size:13px}.navline code{font-weight:650}.tiny{font-size:13px}
+#detail{padding:25px}.action{background:#edf5f6;padding:13px 15px;margin:17px 0 20px;border-radius:10px;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.step{border-top:4px solid currentColor;border-radius:4px 4px 8px 8px;padding:11px;background:#f2f5f7;color:#4c646d}
+.step.green{color:#086650;background:#e6f7f0}.step.red{color:#9d3629;background:#fff1ee}.step.amber{color:#89500c;background:#fff6e6}.step.blue{color:#215b91;background:#eef7ff}
+.step b{display:block;font-size:14px;margin-top:3px}.step small{font-size:11px;text-transform:uppercase;letter-spacing:.55px}
+#detail h3{margin-top:21px;margin-bottom:8px}
+.record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e3eaeb}
+.record b{font-weight:610;font-size:14px}.record p,.quiet{font-size:13px}.log{margin-top:10px;padding-left:15px;border-left:2px solid #dbe8e8}
+.log div{margin-bottom:10px;font-size:13px}.log strong{padding-right:8px}
+.err{color:#973624;background:#fff0eb;border:1px solid #f2d1cb;border-radius:8px;padding:12px;margin:10px 0}
+footer{margin:20px 0 8px;color:#526871;font-size:13px}
+#empty{padding:12px}.muted code{color:#385862}
+@media(max-width:890px){.layout{grid-template-columns:1fr}#list{flex-direction:row;max-height:none}.lane{flex:0 0 248px}#detail{scroll-margin-top:10px}.tools input{flex:2;width:auto}#metrics{grid-template-columns:1fr 1fr}.metric{padding:11px 13px}}
+@media(max-width:560px){.panel,#detail{padding:14px}.tools input{flex:auto;width:100%}.metric{display:block}.metric span{display:block}.steps{grid-template-columns:1fr 1fr}.row{gap:7px}.record{gap:6px}#mode{width:100%}.wrap{gap:5px}}
+</style>
+<header><div class="wrap"><div class="brand">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#9DEBCB"/><path d="M8 9h16M8 16h11M8 23h6" stroke="#113c3b" stroke-width="4"/></svg>
+Engineering Factory</div><span id="mode"></span></div></header>
+<main>
+<div class="row"><h1>Delivery tracker</h1><span id="clock" class="muted tiny"></span></div>
+<p id="repo"></p><div id="errors"></div>
+<div id="metrics"></div>
+<div class="layout"><aside class="panel">
+<div class="row"><h3>Workstreams</h3><span id="count" class="tiny muted"></span></div>
+<div class="tools" style="margin-top:12px"><input type="search" id="query" placeholder="Find SHA, PR or branch" aria-label="Search workstreams">
+<select id="filter" aria-label="Filter changes"><option>All changes</option><option>Needs attention</option><option>In flight</option><option>Deployed</option><option>Other</option></select></div>
+<div id="list" aria-label="Changes"></div></aside>
+<section id="detail" class="panel" aria-live="polite"></section></div>
+<footer>Read-only snapshot • Deployment success describes the selected revision at the recorded time. Check service health and later releases separately.</footer>
+<noscript>Enable JavaScript to explore the workstreams. The adjacent state.json contains the raw report.</noscript></main>
+<script type="application/json" id="model">__SNAPSHOT__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.querySelector('#model').textContent),refresh=__INTERVAL__;
+const $=id=>document.getElementById(id);
+const txt=(p,t,c,s)=>{let n=document.createElement(t);if(c)n.className=c;n.textContent=s??'';p.append(n);return n};
+const box=(p,c)=>txt(p,'div',c);
+const time=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+const short=s=>s.slice(0,9);
+const tone=s=>['success','deployed','merged','recorded'].includes(s.toLowerCase())?'green':['failed','failure','cancelled'].includes(s.toLowerCase())?'red':['waiting','incomplete'].includes(s.toLowerCase())?'amber':['running','pending','in review'].includes(s.toLowerCase())?'blue':'';
+const tag=(p,s)=>txt(p,'span','tag '+tone(s),s[0].toUpperCase()+s.slice(1));
+const group=s=>['Failed','Waiting','Cancelled','Incomplete'].includes(s)?'Needs attention':['Running','Awaiting target','In review'].includes(s)?'In flight':s==='Deployed'?s:'Other';
+const link=(p,url,label)=>{if(!url||!/^https:\/\/github\.com\//.test(url)||data.mode!=='github')return txt(p,'span',null,label);
+ const a=txt(p,'a',null,label);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a};
+const base='https://github.com/'+data.repo;
+const changes=data.changes;
+$('mode').textContent=({demo:'SYNTHETIC EXAMPLE',github:'GITHUB',offline:'LOCAL RECEIPTS'})[data.mode]+(refresh?'  /  WATCHING':'  /  SNAPSHOT');
+$('repo').textContent=data.repo+'   ·   Target '+data.target;
+$('clock').textContent='Observed '+time(data.updated);
+if(data.errors.length)txt($('errors'),'div','err','Partial coverage. Some requested revisions could not be verified. '+data.errors.join(' '));
+if(refresh){
+ const lag=(Date.now()-Date.parse(data.updated))/1000;
+ if(lag>Math.max(180,refresh*3))txt($('errors'),'div','err','Refresh is overdue. Check the terminal and verify the observation time before acting.');
+}
+for(let k of ['Revisions','Needs attention','In flight','Deployed']){
+ let m=box($('metrics'),'metric');txt(m,'strong',null,k==='Revisions'?changes.length:changes.filter(x=>group(x.status)===k).length);txt(m,'span',null,k)
+}
+function stage(r,title,value,state){let a=box(r,'step '+tone(state||value));txt(a,'small',null,title);txt(a,'b',null,value)}
+function displayRows(p,title,rows,missing){
+ txt(p,'h3',null,title);
+ if(!rows.length)txt(p,'p','quiet',missing);
+ for(const r of rows){
+ let a=box(p,'record'),b=box(a);link(txt(b,'b'),r.url,r.name+(r.url&&data.mode!=='demo'?' ↗':''));
+ const bits=[(r.origin==='Receipt'?'Attempt ':'#')+r.id];
+ if(r.attempt>1)bits.push('attempt '+r.attempt);
+ if(r.event)bits.push(r.event);
+ if(r.branch)bits.push(r.branch);
+ if(r.task&&r.task!=='deploy')bits.push('task '+r.task);
+ if(r.transient)bits.push('transient environment');
+ if(r.production===false)bits.push('marked non-production');
+ bits.push(time(r.time));txt(b,'p',null,bits.join(' · '));tag(a,r.state)
+ }}
+function details(x){
+ const p=$('detail');p.replaceChildren();
+ if(!x){txt(p,'h2',null,'No matching change');txt(p,'p',null,'Check the filter, repository and source data.');return}
+ let top=box(p,'row');tag(top,x.status);let tab=txt(top,'a','tiny','Open in separate tab');tab.href='#'+x.key;tab.target='_blank';tab.rel='noopener';
+ txt(p,'h2',null,x.subject||'Commit '+short(x.sha));let meta=box(p,'navline');
+ txt(meta,'span','muted',x.branch||'Pinned commit');
+ link(meta,base+'/commit/'+x.sha,short(x.sha)).title=x.sha;
+ if(x.number)link(meta,base+'/pull/'+x.number,'PR #'+x.number);
+ if(x.event_id)txt(meta,'span','muted','Push '+x.event_id);
+ const prefix=({pr:x.pr?.merged?'Merged ':'PR updated ',commit:'Committed ',tip:'Committed '})[x.origin]||'';
+ txt(meta,'span','muted',prefix+time(x.time));
+ let step=box(p,'steps'),d=x.evidence,pr=x.pr;
+ const origins={pr:'PR head',commit:'Pinned commit',tip:'Branch tip',event:'Push',receipt:'Push receipt'};
+ stage(step,origins[x.origin]||'Revision',x.origin==='event'||x.origin==='receipt'?'Recorded':'Observed','recorded');
+ stage(step,'Pull request',!pr?'Unlinked':x.sha!==pr.head?'Superseded':pr.merged?'Merged':pr.closed?'Closed':'In review');
+ const ci=d.runs.map(r=>r.state),status=['failure','cancelled','waiting','running','pending','unknown','skipped','success'].find(v=>ci.includes(v));
+ stage(step,'Checks',d.errors.length?'Incomplete':status?status[0].toUpperCase()+status.slice(1):'No evidence');
+ const targets=d.deployments.filter(r=>r.name.toLowerCase()===data.target.toLowerCase());
+ stage(step,data.target,targets.length===1?targets[0].state[0].toUpperCase()+targets[0].state.slice(1):targets.length?'Conflict':'No evidence');
+ txt(p,'div','action',x.next);
+ if(pr&&pr.head!==x.sha){const n=box(p,'navline');txt(n,'span','muted','Current PR head');link(n,base+'/commit/'+pr.head,short(pr.head))}
+ if(x.source){let z=box(p,'navline');txt(z,'span','muted','Release revision after merge');link(z,base+'/commit/'+x.release,short(x.release)).title=x.release;
+ displayRows(p,'Before merge · '+short(x.sha),x.source.runs.concat(x.source.deployments),'No checks or deployments reported for the PR head.')}
+ for(let e of x.errors.concat(d.errors,x.source?x.source.errors:[]))txt(p,'div','err',e);
+ displayRows(p,'Pipeline checks · '+short(x.release),d.runs,'No matching workflow or check reported.');
+ displayRows(p,'Deployments · '+short(x.release),d.deployments,'No environment has reported a deployment for this revision.');
+ txt(p,'h3',null,'Observed changes');let g=box(p,'log');
+ for(let e of [...x.history].reverse()){let r=box(g);txt(r,'strong',null,e.status);txt(r,'span','muted',time(e.time)+' · '+short(e.release));if(e.summary)txt(r,'p','quiet',e.summary)}
+}
+for(let x of changes)x.key=x.key||x.sha;
+function render(){
+ let q=$('query').value.toLowerCase(),f=$('filter').value;
+ let rows=changes.filter(x=>(f==='All changes'||group(x.status)===f)&&[x.subject,x.sha,x.branch,x.number?'#'+x.number:'',x.release].join(' ').toLowerCase().includes(q));
+ let key=location.hash.slice(1),x=rows.find(r=>r.key===key)||rows[0];
+ const scroll=[$('list').scrollLeft,$('list').scrollTop];$('list').replaceChildren();$('count').textContent=rows.length+' / '+changes.length;
+ if(key&&!changes.some(r=>r.key===key)){x=null}
+ for(let v of rows){
+ let b=txt($('list'),'button','lane');b.setAttribute('aria-current',String(x===v));
+ let top=box(b,'row');tag(top,v.status);txt(top,'code',null,short(v.sha));txt(b,'b',null,v.subject);
+ txt(b,'div','muted tiny',(v.number?'#'+v.number+' · ':'')+(v.branch||'Pinned revision')+(v.event_id?' · Push '+v.event_id:''));
+ b.onclick=()=>{location.hash=v.key;if(innerWidth<890)$('detail').scrollIntoView({block:'start'})}
+ }
+ $('list').scrollTo(...scroll);
+ details(x);
+ if(!x&&key){const reset=txt($('detail'),'button',null,'Show latest');reset.onclick=()=>{location.hash='';$('query').value='';$('filter').selectedIndex=0;render()}}
+}
+// Preserve local filters on polling reloads without writing titles or searches to a URL.
+if(history.state?.filter){$('filter').value=history.state.filter;$('query').value=history.state.q||''}
+$('query').oninput=render;$('filter').onchange=render;window.onhashchange=render;render();
+if(refresh)setTimeout(()=>{
+ try{history.replaceState({filter:$('filter').value,q:$('query').value},'')}catch{}
+ location.reload()
+},refresh*1000);
+</script></html>

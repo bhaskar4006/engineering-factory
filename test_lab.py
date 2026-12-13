@@ -1,4 +1,4 @@
-"""Public behavior checks for the offline lab. No network or real team data."""
+"""Public behavior checks for the offline lab. No network or external commands."""
 
 from contextlib import redirect_stderr, redirect_stdout
 import csv
@@ -70,57 +70,6 @@ class SerialChecks(unittest.TestCase):
                 lab.order_report(trace(("long", 1), ("short", 1)).replace(b",100,", b"," + value + b","))
 
 
-class Reviews(unittest.TestCase):
-    def setUp(self):
-        self.data = (lab.EXAMPLES / "pilot.csv").read_bytes()
-        self.phases = lab.parse_pilot(self.data)["A"]
-        self.pilot = self.phases["pilot"]
-        self.first = self.pilot[min(self.pilot)]
-
-    def report(self):
-        return lab.team_report("A", self.phases)
-
-    def test_separate_team_decisions(self):
-        a, b = lab.analyze("team", self.data)["reports"]
-        self.assertEqual(("A", "DISCUSS"), (a["team"], a["decision"]))
-        self.assertEqual(("B", "STOP"), (b["team"], b["decision"]))
-        self.assertEqual(2, len(b["reasons"]))
-        self.assertEqual([35, 35], a["eligible"])
-        self.assertEqual([165, 112], a["daily_medians_minutes"])
-        self.assertGreater(b["median_reduction_pct"], 20)
-
-    def test_stop_signal_works_even_before_end_of_trial(self):
-        self.first["stop"] = True
-        self.pilot.pop(max(self.pilot))
-        self.assertEqual(self.report()["decision"], "STOP")
-
-    def test_guardrails(self):
-        for field in ("load", "rework", "escalations"):
-            old = self.first[field]
-            self.first[field] = old + (120 if field == "load" else 1)
-            self.assertEqual(self.report()["decision"], "STOP")
-            self.first[field] = old
-        self.first["reviewed"] -= 1
-        self.assertEqual(self.report()["decision"], "HOLD")
-
-    def test_unmatched_or_incomplete_data(self):
-        del self.pilot[max(self.pilot)]
-        self.assertEqual(self.report()["decision"], "HOLD")
-        self.pilot.clear()
-        self.assertEqual(self.report()["decision"], "HOLD")
-
-    def test_unreviewed_date_and_overlaps(self):
-        header = (lab.PILOT + "\n").encode()
-        row = b"A,baseline,2026-02-02,1,0,,0,0,0,0\n"
-        self.assertEqual("HOLD", lab.analyze("team", header + row)["reports"][0]["decision"])
-        for bad in [row + row, row + row.replace(b"baseline", b"pilot"),
-                    row.replace(b"02-02", b"13-01"), row.replace(b"baseline", b"personal"),
-                    row.replace(b"1,0,,", b"1,2,20,"),
-                    row + b"A,pilot,2026-01-01,1,1,10,0,0,2,0\n"]:
-            with self.assertRaises(ValueError):
-                lab.analyze("team", header + bad)
-
-
 class Interface(unittest.TestCase):
     def test_sign_interval(self):
         # n=10 uses the second and ninth order statistics.
@@ -138,15 +87,30 @@ class Interface(unittest.TestCase):
         self.assertEqual(outputs[0], outputs[1])
         result = json.loads(outputs[0])
         self.assertTrue(result["synthetic_demo"])
-        self.assertEqual(2, len(result["datasets"]))
+        self.assertEqual(1, len(result["datasets"]))
+        self.assertEqual("serial-check-order", result["datasets"][0]["reports"][0]["experiment"])
+
+    def test_measure_to_order(self):
+        with redirect_stdout(StringIO()) as stream:
+            lab.main(["measure"])
+        report = lab.analyze("order", stream.getvalue().encode())["reports"][0]
+        self.assertEqual(60, report["train_builds"] + report["holdout_builds"])
+
+    def test_order_matches_demo(self):
+        with redirect_stdout(StringIO()) as stream:
+            lab.main(["order", str(lab.EXAMPLES / "checks.csv"), "--json"])
+        result = json.loads(stream.getvalue())
+        self.assertFalse(result["synthetic_demo"])
+        self.assertEqual(1, len(result["datasets"]))
+        self.assertEqual("contracts", result["datasets"][0]["reports"][0]["proposed"][0])
 
     def test_no_implicit_columns_or_empty_rows(self):
         with self.assertRaises(ValueError):
             lab.order_report((lab.CHECKS + "\n").encode())
         with self.assertRaises(ValueError):
-            lab.parse_pilot((lab.PILOT + ",name\n").encode())
+            lab.order_report((lab.CHECKS + ",extra\n").encode())
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as stopped:
-            lab.main(["team", str(lab.EXAMPLES / "checks.csv")])
+            lab.main(["order", str(lab.EXAMPLES)])
         self.assertEqual(stopped.exception.code, 2)
 
 

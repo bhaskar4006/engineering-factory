@@ -1,30 +1,70 @@
 # Engineering Factory
 
-Turn a release plan into small issues, test a proposed change against an example the builder did not write, and open a **draft** pull request for a human. Start with one reversible Python change. Keep your internal work in your own environment.
+Plan a small change, run a controlled experiment alongside it, verify the result, and follow the pull request to its deployment. The factory gives engineers the same evidence to inspect whether a person, Claude Code or another approved model proposed the patch. A person decides what to publish and release.
 
-**[Agent](docs/agent.md) · [Parallel work](docs/parallel.md) · [Program review](docs/portfolio.md) · [40-round trial](docs/iterations.md) · [Cost](docs/cost.md) · [Autonomy gates](docs/readiness.md)**
+## Start here
 
-**[First lab](docs/onboarding.md) · [Live runbook](docs/runbook.md) · [Release planner](docs/release.md) · [Queue dashboard](docs/dashboard.md) · [Experiment lab](docs/lab.md) · [Research](docs/research.md)**
+```sh
+git clone https://github.com/bhaskar4006/engineering-factory.git
+cd engineering-factory
+python3 start.py
+```
+
+Use Python 3.11 or later on Linux or macOS. Open the printed **index.html**. The rehearsal runs offline in a new folder each time. It needs no keys, model subscription, Docker or GitHub write access. From a downloaded ZIP, open the extracted directory and run just the last command.
+
+| What you want to do | Where to start | What to look for |
+|---|---|---|
+| Learn the workflow with a teammate | [20-minute lab](docs/onboarding.md) | Make a plausible fix fail, then preserve the behavior it broke. |
+| Develop in Claude Code | [Five project commands](docs/claude-code.md) | Draft a design, write an isolated candidate and ask a fresh agent to review evidence. |
+| Run several changes | [Release planner](docs/release.md) and [parallel builds](docs/parallel.md) | Separate independent changes and stop when inputs overlap. |
+| Improve a slow build | [Research](docs/experiments.md) and [40 trials](docs/iterations.md) | Compare the original with a candidate on unseen data, including slow cases. |
+| Check a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Verify the actual merge revision, environment and outstanding reviews. |
+| Try a real private change | [Pilot runbook](docs/runbook.md) and [implementation agent](docs/agent.md) | Approve scope, collect test evidence and inspect a draft before human review. |
+
+## If you use Claude Code
+
+In a trusted clone, run these commands in a terminal. Use fresh names for new runs.
+
+```sh
+python3 factory.py demo --out runs/hello-demo
+python3 pipeline.py --demo --out reports/tour
+claude
+```
+
+Inside Claude Code, try one line at a time.
+
+```text
+/factory-review runs/hello-demo
+/factory-monitor reports/tour
+/factory-design Preserve nonblank names and show Guest for blank names.
+/factory-research Which CI check should run first?
+```
+
+To try `/factory-build demo hello-01`, first follow the [candidate lab](docs/claude-code.md#write-a-candidate-and-check-it) to reserve a fresh folder. Check its output separately in Docker. These commands use the interactive Claude session, with normal account charges or limits. No OpenAI key is needed. For an approved API-backed builder and reviewers, see the separate [Claude Code transport](docs/claude-transport.md).
+
+## Follow a push through deployment
+
+```sh
+python3 pipeline.py --demo --out reports/tour
+# Use gh auth status first. Substitute your repository, branch and target environment.
+python3 pipeline.py --repo OWNER/REPO --branch main --target production --watch 90 --cycles 20 --out reports/delivery
+```
+
+Open the output folder’s `index.html`. Pick a push, then **Open in separate tab** to pin the revision. Use `--pr 42` to follow a pull request through a squash or merge. The [tracker guide](docs/pipeline.md) explains direct commit selection, CI receipts and incomplete evidence. No service is started on installation.
 
 ## Explore the included reports
 
 For a quick tour, open these local HTML files from the downloaded source. They contain only synthetic data. On GitHub, download them before opening.
 
-- [Program and value dashboard](examples/portfolio/demo.html) — filter work, look for unaligned requests and adjust benefit assumptions.
+- [Delivery tracker](examples/pipeline/demo.html) — follow each revision through checks, merge and deployment in a separate tab.
 - [Review queue](examples/dashboard/demo.html) — rehearse a team handoff.
 - [Interactive trial record](examples/iterations/report.html) — inspect all 40 schedule proposals and the fresh evaluations.
 
-## Try it in five minutes
+## What the rehearsal proves
 
-Open the extracted directory or your clone. Use Python 3.11+ on Linux or macOS. The rehearsal uses only the standard library. It needs no credentials, network access or Docker. Review the code before running it.
+The rehearsal runs two isolated copies of the greeter exercise while a separate research job compares CI schedules. Tests run on local fixtures. Candidate code, model reviews and delivery events are scripted. These exercises cover different stages and use independent synthetic datasets. They cannot publish anything.
 
-```sh
-python3 start.py
-```
-
-Open the printed `index.html` path. Explore the program dashboard, review a proposed fix and see a rejected implementation. The rehearsal runs two separate feature fixtures and a research job concurrently. It uses real local tests, fixed candidate code, simulated reviews and synthetic data. It cannot publish. The exercises illustrate different stages and do not describe a single real release.
-
-To explore the individual commands in more detail:
+Run individual steps when you want to inspect how a decision was made.
 
 ```sh
 python3 factory.py demo
@@ -37,7 +77,7 @@ python3 iterate.py demo
 python3 -m unittest discover -v
 ```
 
-For `factory.py demo`, open the printed folder for `change.diff` and `evidence.json`. The queue and team examples are synthetic. Open `reports/queue.html` in a browser.
+For `factory.py demo`, open the printed folder for `change.diff` and `evidence.json`. The queue and pipeline examples are synthetic. Open `reports/queue.html` in a browser.
 
 | Test | Original | Proposed | Why it matters |
 |---|---|---|---|
@@ -52,11 +92,11 @@ Try trimming **every** name. The named greeting still passes, but the padded-nam
 |---|---|---|
 | Group tickets into waves and identify conflicts | `release.py` | Local preview. Optional explicit issue creation in a private repo |
 | Verify an edit from a human or a different coding tool | `factory.py check` | Four local Docker runs on selected files. No provider or GitHub calls |
-| Generate a candidate for an approved issue | `factory.py plan`, then `build` | Read GitHub, submit scoped data to OpenAI, write local evidence |
+| Generate a candidate for an approved issue | `factory.py plan`, then `build` | Read GitHub, submit scoped data to the chosen provider, write local evidence |
 | Get a change into the review queue | `factory.py draft` | Revalidate the inputs, run checks again, create a branch and draft PR |
 | Iterate against an approved function design | [agent.py](docs/agent.md) | Up to three proposals, followed by separate tests and reviews. No remote writes |
 | Run independent approved builds | [parallel.py](docs/parallel.md) | Check conflicts, isolate outputs and cap concurrent work and model requests |
-| Connect features, experiments, owners and outcomes | [portfolio.py](docs/portfolio.md) | Local HTML with optional [read-only GitHub evidence](docs/signals.md) |
+| Follow a push or PR into an environment | [pipeline.py](docs/pipeline.md) | Read-only per-change workstreams with commit-specific evidence and observed transitions |
 | Test a numerical optimization | [research.py](docs/experiments.md), [iterate.py](docs/iterations.md) | Offline solver comparison and adaptive 40-trial search. Optional paid proposals in research.py |
 | Review costs and evidence for autonomy | [cost.py](docs/cost.md), [readiness.py](docs/readiness.md) | Reconcile recorded usage, flag missing data and test agreed promotion criteria |
 | Locate waiting work | `dashboard.py` | Read-only GitHub snapshot, optionally omit titles |
@@ -66,10 +106,10 @@ Try trimming **every** name. The named greeting still passes, but the padded-nam
 
 1. A person chooses the outcome, writes a counterexample, scopes files and approves a design. The planner can create issues from a structured release file. A person applies `factory:ready`.
 2. The factory reads the exact private branch and approved inputs. A human inspects the plan and passes its SHA-256 to authorize generation.
-3. After confirming the baseline, one tool-free model request returns full replacements for named source files. Docker runs regressions and a separately supplied acceptance check against both revisions. Two fresh model requests review behavior and operational risk. A failure stops the run.
+3. After confirming the baseline, one builder invocation proposes full replacements for named source files. Docker runs regressions and a separately supplied acceptance check against both revisions. Two fresh reviewer invocations inspect behavior and operational risk. A failure stops the run.
 4. A human reads the diff and review reasons. An explicit second approval permits a draft on a new branch. Full CI, independent human review, staging, release, rollback and closing issues remain with the service owner.
 
-This is a **pilot for small changes**, with a Python runner and bounded file context. It does not provision a service, start a scheduler, deploy, merge, or grant permissions. Models can share blind spots. A green isolated check covers only the configured scenario. Treat the configuration and evidence directory as trusted operator files.
+This is a **pilot for small changes**, with a Python runner and bounded file context. It does not provision a service, start a scheduler, deploy, merge, or grant permissions. Models can share blind spots. Check [usage and costs](docs/cost.md) and [readiness criteria](docs/readiness.md) before expanding autonomy. A green isolated check covers only the configured scenario. Treat the configuration and evidence directory as trusted operator files.
 
 Keep credentials, actual plans, customer data, internal URLs, snapshots and sensitive diffs out of this public repository, its issues and its forks. Use approved private storage. Read the [runbook](docs/runbook.md) before handling any internal code.
 
@@ -82,4 +122,8 @@ Keep credentials, actual plans, customer data, internal URLs, snapshots and sens
 
 ## Design and maintenance
 
-The [comparison](docs/research.md) explains which ideas came from Archon, Ether, AutoRA and other approaches. These are references. None is a runtime dependency. See [suggested schedules](docs/schedules.md) for optional read-only jobs. To change the factory, run the tests and the deliberate failure exercise, review the new data boundary and have a second engineer reproduce the result.
+The [architecture research](docs/research.md) explains which ideas came from Archon, Ether, AutoRA and other approaches. These are references. None is a runtime dependency. See [suggested schedules](docs/schedules.md) for optional read-only jobs. To change the factory, run the tests and the deliberate failure exercise, review the new data boundary and have a second engineer reproduce the result.
+
+## License
+
+[MIT](LICENSE). Keep private plans, credentials and runtime evidence out of this repository.
