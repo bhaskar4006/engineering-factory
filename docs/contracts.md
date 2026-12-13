@@ -68,6 +68,17 @@ The JSON output labels a matching target `digest-matched`. A run without these f
 
 Remove `A_sees_existing` from a disposable copy of `atomic.json`. With only the safety rule, the result is still `HOLDS`. When B wins the race, A can get stuck without a second discount. With the pinned examples, `ABBA` now fails. Try removing any one of the eight actions. Each omission must block a positive result. This is a mutation test of the model and its examples. It does not establish general progress or termination.
 
+A second calculation checks what the examples add. It builds a table for all 27 combinations of the three variables and follows the enabled actions until no new states appear. It tries **62 single edits** to the guarded example. These omit an action, change one condition or assignment, or remove, double or reverse an increment.
+
+| First reason to stop | Edits | Interpretation |
+|---|---:|---|
+| Safety violation | 4 | A second discount is reachable. |
+| Required example fails | 30 | The safety rule alone holds. A customer outcome fails. |
+| Inconclusive | 28 | Coverage or domain checks prevent a conclusion. |
+| All checks hold | 0 | No edit in this set qualified. |
+
+With Node.js 20+, run `node benchmarks/contract_mutations.mjs` to check the [recorded cases](../benchmarks/contract_mutations.csv). Run `python3 -m unittest test_contract` to compare the Python checker to the same table. This [second calculation](../benchmarks/contract_mutations.mjs) is specific to the coupon example. It shares the requirements and model with the Python checker. Agreement cannot reveal a missing business requirement. An inconclusive result does not establish a defect.
+
 ## Check your own model
 
 Save the following as `stock.json`. A warehouse has two items. Selling one must preserve the total number of items accounted for.

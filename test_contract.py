@@ -3,6 +3,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import base64
+import csv
 import hashlib
 import re
 import itertools
@@ -267,6 +268,35 @@ class ReviewedRules(unittest.TestCase):
                     if action["name"].endswith(("skips_used", "sees_existing")):
                         self.assertEqual(checker.check(changed)["status"], "HOLDS")
                         self.assertIn("case", result)
+
+    def test_checker_matches_independent_mutation_table(self):
+        table = checker.ROOT / "benchmarks" / "contract_mutations.csv"
+        with table.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 62)
+        self.assertEqual(len({tuple(row.values())[:-1] for row in rows}), 62)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "proposal.json"
+            for row in rows:
+                with self.subTest(row=row):
+                    altered = read("atomic")
+                    actions = altered["actions"]
+                    action = next(a for a in actions if a["name"] == row["action"])
+                    operation = row["operation"]
+                    if operation == "omit":
+                        actions.remove(action)
+                    elif operation == "drop":
+                        del action["add"]
+                    else:
+                        self.assertIn(operation, ("add", "when", "set"))
+                        action[operation][row["variable"]] = int(row["value"])
+                    path.write_text(json.dumps(altered), encoding="utf-8")
+                    result = checker.verify(path, 25, self.ref, self.pin)
+                    if result["status"] == "VIOLATED":
+                        category = "example" if "case" in result else "safety"
+                    else:
+                        category = result["status"].lower()
+                    self.assertEqual(category, row["result"])
 
     def test_do_not_let_a_proposal_move_the_goal(self):
         with TemporaryDirectory() as folder:

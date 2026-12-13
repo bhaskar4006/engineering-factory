@@ -36,6 +36,8 @@ The [launcher](sessions.md) tests use temporary Git repositories and replace the
 
 With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive exercise with a separate enumeration of both JSON models. It exercises the controls with a minimal document stub. Check appearance, focus and screen reader behavior separately in a browser.
 
+For a second calculation of the checkout example, run `node benchmarks/contract_mutations.mjs`. It fills a table of every possible state and checks the [62 recorded edits](contracts.md#challenge-the-model). The Python test reads the same expected outcomes without requiring Node.js.
+
 ## Goal sessions
 
 From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.
