@@ -27,6 +27,8 @@ flowchart TD
 
 Subagents run in parallel where supported. The coordinator reports any fallback. [See the feature map](images/goals.png) or [try two projects](parallel-work.md).
 
+[Launch one worktree per project](sessions.md) or [install in an existing project](day-one.md). For a retry or competing updates, [check a critical rule](contracts.md) and replay a failing sequence. Ordinary edits can use their usual tests.
+
 ## What can run automatically?
 
 | Start it yourself | What it does | You decide |

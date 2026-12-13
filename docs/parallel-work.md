@@ -22,7 +22,7 @@ $factory-goal Fix checkout so retrying a coupon never discounts the same cart tw
 
 One read-only agent looks at how the total changes. Another identifies a test that could expose the bug. The coordinator should reproduce the failure, make the edit and run `node coupon.test.mjs`. Look for a $30 cart that stays at $25 after a $5 coupon and a retry. A different coupon should still work.
 
-This [small example](../examples/sessions/checkout/README.md) passes the updated cart into the retry. Simultaneous requests against a real database need an additional test and a decision about how to make the update atomic.
+This [small example](../examples/sessions/checkout/README.md) passes the updated cart into the retry. For simultaneous requests, [step through two competing updates](contracts.md), then test your own database.
 
 ### Session B · Orders
 
@@ -45,7 +45,7 @@ Look for the actual workers used and any gaps. Some hosts perform the assignment
 
 ## Apply this to real projects
 
-[Install the coordinator](day-one.md) once in each trusted project. Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
+[Create a worktree and launch one session](sessions.md) per project. To keep your current folders, [install just the coordinator](day-one.md). Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
 
 - **Different projects.** Use separate folders and sessions. Leave a short note in each session with the outcome, evidence and next decision.
 - **Same repository.** For independent changes, use [Git worktrees](worktrees.md) to isolate branches. If two changes need the same files or a shared decision, [order the work](release.md). [Herdr](herdr.md) can open a reviewed terminal layout if useful.
