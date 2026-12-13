@@ -152,14 +152,42 @@ class ReviewQueue(unittest.TestCase):
         response = {"data": {"repository": {"items": page([])}}, "errors": [{"message": "PRIVATE"}]}
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.html"
-            path.write_text("previous snapshot", encoding="utf-8")
+            earlier = dashboard.render({"example/app": "A"}, [], NOW, 4, ["blocked", "status:blocked"])
+            path.write_text(earlier, encoding="utf-8")
             for code in (0, 1):
                 run.return_value = subprocess.CompletedProcess([], code, json.dumps(response), "PRIVATE")
                 with self.subTest(code=code), redirect_stderr(io.StringIO()) as errors:
                     status = dashboard.main(["--repo", "A=example/app", "--output", str(path)])
                     self.assertEqual(status, 1)
                     self.assertNotIn("PRIVATE", errors.getvalue())
-                    self.assertEqual(path.read_text(encoding="utf-8"), "previous snapshot")
+                    self.assertEqual(path.read_text(encoding="utf-8"), earlier)
+            self.assertEqual(run.call_count, 2)
+
+    @patch("dashboard.collect", return_value=[])
+    def test_even_an_empty_title_free_queue_refuses_later_expansion_before_fetching(self, collect):
+        with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            path = Path(directory) / "queue.html"
+            base = ["--repo", "A=example/app", "--output", str(path)]
+            self.assertEqual(dashboard.main([*base, "--hide-titles"]), 0)
+            original = path.read_bytes()
+            for changes in ([], ["--hide-titles", "--repo", "Other=example/other"],
+                            ["--hide-titles", "--blocked-label", "waiting"]):
+                self.assertEqual(dashboard.main([*base, *changes]), 1)
+                self.assertEqual(original, path.read_bytes())
+            self.assertEqual(collect.call_count, 1)
+            self.assertEqual(dashboard.main([*base, "--hide-titles", "--review-hours", "3"]), 0)
+            self.assertEqual(collect.call_count, 2)
+
+    def test_reordered_repositories_can_refresh_but_other_teams_and_modes_cannot(self):
+        first = {"example/app": "A", "example/other": "B"}
+        equivalent = {"example/OTHER": "B", "Example/App": "A"}
+        marker = dashboard.queue_marker(first, ["blocked", "hold"], False, True)
+        self.assertEqual(marker, dashboard.queue_marker(equivalent, ["hold", "blocked"], False, True))
+        self.assertNotEqual(marker, dashboard.queue_marker(first, ["hold", "blocked"], True, True))
+        self.assertNotEqual(marker, dashboard.queue_marker({**first, "example/app": "C"}, ["blocked", "hold"], False, True))
+        with self.assertRaises(ValueError):
+            dashboard.render(first, [dashboard.Item("A", "example/app", 1, "unexpected", "review", NOW)],
+                             NOW, 4, [], hide_titles=True)
 
     @patch("dashboard.os.replace", side_effect=OSError("unwritable"))
     def test_atomic_write_failure_leaves_no_temporary_file(self, replace):

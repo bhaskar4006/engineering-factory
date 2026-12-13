@@ -397,7 +397,23 @@ def classify(item, now, hours, calendar=None):
     return ("late" if wait >= hours * 3600 else "review"), scheduled
 
 
-def render(repos, items, now, hours, labels, demo=False, calendar=None):
+def queue_marker(repos, labels, demo, hide_titles):
+    """A path can be refreshed for the same audience or narrowed to omit titles."""
+    scope = [demo, sorted((repo.casefold(), team) for repo, team in repos.items()), sorted(set(labels))]
+    key = hashlib.sha256(json.dumps(scope).encode("ascii")).hexdigest()
+    titles = "hidden" if hide_titles else "shown"
+    return f'<meta name="review-scope" content="{key}" data-titles="{titles}">'
+
+
+def check_queue(path, marker, hide_titles):
+    # Removing titles is allowed. Restoring them needs a new destination.
+    required = marker.partition(" data-titles=")[0] if hide_titles else marker
+    check_refresh(path, required)
+
+
+def render(repos, items, now, hours, labels, demo=False, calendar=None, *, hide_titles=False):
+    if hide_titles and any(item.title for item in items):
+        raise ValueError("Title-free queue requested but titles were returned")
     teams = {team: idx for idx, team in enumerate(dict.fromkeys(repos.values()))}
     if calendar is not None:
         if not teams.keys() <= calendar.keys():
@@ -451,6 +467,7 @@ def render(repos, items, now, hours, labels, demo=False, calendar=None):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+{queue_marker(repos, labels, demo, hide_titles)}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
@@ -535,7 +552,7 @@ def main(argv=None):
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--demo", action="store_true", help="Use synthetic offline data")
     source.add_argument("--repo", metavar="TEAM=OWNER/REPO", action="append", help="Repeat for each repo")
-    parser.add_argument("--output", type=Path, required=True, help="Local .html file to replace")
+    parser.add_argument("--output", type=Path, required=True, help="New .html file or a queue for the same audience")
     parser.add_argument("--review-hours", type=int, default=4, help="Hours until overdue (default 4)")
     parser.add_argument("--calendar", type=Path, help="Optional team shifts for review waits only")
     parser.add_argument("--blocked-label", action="append", help="Override blocker labels, repeat as needed")
@@ -562,11 +579,14 @@ def main(argv=None):
             repos, items = sample(now, not args.hide_titles)
         else:
             repos = parse_repos(args.repo)
+        marker = queue_marker(repos, labels, args.demo, args.hide_titles)
+        check_queue(args.output, marker, args.hide_titles)
+        if not args.demo:
             items = collect(repos, not args.hide_titles, labels)
             now = datetime.now(UTC)
-        document = render(repos, items, now, args.review_hours, labels, args.demo, calendar)
-        mode = "Synthetic demo" if args.demo else "GitHub snapshot"
-        check_refresh(args.output, f"<title>Review queue · {mode}</title>")
+        document = render(repos, items, now, args.review_hours, labels, args.demo, calendar,
+                          hide_titles=args.hide_titles)
+        check_queue(args.output, marker, args.hide_titles)
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         save(args.output, document)
     except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError, TypeError, KeyError, AttributeError) as error:
