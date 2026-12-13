@@ -2,38 +2,37 @@
 
 **A simple workflow for building software with AI.**
 
-Describe what should change and what must keep working. Start one session per project. A coordinator chooses how to investigate, plan, implement or assess a release report.
+Start with a result a customer could recognize. A shopper applies a $5 coupon to a $30 order. The connection drops. They tap again. The receipt should still say **$25**.
 
-**Define the outcome → Research + Build → Observe**
+**Define the outcome → Research and build → Observe**
 
-## Start one project
+[Read the illustrated tutorial](docs/ideas.md) · [Use the pattern without installing anything](docs/pattern.md) · [Download the PDF](docs/engineering-factory.pdf)
 
-Use Git and Python 3.11+ on Linux or macOS with any application stack. Choose `codex`, `claude` or `kiro`. [Get the toolkit](docs/sessions.md) and replace `../shop` with a trusted checkout.
+## Try the pattern
+
+1. **Agree on the goal.** Write one success example and what must keep working.
+2. **Investigate in parallel.** Have one agent trace the code and another find a failure case.
+3. **Build and verify.** One writer tests a small change locally. [Check a critical rule](docs/contracts.md) when a mistake could be costly.
+4. **Review and observe.** [Route review by risk](docs/review.md), [follow the release](docs/pipeline.md) and [check the customer result](docs/canary.md).
+
+## Start a project
+
+This toolkit is one implementation. Use any application stack. [Get the toolkit](docs/sessions.md) and replace `../shop` with a trusted Git checkout. Choose `codex`, `claude` or `kiro`.
 
 ```sh
 python3 -IB session.py ../shop --client codex --open
 ```
 
-This creates one Git worktree from committed code and opens your client there. Omit `--open` to preview. Send the command and goal together in chat. In Claude Code or regular Kiro, use `/factory-goal` instead.
+Omit `--open` to preview. Otherwise the launcher creates a Git worktree and opens one client. In Codex chat send the following. In Claude Code or regular Kiro, use `/factory-goal`.
 
 ```text
-$factory-goal Fix checkout so a coupon applies once, even after a retry. Keep other coupons working. Add and run local tests.
+$factory-goal Fix checkout so retrying a coupon leaves the total unchanged. Keep other coupons working. Add and run local tests.
 ```
 
-When supported, two read-only agents work in parallel. Only the coordinator edits, and only on request. People decide what ships.
-
-[First setup and parallel projects](docs/sessions.md) · [Practice first](docs/parallel-work.md) · [Use an existing folder](docs/day-one.md) · [Workflow diagram](docs/images/goals.png)
-
-## What else can it do?
-
-- [Let AI propose ideas](docs/ai-research.md) and [test the winner on fresh examples](docs/iterations.md).
-- [Check a critical rule](docs/contracts.md) and replay a failure against SQLite.
-- [Plan releases](docs/release.md), [map dependencies](docs/architecture.md) and [route review by risk](docs/review.md).
-- [Catch test regressions](docs/junit.md) and [check costs](docs/cost.md).
-- [Follow a push](docs/pipeline.md), [check impact](docs/canary.md) and [find delays](docs/dashboard.md).
+The coordinator delegates where supported and reports any fallback. Only an implementation request allows edits. People decide what ships.
 
 ## Try it in two minutes
 
-Draft a prompt with the [goal composer](examples/sessions/index.html). See why a $5 discount can apply twice in the [checkout demo](examples/contracts/index.html). Open either file locally. On GitHub, choose **Download raw file** first. For the offline tour run `python3 start.py`.
+Open the [checkout demo](examples/contracts/index.html) or [goal composer](examples/sessions/index.html) locally. On GitHub choose **Download raw file** first. For the offline tour run `python3 start.py`.
 
-[Illustrated guide](docs/ideas.md) · [All tools](docs/tools.md) · [Without skills](docs/pattern.md) · [Validation](docs/validation.md) · [Credits](docs/appendix.md) · [MIT](LICENSE)
+[Explore ideas](docs/ai-research.md) · [Set an experiment budget](docs/iterations.md) · [Parallel projects](docs/parallel-work.md) · [All tools](docs/tools.md) · [Validation](docs/validation.md) · [Credits](docs/appendix.md) · [MIT](LICENSE)

@@ -48,6 +48,20 @@ Return to the first project for its diff and test results. The second should hav
 
 **Optional direct start.** In Codex or Claude Code, append `--goal 'Investigate slow receipt generation. No edits.'` to `--open`. The launcher prefixes the skill and passes one literal argument to the client. This can immediately send text to a model and incur charges. Command arguments can appear in shell history and process lists. For sensitive work, keep sensitive data out of the prompt and enter the goal in the approved chat. Kiro takes goals in chat.
 
+## Two tasks in the same repository
+
+Use the [scoped worktree workflow](worktrees.md) for this case. Decide the file boundaries before opening the sessions. The one-project launcher above reserves the whole checkout. Start a scoped plan before reserving the whole project.
+
+Try the [two-task example](../examples/multitask.json) in a trusted Factory clone with a local `main` branch.
+
+```sh
+python3 -IB worktrees.py plan examples/multitask.json --repo .
+```
+
+Read the two task descriptions and the proposed folders. One task owns the edit. The other investigates read-only. Both can read the same requirements. If the plan is correct, use the printed `approval` value with `worktrees.py create` as shown in the [creation steps](worktrees.md#2-create-the-local-branches-and-files). Open each printed path in its own assistant session and include the task's file limits in the goal. These are coordination agreements. Check each diff before combining the work.
+
+If the tasks depend on the same unresolved decision, agree on it first. When someone works in another clone, [compare their plan](worktrees.md#compare-plans-across-clones) and check the remote branch again before merging.
+
 ## What changes on disk?
 
 - `../shop.worktrees/project` starts from the current local branch's committed tip. The original folder and its unfinished changes stay in place. Choose `--base main` to pin a different local branch or `--name receipts` for a different name. The new branch is `factory/project` by default.
