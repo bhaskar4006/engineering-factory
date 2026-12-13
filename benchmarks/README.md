@@ -1,5 +1,7 @@
 # Does running two checks at once help?
 
+This study covers `factory.py check` and its Docker containers. For the separate offline test suite in `verify.py`, see the [verification experiment](verification/README.md).
+
 On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pairs**. The median reduction within a pair was **25.5%**. Eight runs slowed down. The [repeat run](local-checks-repeat.csv) with stronger acceptance checks reduced time by a median **23.9%**, with 30 faster and ten slower pairs. Both sets of forty produced matching verification decisions and expected outcomes. The default remains one worker. Use two only if the machine has spare capacity.
 
 ## Reproduce the analysis

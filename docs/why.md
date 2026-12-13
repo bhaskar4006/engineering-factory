@@ -22,6 +22,7 @@ The useful design choices below combine existing techniques. They make no claim 
 - **The fastest candidate can be wrong for tomorrow.** In the [40-trial experiment](iterations.md), a correction helped when estimates excluded startup cost. The median got 5.08% worse when estimates became accurate. The baseline remains the default.
 - **Ask who will act on the output.** A [70-context challenge](../benchmarks/routing.md) showed that a pure function can affect money, permissions or customer decisions. Only a person can check actual use. Uncertain cases go to a peer.
 - **Parallelism has a cost.** The [local Docker trial](../benchmarks/README.md) showed median reductions of 25.5% and 23.9% across two runs of 40 matched pairs. Eighteen pairs slowed down. Opt into two workers where capacity allows.
+- **Test a prediction on real work.** The research tool chose how to split this repository's test modules. We then [measured the actual commands](../benchmarks/verification/README.md). The two-worker run finished sooner in 52 of 52 pairs on one host. It consumed about 11% more CPU. Check the effect on the queue and the bill before using it elsewhere.
 - **A passing pilot still has limits.** The automated code-writing path is for constrained Python changes. Live model behavior, communication overhead, production reliability and financial return require a trial with your own services. Fresh model contexts can share blind spots. Keep mandatory project review, ownership and release procedures.
 
 ## What to try with your team

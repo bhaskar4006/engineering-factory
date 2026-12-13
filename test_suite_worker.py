@@ -128,6 +128,16 @@ class Assignment(unittest.TestCase):
 
 
 class RecordedVerification(unittest.TestCase):
+    def test_recorded_commands_on_both_interpreters_agree(self):
+        result = timing.summary()
+        self.assertTrue(result["offer_two_workers"])
+        for key, pairs, gain in (("py312", 40, 40.6), ("py313", 12, 39.2)):
+            observed = result[key]
+            self.assertEqual((observed["n"], observed["tests"], observed["faster"]), (pairs, 458, pairs))
+            self.assertEqual(round(observed["median_gain"], 1), gain)
+            self.assertLess(observed["p95"][1], observed["p95"][0])
+            self.assertGreater(observed["cpu_ratio"], 1)
+
     def test_same_forecast_and_measured_decision(self):
         records = timing.load("profiles")
         self.assertEqual(records[0]["by_module"], json.loads(worker.CALIBRATION.read_text(encoding="utf8")))

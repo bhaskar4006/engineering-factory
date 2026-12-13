@@ -9,6 +9,8 @@ python3 -m unittest -v test_pipeline test_tracker_github
 
 The first command prints a result for each group. **SKIPPED** means that optional dependency has not been verified. A failed requested check returns a nonzero exit. For a full test name and traceback, run `python3 -m unittest discover -v`.
 
+For a quick edit, rerun the affected test module first. For a complete check on a trusted checkout with two spare cores, try `python3 verify.py --jobs 2`. The workers must discover identical test lists, run whole modules and account for each successful test once. They share the checkout. Keep the serial default for tests that compete for the same resources. Optional Claude Code and Docker checks still run one at a time.
+
 ## Check the components you actually use
 
 | Command | Prerequisite | What success establishes |
@@ -27,6 +29,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Surface | What ran | What still requires your service |
 |---|---|---|
 | Python and Git | The offline suite, including temporary Git repositories, overlapping work detection, branch drift, repeated tasks and failed approvals. | Actual repository rules, service dependencies and supported tool versions. |
+| Offline suite speed | [52 paired command comparisons](../benchmarks/verification/README.md) on a frozen 458-test revision. Median elapsed time reductions were 40.6% on CPython 3.12 and 39.2% on 3.13. Total CPU time rose about 11%. | Measure on your own host. Test changes, resource limits and contention can all change the result. |
 | Local checks | [Two trials of 40 matched Docker pairs](../benchmarks/README.md) with identical decisions and median reductions of 25.5% and 23.9% using two workers. | Repeat on your own machine. Eighteen of 80 pairs were slower. |
 | Docker | Network-disabled checks of a correct and an incorrect patch, plus the three-proposal agent rehearsal. | Independently reviewed image contents, real tests, CI containment and integration contracts. |
 | Claude Code 2.1.346 | Strict validation. The native CLI loaded seven commands and six agent definitions against an isolated local response fixture. The writing command had Read and Write. The other commands had Read. The headless adapter received only the structured output tool. | Live model quality, billing, retention, account permissions and organization settings. |

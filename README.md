@@ -166,6 +166,8 @@ python3 verify.py --claude --docker
 
 The [validation guide](docs/validation.md) distinguishes native tool checks, synthetic scenarios and live read-only observations. The default suite needs Git. The Docker exercise must both accept the right patch and reject a wrong one.
 
+With two spare CPU cores, try `python3 verify.py --jobs 2` for the full offline suite. [52 paired runs on one Linux host](benchmarks/verification/README.md) showed about 40% less elapsed time and 11% more CPU time. This option only parallelizes the factory's tests. [Checking a patch in Docker](benchmarks/README.md) has its own independent option.
+
 ## Design and maintenance
 
 The [architecture research](docs/research.md) explains which ideas came from Archon, Ether, AutoRA and other approaches. These are references. None is a runtime dependency. See [suggested schedules](docs/schedules.md) for optional read-only jobs. To change the factory, run the tests and the deliberate failure exercise, review the new data boundary and have a second engineer reproduce the result.
