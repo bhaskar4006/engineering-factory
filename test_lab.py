@@ -21,6 +21,27 @@ def trace(*pairs):
 
 
 class SerialChecks(unittest.TestCase):
+    def test_exact_twenty_percent_survives_decimal_durations(self):
+        # Moving a failing 12ms check ahead of a passing 3ms check saves 3/15.
+        def order(duration):
+            rows = [lab.CHECKS]
+            for build in range(25):
+                rows.append(f"{build},first,{duration},pass")
+                rows.append(f"{build},second,0.012,fail")
+            return lab.order_report(("\n".join(rows) + "\n").encode())
+        result = order("0.003")
+        self.assertEqual(result["mean_seconds"], [0.015, 0.012])
+        self.assertEqual(result["median_reduction_pct"], 20)
+        self.assertEqual(result["decision"], "DISCUSS")
+        self.assertEqual(order("0.002999999")["decision"], "KEEP")
+        self.assertEqual(order("0.003000001")["decision"], "DISCUSS")
+        json.dumps(result, allow_nan=False)
+
+    def test_limit_duration_precision_before_computing_ratios(self):
+        for bad in ["NaN", "inf", "1e9999", "1e-9999", "2_0", "0.1234567891234567891", "1" * 65]:
+            with self.assertRaises(ValueError):
+                lab.positive(bad)
+
     def test_demonstration(self):
         result = lab.order_report((lab.EXAMPLES / "checks.csv").read_bytes())
         self.assertEqual("DISCUSS", result["decision"])

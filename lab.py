@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import csv
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO, StringIO
 import json
-import math
 from pathlib import Path
 import re
-from statistics import fmean, median
+from statistics import median
 import sys
 from time import perf_counter_ns
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -20,7 +21,7 @@ CHECKS = "build,check,seconds,result"
 EXAMPLES = Path(__file__).resolve().parent / "examples" / "lab"
 TARGET = 20  # Minimum practical improvement, percent.
 MIN_PAIRS = 10
-MAX_RATIO = 1.10
+MAX_RATIO = Fraction(11, 10)
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 100_000
 
@@ -55,18 +56,34 @@ def count(value: str) -> int:
     return int(value)
 
 
-def positive(value: str) -> float:
+def positive(value: str) -> Fraction:
+    # Keep decimal thresholds exact through summation, paired ratios and
+    # decisions. Bound the input before expanding a decimal into a fraction.
+    if len(value) > 64 or "_" in value or not value.isascii():
+        raise ValueError("expected a duration in the declared units")
     try:
-        n = float(value)
-    except ValueError:
+        n = Decimal(value)
+    except InvalidOperation:
         raise ValueError("expected a duration in the declared units") from None
-    if not 1e-9 <= n <= 1e9:
-        raise ValueError("expected a finite, positive duration between 1e-9 and 1e9")
-    return n
+    if (not n.is_finite() or not Decimal("1e-9") <= n <= 10**9
+            or n.as_tuple().exponent < -18):
+        raise ValueError("use 1e-9 to 1e9 with up to 18 decimal places")
+    return Fraction(n)
+
+
+def report_values(value):
+    """Convert exact durations to JSON numbers only after choosing the result."""
+    if isinstance(value, Fraction):
+        return float(value)
+    if isinstance(value, dict):
+        return {key: report_values(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [report_values(item) for item in value]
+    return value
 
 
 def p90(values):
-    return sorted(values)[math.ceil(0.90 * len(values)) - 1]
+    return sorted(values)[(9 * len(values) - 1) // 10]
 
 
 def paired(before, after):
@@ -122,7 +139,7 @@ def parse_checks(data):
 
 
 def first_failure(run, order):
-    elapsed = 0.0
+    elapsed = 0
     for name in order:
         seconds, failed = run[name]
         elapsed += seconds
@@ -139,7 +156,7 @@ def order_report(data):
     baseline, runs = parse_checks(data)
     cut = 3 * len(runs) // 5
     train, test = runs[:cut], runs[cut:]
-    costs = {name: fmean(r[name][0] for r in train) for name in baseline}
+    costs = {name: sum(r[name][0] for r in train) / len(train) for name in baseline}
     # Add-one smoothing. All checks retain the same training sample count.
     priority = {
         name: (1 + sum(r[name][1] for r in train)) / costs[name] for name in baseline
@@ -164,11 +181,11 @@ def order_report(data):
     enough = training_red >= MIN_PAIRS and len(before) >= MIN_PAIRS
     if before:
         report.update(paired(before, after))
-        report["mean_seconds"] = [fmean(before), fmean(after)]
+        report["mean_seconds"] = [sum(before) / len(before), sum(after) / len(after)]
     decision, reasons = verdict(report, [], enough)
-    if decision == "DISCUSS" and fmean(after) >= fmean(before):
+    if decision == "DISCUSS" and sum(after) >= sum(before):
         decision, reasons = "KEEP", ["mean time to first failure did not improve"]
-    return dict(report, decision=decision, reasons=reasons)
+    return report_values(dict(report, decision=decision, reasons=reasons))
 
 
 def analyze(mode, data):

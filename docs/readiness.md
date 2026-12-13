@@ -8,6 +8,29 @@ Supply the original assignments to check coverage. The synthetic list below matc
 python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt
 ```
 
+## Check the agreed budget
+
+Set one cap for the whole trial before starting. Include incremental model, runner and other nonlabor costs for every retry, rescue and abandoned task. Reconcile [usage](cost.md) with the bill. Keep active staff time in the minutes columns. Leave unconfirmed costs out of a decision until you can account for them.
+
+```sh
+python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 25
+python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 20
+```
+
+Run both to see what the guardrail does with the same synthetic observations. In practice use the original limit.
+
+| Recorded spend | Agreed cap | Budget status | Overall decision |
+|---|---|---|---|
+| $23 | $25 | BELOW | HOLD for the rescue, small sample and aggregate effort result |
+| $23 | $23 | AT_LIMIT | HOLD. No further paid work fits within this cap. |
+| $23 | $20 | OVER by $3 | STOP. Investigate the overrun even if some records are missing. |
+
+Without the original roster, with mismatched IDs or while follow-up is unfinished, a lower subtotal is **UNCONFIRMED**. Check missing invoices and unrecorded attempts separately. The tool cannot detect a charge omitted from a completed row. With no cap the `budget` field is null. A valid report exits successfully for any decision, so read `decision` and `reasons`.
+
+The optional check is retrospective. It cannot stop running jobs or approve more spending. Set provider and runner limits separately. Use the exact decimal strings under `budget` for comparison. The ordinary numeric fields are for display. Supply up to 18 decimal places, at most one billion minutes or dollars per field per row, and at most $10¹⁵ for a whole trial. The smallest positive duration is 0.000000001 minutes.
+
+In a synthetic check we compared 2,400 trials of 60 pairs with an independent calculation using integer thousandths of minutes and dollars. All decisions and recorded totals agreed, including 343 overruns. These trials exercised the thresholds. They provide no evidence about the productivity or safety of a real team.
+
 ## Prepare a fair trial
 
 Choose one service, reversible workflow, model and harness revision. Before starting, agree on scope, acceptance tests, follow-up time, cost cap, effort target, review limit, safety ceiling, independent verifier and stop conditions. Match similar work within the service by size, familiarity and risk. Randomize which ticket in each pair receives assistance when appropriate. Keep release mix, support duty and interruptions in view. Preserve existing human approvals.
@@ -27,7 +50,7 @@ python3 readiness.py /private/trials.csv --assigned /private/pairs.txt \
 
 ## Interpret the result
 
-**STOP** for a safety event, escaped defect, more than 10% growth in review minutes or no reduction in recorded total staff minutes. Stop immediately for a real incident, budget breach or material service regression regardless of the report.
+**STOP** for a safety event, escaped defect, more than 10% growth in review minutes, no reduction in recorded total staff minutes or recorded costs above the supplied cap. Stop immediately for a real incident, budget breach or material service regression regardless of the report.
 
 **HOLD** when assignments cannot be verified, outcomes are immature, rescue or abandonment occurred, the sample is too small, safety evidence is insufficient or either effort measure misses the target. An existing CSV still runs without `--assigned`. It can describe the recorded rows and identify stops. Supply the pre-existing assignment list before expanding. If no original allocation survives, use the data for learning and preregister a fresh trial.
 

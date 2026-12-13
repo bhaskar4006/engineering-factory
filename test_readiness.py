@@ -1,4 +1,5 @@
 import csv
+from decimal import localcontext
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ import readiness
 
 
 class Readiness(unittest.TestCase):
-    def evaluate(self, n, *, assigned=True, **kw):
+    def evaluate(self, n, *, assigned=True, budget_usd=None, every=None, **kw):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "trials.csv"
             with path.open("w") as file:
@@ -14,16 +15,58 @@ class Readiness(unittest.TestCase):
                 w.writeheader()
                 for i in range(n):
                     row = dict(zip(readiness.HEADER, ["one","rev",str(i),100,60,10,10,2,"accepted",0,0,1]))
+                    row.update(every or {})
                     if i == n - 1:
                         row.update(kw)
                     w.writerow(row)
             if assigned is False:
-                return readiness.analyze(path)
+                return readiness.analyze(path, budget_usd=budget_usd)
             ids = path.with_suffix(".txt")
             if assigned is True:
                 assigned = [str(i) for i in range(n)]
             ids.write_text("\n".join(assigned), encoding="utf8")
-            return readiness.analyze(path, assigned=ids)
+            return readiness.analyze(path, assigned=ids, budget_usd=budget_usd)
+
+    def test_decimal_boundaries_do_not_invent_an_overrun(self):
+        every = dict(baseline_review_minutes="10.2", assisted_review_minutes="11.22",
+                     assisted_minutes="80", cost_usd="0.10")
+        with localcontext() as context:
+            context.prec = 6
+            report = self.evaluate(60, every=every, budget_usd="6")
+            self.assertEqual(report["decision"], "DISCUSS")
+            self.assertEqual(report["budget"], dict(status="AT_LIMIT", limit_usd="6",
+                             recorded_usd="6.00", over_by_usd=None))
+            self.assertEqual(report["incremental_usd"], 6)
+            for change, expect in [(dict(assisted_review_minutes="11.220000001"), "STOP"),
+                                   (dict(assisted_minutes="80.000000001"), "HOLD"),
+                                   (dict(assisted_minutes="79.999999999"), "DISCUSS")]:
+                self.assertEqual(self.evaluate(60, every=every, **change)["decision"], expect)
+
+    def test_budget_overrun_overrides_a_rescue_or_missing_records(self):
+        for extra in [dict(), dict(outcome="rescued"), dict(assigned=False),
+                      dict(assigned=["0"]), dict(outcome="abandoned"), dict(mature=0)]:
+            result = self.evaluate(60, budget_usd="119.999999999999999999", **extra)
+            self.assertEqual(result["decision"], "STOP")
+            self.assertEqual(result["budget"]["status"], "OVER")
+            self.assertEqual(result["budget"]["over_by_usd"], "0.000000000000000001")
+            self.assertIn("budget", " ".join(result["reasons"]))
+        self.assertEqual(self.evaluate(60, budget_usd="121")["budget"]["status"], "BELOW")
+        self.assertIsNone(self.evaluate(60)["budget"])
+
+    def test_no_spending_claim_from_partial_coverage(self):
+        for extra in [dict(assigned=False), dict(assigned=["0"]), dict(mature=0)]:
+            r = self.evaluate(60, budget_usd="200", **extra)
+            self.assertEqual(r["budget"]["status"], "UNCONFIRMED")
+            self.assertEqual(r["decision"], "HOLD")
+        self.assertEqual(self.evaluate(60, budget_usd=0, every=dict(cost_usd=0))["decision"], "DISCUSS")
+        self.assertEqual(self.evaluate(60, budget_usd=0)["decision"], "STOP")
+
+    def test_invalid_decimals_fail_before_reporting_a_total(self):
+        for bad in ["nan", "-1", "inf", "0.0000000000000000001", "1e-99999",
+                    "1e999999", "2_0", "", " ", "2" * 75]:
+            for column in ["budget_usd", "cost_usd", "assisted_review_minutes"]:
+                with self.subTest(bad=bad, column=column), self.assertRaises(ValueError):
+                    self.evaluate(2, **{column: bad})
 
     def test_evidence_floor(self):
         self.assertEqual(self.evaluate(58)["decision"], "HOLD")
