@@ -17,6 +17,8 @@ The demo launches two isolated copies of `factory.py demo`. Both exercise the sa
 
 ## Prepare a real batch
 
+Before combining work on separate branches of the same repository, consider a file that became a directory. A writer of `src/notify` conflicts with a reader or writer of `src/notify/templates.py`. A file named `src/notify_helpers.py` can proceed separately. Batch preview rejects the overlapping inputs. For work spread over different checkouts, [compare the worktree declarations](worktrees.md#compare-plans-across-clones).
+
 Pick unrelated, low-risk issues from one ready wave. Keep each policy and its holdout in a trusted local folder. A private repository, an approved model provider, a pinned Docker image present locally and read access to GitHub are needed for each live build. Review what will be transmitted under the [data boundary in the runbook](runbook.md).
 
 For instance, put two policies beside `batch.local.json`. One could cover a display fallback in the welcome service. The other could cover a reversible formatting fix in the export service. Complete the human design review, confirm each `factory:ready` label and run individual plans.

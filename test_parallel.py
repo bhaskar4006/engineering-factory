@@ -77,6 +77,18 @@ class BatchTests(unittest.TestCase):
             launch.assert_not_called()
             self.assertFalse(self.out.exists())
 
+    def test_batch_conflicts_include_file_and_directory_replacements(self):
+        jobs, _, _ = self.load()
+        first, second = jobs
+        first.config.update(files=["src/notify"], editable=["src/notify"])
+        second.config.update(repo=first.config["repo"], base="rewrite",
+                             files=["src/other.py", "src/Notify/templates.py"], editable=["src/other.py"])
+        for pair in ((first, second), (second, first)):
+            with self.assertRaisesRegex(ValueError, "input"):
+                parallel.check_pair(*pair)
+        second.config.update(files=["src/notify_helpers.py"], editable=["src/notify_helpers.py"])
+        parallel.check_pair(*jobs)
+
     def test_read_and_write_conflicts(self):
         jobs, _, _ = self.load()
         different_repo = jobs[1]

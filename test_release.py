@@ -180,6 +180,25 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual([r["wave"] for r in result], [1, 2, 3])
         self.assertEqual(result[1]["requires"], [])
 
+    def test_file_replaced_by_directory_tracks_each_distinct_prior_writer(self):
+        sample = self.plan["items"][0]
+        self.plan["teams"] = {"team-a": 4}
+        self.plan["items"] = [
+            dict(sample, id=key, paths=[path], depends_on=[])
+            for key, path in (("templates", "app/src/notify/templates.py"),
+                              ("usage", "app/src/NOTIFY/usage.py"),
+                              ("hotfix", "app/src/notify"),
+                              ("other", "app/src/notify_helpers.py"))]
+        result = release.schedule(self.plan)
+        self.assertEqual([r["wave"] for r in result], [1, 1, 1, 2])
+        self.assertEqual(result[-1]["id"], "hotfix")
+        self.assertCountEqual(result[-1]["requires"], ["templates", "usage"])
+        self.plan["items"].reverse()
+        result = release.schedule(self.plan)
+        self.assertEqual([r["wave"] for r in result], [1, 1, 2, 2])
+        self.assertEqual([r["requires"] for r in result], [[], [], ["hotfix"], ["hotfix"]])
+        self.api.assert_not_called()
+
     def test_randomized_wave_invariants(self):
         rng = random.Random(2026)
         self.plan["teams"]["team-b"] = 3

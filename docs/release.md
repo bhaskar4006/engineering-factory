@@ -55,7 +55,9 @@ Copy the example to a local file such as `pilot-release.local.json`. Keep the to
 
 Use lowercase letters, digits and single hyphens for slugs, starting with a letter, at most 40 characters. Put each text value on one line. Preview with `--json` to inspect generated Markdown. Unresolved references display as `pending(id)` only during preview. Publication resolves them to same-repository issue numbers.
 
-The planner walks the items in declaration order. For each wave it takes ready items while each team has capacity and each file is free. An earlier scheduled writer of the same case-folded file path becomes an additional prerequisite. Capacity alone does not create a permanent dependency. Explicitly declare API, schema, environment or rollout dependencies because a file comparison cannot infer those. Cycles, unknown IDs, excessive fan-in above ten and oversized issue bodies stop publication. A team lead should still check for shared resources across releases.
+The planner walks the items in declaration order. For each wave it takes ready items while each team has capacity and each file is free. An earlier scheduled writer of the same case-folded file path becomes an additional prerequisite. This also covers replacing a file with a directory. A hotfix to `src/notify` and a change to `src/notify/templates.py` run in separate waves. A change to `src/notify_helpers.py` can proceed independently. Check the intended migration order and declare it explicitly if it matters.
+
+Capacity alone does not create a permanent dependency. Explicitly declare API, schema, environment or rollout dependencies because a file comparison cannot infer those. Cycles, unknown IDs, excessive fan-in above ten and oversized issue bodies stop publication. For overlapping releases, [compare worktree declarations](worktrees.md#compare-plans-across-clones) where available.
 
 ## Resume safely
 

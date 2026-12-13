@@ -76,6 +76,8 @@ python3 herdr.py preview reports/worktrees.json
 
 The layout has five tabs. **Research** compares approaches. **Build csv-export** and **Build cost-rounding** each use their own branch and working files. **Review** checks scope and tests. **Observe** follows the release. Use the [worktree instructions](docs/worktrees.md) to create the branches, then [open the reviewed layout](docs/herdr.md) or use normal terminal tabs. Starting shells launches no model or monitoring job. Git worktrees share repository metadata and permissions.
 
+If several developers are changing the same area from different clones, [compare their worktree plans](docs/worktrees.md#compare-plans-across-clones) once. Find the conflicting tasks and let unrelated work continue.
+
 ## Follow a push through deployment
 
 ```sh

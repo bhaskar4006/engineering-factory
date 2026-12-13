@@ -1,0 +1,17 @@
+{
+  "base": "main",
+  "tasks": [
+    {
+      "id": "queue-research",
+      "purpose": "Measure the time to export an existing review queue.",
+      "writes": [],
+      "reads": ["dashboard.py", "docs/dashboard.md"]
+    },
+    {
+      "id": "explain-rates",
+      "purpose": "Check the cost example against the documented input rates.",
+      "writes": ["examples/prices.json"],
+      "reads": ["cost.py", "docs/cost.md"]
+    }
+  ]
+}

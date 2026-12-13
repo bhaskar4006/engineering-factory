@@ -25,6 +25,87 @@ def local(repo, *args):
                           encoding="utf-8").stdout.strip()
 
 
+class Compare(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.first = json.loads(EXAMPLE.read_text())
+        self.other = json.loads(EXAMPLE.with_name("worktrees-peer.json").read_text())
+
+    def compare(self, *inputs, exit_code=1):
+        output = StringIO()
+        with patch.object(wt, "git", side_effect=AssertionError("unexpected Git command")), \
+                redirect_stdout(output), redirect_stderr(StringIO()):
+            self.assertEqual(wt.main(["compare", *map(str, inputs)]), exit_code)
+        if exit_code == 2:
+            self.assertEqual(output.getvalue(), "")
+            return
+        self.assertNotIn(str(self.root), output.getvalue())
+        self.assertNotIn("sensitive details", output.getvalue())
+        return json.loads(output.getvalue())
+
+    def test_readers_can_share_context_and_compare_does_not_create_worktrees(self):
+        peer = self.root / "draft.local.json"
+        self.other["tasks"][0]["purpose"] = "sensitive details"
+        peer.write_text(json.dumps(self.other))
+        result = self.compare(EXAMPLE, peer)
+        self.assertEqual(result["tasks"], 4)
+        self.assertEqual(result["overlapping_pairs"], 1)
+        self.assertEqual(result["tasks_with_file_overlap"], 2)
+        self.assertEqual(result["examples"], [[
+            dict(task="1/csv-export", access="writes", path="dashboard.py"),
+            dict(task="2/queue-research", access="reads", path="dashboard.py")]])
+        self.other["tasks"][0]["reads"].remove("dashboard.py")
+        peer.write_text(json.dumps(self.other))
+        self.assertEqual(self.compare(EXAMPLE, peer, exit_code=0)["examples"], [])
+        self.assertEqual(list(self.root.iterdir()), [peer])
+
+    def test_conflicts_include_file_directory_swaps_and_are_counted_once(self):
+        self.other["tasks"][0].update(writes=["Dashboard.PY/config.json", "test_dashboard.py"], reads=[])
+        for plans in ([self.first, self.other], [self.other, self.first]):
+            result = wt.compare(plans)
+            self.assertEqual(result["overlapping_pairs"], 1)
+            self.assertEqual(result["tasks_with_file_overlap"], 2)
+            self.assertEqual(len(result["examples"]), 1)
+        self.other["tasks"][0]["writes"] = ["Dashboard.PY/config.json"]
+        self.assertEqual(wt.compare([self.first, self.other])["overlapping_pairs"], 1)
+
+    def test_different_base_or_duplicate_task_name_merits_a_check(self):
+        peer = self.root / "other.json"
+        self.other["tasks"][0]["reads"] = ["cost.py"]
+        self.other["base"] = "release"
+        peer.write_text(json.dumps(self.other))
+        self.assertFalse(self.compare(EXAMPLE, peer)["same_base_name"])
+        self.other["base"] = "main"
+        self.other["tasks"][0]["id"] = "csv-export"
+        peer.write_text(json.dumps(self.other))
+        self.assertEqual(self.compare(EXAMPLE, peer)["repeated_task_ids"], ["csv-export"])
+
+    def test_dense_results_have_a_bounded_preview_and_full_counts(self):
+        plans = [dict(base="main", tasks=[dict(id=f"fix-{i}", writes=["shared"], reads=[], purpose="edit")])
+                 for i in range(64)]
+        report = wt.compare(plans)
+        self.assertEqual(report["overlapping_pairs"], 2016)
+        self.assertEqual(len(report["examples"]), 50)
+        self.assertEqual(report["omitted_pairs"], 1966)
+        with self.assertRaises(ValueError):
+            wt.compare(plans + plans)
+        extra = deepcopy(self.first)
+        extra["tasks"].extend(plans[0]["tasks"])
+        with self.assertRaisesRegex(ValueError, "128 tasks"):
+            wt.compare([self.first] * 63 + [extra])
+
+    def test_refuse_unsafe_or_unrelated_inputs(self):
+        link = self.root / "link"
+        link.symlink_to(EXAMPLE)
+        other = self.root / "other"
+        other.write_text('{"base":"main","base":"main","tasks":[]}')
+        for args in [[], [link], [self.root], [other], ["--repo", self.root],
+                     [EXAMPLE, "--approve", "guess"], [EXAMPLE] * 64]:
+            self.compare(EXAMPLE, *args, exit_code=2)
+
+
 class Worktrees(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

@@ -8,6 +8,12 @@ import re
 import subprocess
 import sys
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    if sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+from file_scope import related_paths
+
 
 class PlanError(ValueError):
     """Invalid input or unsafe publication."""
@@ -87,6 +93,7 @@ def schedule(plan):
     """Greedy, declaration-order tie-breaking. Never schedule blockers in the same wave."""
     validate(plan)
     pending = {item["id"]: item for item in plan["items"]}
+    related = related_paths(path for item in pending.values() for path in item["paths"])
     result, previous = [], {}
     wave = 0
     while pending:
@@ -96,11 +103,13 @@ def schedule(plan):
         for key, item in pending.items():
             team = item["team"]
             paths = [path.casefold() for path in item["paths"]]
-            if (not room[team] or any(dep in pending for dep in item["depends_on"])
-                    or any(path in owners for path in paths)):
+            if not room[team] or any(dep in pending for dep in item["depends_on"]):
+                continue
+            scope = [other for path in paths for other in related[path]]
+            if any(path in owners for path in scope):
                 continue
             deps = dict.fromkeys(item["depends_on"])
-            deps.update({previous[path]: None for path in paths if path in previous})
+            deps.update({previous[path]: None for path in scope if path in previous})
             selected.append({**item, "wave": wave, "requires": list(deps)})
             owners.update({path: key for path in paths})
             room[team] -= 1

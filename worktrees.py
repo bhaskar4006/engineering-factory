@@ -1,4 +1,4 @@
-"""Plan, create and inspect one local Git worktree per independent task."""
+"""Compare task declarations or plan, create and inspect local Git worktrees."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    if sys.flags.isolated:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+from file_scope import collisions
 
 
 TASK_FIELDS = ("id", "purpose", "writes", "reads")
@@ -53,7 +59,7 @@ def validate(manifest):
            "Use the name of a local branch")
     ensure(isinstance(tasks, list) and 1 <= len(tasks) <= MAX_TASKS,
            f"Choose between 1 and {MAX_TASKS} tasks")
-    ids, scope = set(), []
+    ids = set()
     for task in tasks:
         ensure(isinstance(task, dict) and set(task) == set(TASK_FIELDS),
                "Each task needs id, purpose, writes and reads")
@@ -73,13 +79,44 @@ def validate(manifest):
                        and all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_+. -]*", p)
                                and p[-1] not in " ." for p in path.split("/")),
                        f"{key} needs exact repository-relative files")
-                name = path.casefold()
-                for owner, access, seen in scope:
-                    if name == seen and owner != key and kind == access == "reads":
-                        continue
-                    if name == seen or name.startswith(seen + "/") or seen.startswith(name + "/"):
-                        raise ValueError(f"Path overlap between {owner} and {key} at {path}")
-                scope.append((key, kind, name))
+    for before, after in collisions((t["id"], t) for t in tasks):
+        raise ValueError(f"Path overlap between {before[0]} and {after[0]} at {after[2]}")
+
+
+def compare(manifests):
+    """Check declarations for one repository across clones, without opening Git."""
+    ensure(2 <= len(manifests) <= 64, "Compare 2 to 64 worktree manifests for the same repository")
+    rows, ids, repeated, bases = [], set(), set(), set()
+    for index, manifest in enumerate(manifests, 1):
+        validate(manifest)
+        bases.add(manifest["base"])
+        for task in manifest["tasks"]:
+            name = task["id"]
+            label = f"{index}/{name}"
+            rows.append((label, task))
+            if name in ids:
+                repeated.add(name)
+            ids.add(name)
+    ensure(len(rows) <= 128, "Compare at most 128 tasks at once")
+    pairs, involved, examples = set(), set(), []
+    for a, b in collisions(rows):
+        pair = a[0], b[0]
+        if pair in pairs:
+            continue
+        pairs.add(pair)
+        involved.update(pair)
+        if len(examples) < 50:
+            examples.append([dict(task=task, access=kind, path=path) for task, kind, path in (a, b)])
+    return dict(manifests=len(manifests), tasks=len(rows), same_base_name=len(bases) == 1,
+                repeated_task_ids=sorted(repeated), tasks_with_file_overlap=len(involved),
+                overlapping_pairs=len(pairs), examples=examples, omitted_pairs=len(pairs) - len(examples),
+                note="Task labels use input position and ID. Verify repository, commits and shared contracts separately.")
+
+
+def read_manifest(path):
+    ensure(path.is_file() and path.stat().st_size <= 512 * 1024,
+           "Use a regular worktree manifest of at most 512 KiB")
+    return json.loads(path.read_text(encoding="utf8"), object_pairs_hook=unique)
 
 
 def check_tree(repo, sha, tasks):
@@ -305,15 +342,24 @@ def _create_locked(repo, manifest, approval, common):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("mode", choices=["plan", "create", "status"])
+    parser.add_argument("mode", choices=["plan", "create", "status", "compare"])
     parser.add_argument("manifest", type=Path)
-    parser.add_argument("--repo", type=Path, required=True)
+    parser.add_argument("others", nargs="*", type=Path, help="additional manifests for compare only")
+    parser.add_argument("--repo", type=Path, help="local checkout, required except for compare")
     parser.add_argument("--approve", help="use a reviewed SHA-256 to create local branches and worktrees")
     args = parser.parse_args(argv)
     try:
         ensure((args.mode == "create") == (args.approve is not None), "Only create requires --approve")
-        ensure(args.manifest.stat().st_size <= 512 * 1024, "Manifest is too large")
-        manifest = json.loads(args.manifest.read_text(encoding="utf8"), object_pairs_hook=unique)
+        if args.mode == "compare":
+            paths = [args.manifest, *args.others]
+            ensure(args.repo is None and 2 <= len(paths) <= 64, "Compare 2 to 64 manifests without --repo")
+            ensure(not any(p.is_symlink() for p in paths), "Use regular local manifests without symlinks")
+            result = compare([read_manifest(path) for path in paths])
+            print(json.dumps(result, indent=2))
+            return 1 if (result["overlapping_pairs"] or result["repeated_task_ids"]
+                         or not result["same_base_name"]) else 0
+        ensure(args.repo is not None and not args.others, "Use one manifest and supply --repo")
+        manifest = read_manifest(args.manifest)
         result = (create(args.repo, manifest, args.approve) if args.mode == "create"
                   else report(args.repo, manifest, args.mode))
     except (ValueError, OSError, KeyError, TypeError, RuntimeError) as err:

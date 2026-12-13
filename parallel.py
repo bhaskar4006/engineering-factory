@@ -12,6 +12,7 @@ import time
 import uuid
 
 import factory
+from file_scope import related_paths
 from release import slug, unique_fields
 
 ROOT = Path(__file__).resolve().parent
@@ -45,10 +46,13 @@ def check_pair(first, second):
     if first.issue == second.issue:
         raise ValueError(f"{first.id} and {second.id} refer to the same issue")
     for writer, reader in ((first, second), (second, first)):
-        edits = set(map(str.casefold, writer.config["editable"]))
-        overlap = edits.intersection(map(str.casefold, reader.config["files"]))
-        if overlap:
-            raise ValueError(f"{writer.id} edits {reader.id} input {sorted(overlap)[0]}. Split the batch.")
+        edits = writer.config["editable"]
+        inputs = set(map(str.casefold, reader.config["files"]))
+        related = related_paths([*inputs, *edits])
+        for path in edits:
+            for match in related[path.casefold()]:
+                if match in inputs:
+                    raise ValueError(f"{writer.id} writes {path} overlapping {reader.id} input {match}. Split the batch.")
 
 
 def load_manifest(path, live):

@@ -64,6 +64,26 @@ Creation takes a brief advisory lock on the existing common Git directory. If an
 
 To investigate a conflict, run `git worktree list --porcelain`. From a task worktree, `git rev-parse --git-path factory-scope-v1.json` prints the local record path. Compare the original declaration with the proposed one. Keep existing tabs intact. A matching branch without a record, including a worktree from an earlier release, cannot be adopted automatically. Use that tab manually or coordinate a fresh task. If a record is damaged, preserve the work and recover the original declaration with its owner.
 
+## Compare plans across clones
+
+Use this only when several people are preparing changes in the **same repository** and might share an input or output. Agree on the repository and base revisions first. Compare the short input manifests people already use for planning. Keep them in approved private storage. A generated status report contains machine-specific paths and is the wrong input.
+
+```sh
+python3 worktrees.py compare examples/worktrees.json examples/worktrees-peer.json
+```
+
+This example exits **1** on purpose. Of four tasks, `1/csv-export` plans to write `dashboard.py` while `2/queue-research` reads it. The numbers identify the manifests in command order. Agree which revision the research measures. Run it against the original revision first if a baseline matters. The other two tasks can continue to read `cost.py` together.
+
+| Exit | Interpretation |
+|---|---|
+| 0 | No declared overlap or naming difference requires attention. Still check actual revisions and shared contracts. |
+| 1 | Review overlapping pairs, repeated task IDs or different base branch names. Coordinate the affected tasks only. |
+| 2 | The inputs could not be compared. Correct them before relying on the result. |
+
+The check reads local manifests only, with 2–64 files, up to 12 tasks per file and 128 tasks across them. Each file must be regular, at most 512 KiB and valid on its own. Use a separate comparison for each repository. Names are case folded. A file and a file beneath a directory of the same name need attention, even on different branches. The report counts each pair once and gives the first conflicting path for up to 50 pairs. After resolving those, rerun to check for further overlaps. The output includes task IDs and relative paths. Keep it private.
+
+This command creates no branches, reservations or reports on disk. It does not inspect Git history, identify an unreported edit or verify that two branches named `main` point to the same commit. Compare the `base_sha` values in your local plans. Shared services, test accounts, migrations and contract changes still need an owner. Use the [package map](architecture.md) if the files differ but the behavior is shared.
+
 ## Recover and retire worktrees
 
 | Status | Action |
