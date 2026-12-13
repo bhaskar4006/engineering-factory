@@ -134,7 +134,8 @@ class Reports(unittest.TestCase):
                              'name="combined[1-2]"><failure message="private-message">private-text</failure>'
                              '<system-out><![CDATA[private-logs]]></system-out><system-err>private-stderr'
                              '</system-err></testcase></testsuite></testsuites>')
-        text = self.cli("compare", self.base, self.base, "--details", status=1)
+        self.candidate.write_bytes(self.base.read_bytes())
+        text = self.cli("compare", self.base, self.candidate, "--details", status=1)
         self.assertIn("combined", text)
         self.assertNotIn("private-", text)
 
@@ -190,13 +191,28 @@ class Reports(unittest.TestCase):
         self.candidate.symlink_to(self.base)
         self.cli("compare", self.base, self.candidate, status=2)
 
+    def test_reused_destination_cannot_prove_preservation(self):
+        self.base.write_text(suite(case("one") + case("two")))
+        self.base.write_text(suite(case("one")))  # A focused rerun overwrites the baseline.
+        self.candidate.hardlink_to(self.base)
+        for path in (self.base, self.candidate):
+            text = self.cli("compare", self.base, path, "--details", status=2)
+            self.assertIn("Save the baseline separately", text)
+            self.assertNotIn("secret-baseline-file", text)
+            self.assertNotIn("PRESERVED", text)
+
+    def test_independent_files_can_contain_identical_passes(self):
+        self.candidate.write_bytes(self.base.read_bytes())
+        self.assertIn("PRESERVED", self.cli("compare", self.base, self.candidate))
+
     def test_default_privacy_private_names_and_no_commands(self):
         marker = case('private-&lt;name&gt;-é', '<system-out>private-log</system-out>')
         self.base.write_text(suite(marker))
+        self.candidate.write_bytes(self.base.read_bytes())
         with patch("subprocess.run", side_effect=AssertionError("No subprocesses")), \
                 patch("os.system", side_effect=AssertionError("No commands")):
-            self.assertNotIn("private-", self.cli("compare", self.base, self.base))
-            text = self.cli("compare", self.base, self.base, "--details")
+            self.assertNotIn("private-", self.cli("compare", self.base, self.candidate))
+            text = self.cli("compare", self.base, self.candidate, "--details")
         self.assertIn(r"private-\u003cname\u003e-\u00e9", text)
         self.assertNotIn("private-log", text)
         self.assertNotIn("secret-baseline-file", text)
@@ -211,7 +227,8 @@ class Reports(unittest.TestCase):
 
     def test_details_are_bounded(self):
         self.base.write_text(suite("".join(case(str(i)) for i in range(j.DETAIL_LIMIT + 1))))
-        text = self.cli("compare", self.base, self.base, "--details")
+        self.candidate.write_bytes(self.base.read_bytes())
+        text = self.cli("compare", self.base, self.candidate, "--details")
         self.assertEqual(text.count("private-class"), j.DETAIL_LIMIT)
         self.assertIn("additional identities omitted 1", text)
 

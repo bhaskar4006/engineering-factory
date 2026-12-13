@@ -122,7 +122,7 @@ def identifier(value):
     return value
 
 
-def read(path):
+def _snapshot(path):
     path = Path(path)
     require(path.is_file() and not path.is_symlink(), "Use a regular local file without links.")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
@@ -130,7 +130,11 @@ def read(path):
         info = os.fstat(stream.fileno())
         require(stat.S_ISREG(info.st_mode) and info.st_size <= MAX_BYTES, "Expected a report up to 2 MiB.")
         raw = stream.read(MAX_BYTES + 1)
-    return outcomes(raw)
+    return outcomes(raw), info
+
+
+def read(path):
+    return _snapshot(path)[0]
 
 
 def outcomes(raw):
@@ -177,7 +181,10 @@ def outcomes(raw):
 
 
 def compare(base, candidate):
-    before, after = read(base), read(candidate)
+    before, base_info = _snapshot(base)
+    after, candidate_info = _snapshot(candidate)
+    require(not os.path.samestat(base_info, candidate_info),
+            "Both inputs refer to one file. Save the baseline separately before rerunning the tests.")
     old, new = set(before), set(after)
     shared = old & new
     groups = {

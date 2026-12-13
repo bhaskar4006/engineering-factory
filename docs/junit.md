@@ -15,6 +15,8 @@ The demo runs three synthetic comparisons and exits 0. The individual examples d
 
 Run the same checks separately against the trusted baseline and proposed revision. Keep the test selection, runner options, environment and test definitions comparable. Save one fresh JUnit XML report per revision in a private directory. Verify the runner exits, commit IDs and expected test inventory independently. A process crash, stale file or different filter can make a report misleading.
 
+**Before rerunning**, archive the first report if your runner always writes to the same path. Two paths pointing to one physical file, including hard links, return `INVALID`. A focused 2/2 rerun after a full 3/3 pass can hide a regression in the omitted case. With an archived baseline the missing test gives `INCOMPLETE`. Independent files can legitimately contain identical bytes. The comparator cannot prove which revision created a report.
+
 ```sh
 python3 junit.py compare local/base.xml local/candidate.xml
 python3 junit.py compare local/base.xml local/candidate.xml --details
