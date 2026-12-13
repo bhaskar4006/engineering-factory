@@ -1,5 +1,6 @@
 """One local release check. Extra validators run only when explicitly requested."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -31,9 +32,23 @@ def run(command, env, timeout):
     return result.stdout
 
 
-def tests():
+def worker(index):
+    with TemporaryDirectory() as home:
+        env = clean_env(home)
+        env["TMPDIR"] = home
+        output = run([sys.executable, "-I", "-B", str(ROOT / "suite_worker.py"), str(index)], env, 240)
+        # The normal unittest diagnostics precede a final machine-readable line on success.
+        return json.loads(output.rstrip().rpartition("\n")[2])
+
+
+def tests(jobs=1):
     if not shutil.which("git"):
         raise ValueError("Install Git to test the disposable worktree fixtures")
+    if jobs == 2:
+        from suite_worker import confirm
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            reports = list(pool.map(worker, (0, 1)))
+        return f"{confirm(reports)} tests on two workers, all discovered test IDs accounted for"
     with TemporaryDirectory() as home:
         output = run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", str(ROOT), "-q"],
                      clean_env(home), 240)
@@ -75,12 +90,14 @@ def docker():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--jobs", type=int, choices=(1, 2), default=1,
+                        help="Offline test processes (default 1). Optional validators stay sequential.")
     parser.add_argument("--claude", action="store_true", help="Validate project metadata with Claude Code")
     parser.add_argument("--docker", action="store_true", help="Exercise positive and negative controls in Docker")
     parser.add_argument("--json", action="store_true", help="Write a compact JSON result to stdout")
     args = parser.parse_args(argv)
     results = []
-    for name, selected, check in (("suite", True, tests), ("claude", args.claude, skills),
+    for name, selected, check in (("suite", True, lambda: tests(args.jobs)), ("claude", args.claude, skills),
                                   ("docker", args.docker, docker)):
         started = time.monotonic()
         status, detail = "SKIPPED", "Optional. Request with --" + name
