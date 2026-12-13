@@ -1,0 +1,6 @@
+<testsuites>
+  <testsuite name="display" tests="2" failures="0" errors="0" skipped="0">
+    <testcase classname="Greeting" name="named visitor"/>
+    <testcase classname="Greeting" name="blank fallback"/>
+  </testsuite>
+</testsuites>

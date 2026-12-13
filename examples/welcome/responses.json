@@ -1,0 +1,71 @@
+{
+  "baseline": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "¡Hola, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    }
+  ],
+  "regression": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "Hello, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "¡Hola, Ada!"
+      }
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "message": "¡Hola, Ada!"
+      }
+    }
+  ]
+}

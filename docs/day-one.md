@@ -14,7 +14,7 @@ Say a customer asks for blank names to show “Guest.” Before coding, write th
 If the second row is debatable, ask the product owner whether names are display text or normalized identity. The answer changes the implementation. Save it with the project test. If a shared package changes, [identify direct callers](catalog.md) and agree on the [compatibility example](spec.md) before parallel edits.
 
 1. Reproduce the failure in the project. Check that the other case already passes. A failure caused by setup cannot prove a product bug.
-2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout.
+2. Make the smallest correction. Run both examples, relevant project tests and the usual checks. Inspect the complete diff. [The Python lab](onboarding.md) shows the pattern in a disposable checkout. Already produce JUnit XML? [Compare your reports](junit.md) or try [one Go service with a TypeScript client](../examples/welcome/README.md).
 3. When a teammate needs context, use the optional [commit comparison](change.md). For instance, from a trusted **Git clone** of this factory with two commits, run the following to see how a review opens.
 
 ```sh

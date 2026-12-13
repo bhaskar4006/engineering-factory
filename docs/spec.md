@@ -36,6 +36,8 @@ python3 spec.py check examples/spec/welcome-handoff.json \
 
 Read the two output files. **READY_FOR_HANDOFF** means the people implementing the change have a scoped description and examples to check. The structure check runs no application code. A person must still verify the current checkout, the direct consumer and the actual results. In this example an older checkout client must display the same English response, and a Spanish client must see the translated message. Test the unsupported locale too. Only two selected examples travel in the optional context file.
 
+Run the [Go and TypeScript exercise](../examples/welcome/README.md) to see why the third example matters. A plausible change passes both selected examples while breaking the fallback for another language.
+
 | Artifact | Python candidate workflow | Human handoff |
 |---|---|---|
 | Design | [Small Python design](../examples/design.json) with issue, attempt limit and an approved `src.module.function` | [Behavior](../examples/spec/welcome-behavior.json) with `kind` set to `human`. Omit issue and attempts. |
