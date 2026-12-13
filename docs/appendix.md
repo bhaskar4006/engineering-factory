@@ -26,7 +26,7 @@
 
 ## What a proof can tell you
 
-[Meta’s AutoFormBench paper](https://github.com/facebookresearch/autoformbench/blob/main/paper.pdf) describes 341 audited Lean tasks. The [grading system](https://github.com/facebookresearch/autoformbench/blob/main/harbor/README.md) checks submissions against the original statements in a fresh workspace. A second kernel replays accepted proofs. Experts supplied the formal statements. Translating the real requirement correctly remains a separate problem.
+[Meta’s research page](https://ai.meta.com/research/publications/autoformbench-a-lean-formalization-benchmark-for-advanced-mathematics/) introduces the benchmark. The [AutoFormBench paper](https://github.com/facebookresearch/autoformbench/blob/main/paper.pdf) describes 341 audited Lean tasks. The [grading system](https://github.com/facebookresearch/autoformbench/blob/main/harbor/README.md) checks submissions against the original statements in a fresh workspace. A second kernel replays accepted proofs. Experts supplied the formal statements. Translating the real requirement correctly remains a separate problem.
 
 The Factory's [contract exercise](contracts.md) borrows the distinction between the target and the proposal. A reviewer can keep an independent digest of the rules and examples. The checker explores a candidate's finite model, then replays the examples separately. A database exercise tests the crucial assumption in working code. A changed action or missing real-world case still requires review.
 

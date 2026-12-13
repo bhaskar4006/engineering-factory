@@ -27,7 +27,7 @@ The [atomic model](../examples/contracts/atomic.json) checks the current state a
 
 ### Replay the counterexample
 
-In the [SQLite demonstration](https://github.com/bhaskar4006/engineering-factory/blob/258854f59ef4219b53e470206a3fa4744e3f10d2/examples/contracts/replay.py), two connections share a temporary database. Each request reads once and decides once. ABAB means A reads, B reads, A decides and B decides.
+In the [SQLite demonstration](https://github.com/bhaskar4006/engineering-factory/blob/b3ecaee32b82229c37cf83df06ef8a547291be8d/examples/contracts/replay.py), two connections share a temporary database. Each request reads once and decides once. ABAB means A reads, B reads, A decides and B decides.
 
 | Order | Separate check and update | Conditional update |
 |---|---:|---:|
@@ -64,7 +64,7 @@ node benchmarks/contract_mutations.mjs
 
 The [interactive check](../benchmarks/contract_lab.mjs) compares the displayed totals with the two models. The [table calculation](../benchmarks/contract_mutations.mjs) verifies the [62 recorded edits](../benchmarks/contract_mutations.csv). These checks apply to the coupon example. They share the same business rule, so agreement cannot reveal a missing requirement.
 
-**Optional preview.** The [Python checker and database walkthrough](https://github.com/bhaskar4006/engineering-factory/blob/258854f59ef4219b53e470206a3fa4744e3f10d2/docs/contracts.md) add a way to check another finite model and to pin a reviewed target by its SHA-256 digest. They are available in the [preview branch](https://github.com/bhaskar4006/engineering-factory/pull/1). Use the checkout instructions there to try those commands.
+**Optional preview.** The [Python checker and database walkthrough](https://github.com/bhaskar4006/engineering-factory/blob/b3ecaee32b82229c37cf83df06ef8a547291be8d/docs/contracts.md) add a way to check another finite model and to pin a reviewed target by its SHA-256 digest. They are available in the [preview branch](https://github.com/bhaskar4006/engineering-factory/pull/1). Use the checkout instructions there to try those commands.
 
 ## Carry the rule through release
 

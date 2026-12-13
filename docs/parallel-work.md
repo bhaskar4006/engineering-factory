@@ -17,7 +17,7 @@ The command prepares two new temporary folders and prints one prompt per project
 Open the printed `checkout` folder in the selected client. With Node.js 20 or later available, paste this in Codex chat. Use `/factory-goal` for Claude Code or regular Kiro.
 
 ```text
-$factory-goal Fix checkout so retrying a coupon never discounts the same cart twice. Keep other coupons working. Add and run local tests.
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 One read-only agent looks at how the total changes. Another identifies a test that could expose the bug. The coordinator should reproduce the failure, make the edit and run `node coupon.test.mjs`. Look for a $30 cart that stays at $25 after a $5 coupon and a retry. A different coupon should still work.

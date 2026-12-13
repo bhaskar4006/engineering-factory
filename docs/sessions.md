@@ -7,7 +7,7 @@ A **session** is one conversation in a project folder. A **worktree** is a separ
 Choose a trusted checkout. [Install the coordinator](day-one.md) for your client or [practice on disposable projects](parallel-work.md). In Codex, send this message.
 
 ```text
-$factory-goal Fix checkout so a coupon applies only once after a retry. Keep other discounts working. Add and run local tests.
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 Use `/factory-goal` in Claude Code or regular Kiro. The coordinator can send one read-only agent to trace where the total changes and another to find a counterexample. A single writer checks their findings and can edit on an implementation request. If delegation is unavailable, expect a clear explanation of what ran in the main conversation.

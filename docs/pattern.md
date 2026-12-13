@@ -20,7 +20,9 @@ Record who owns the decision. Keep a durable record for changes to money, data, 
 
 ## 2. Do independent work in parallel
 
-Give the same goal to two investigators. Ask one to trace the behavior and compare approaches. Ask the other for the smallest counterexample and a test. Request one finding, its evidence and an uncertainty from each. Combine the answers before a single writer changes the code.
+Give two investigators the same goal. Ask one to trace the behavior and compare approaches. Ask the other for the smallest counterexample and a test. Each should report one finding, its evidence and an uncertainty before seeing the other’s answer.
+
+Combine their findings before a single writer changes the code. Working alone? Label both passes as your own. A test can expose a mistake that both investigators share.
 
 Send each investigator the decision and relevant files. Keep unrelated logs, personal data, secrets and final evaluation cases out. Measure total input and output tokens, including repeats, if you want to check savings.
 

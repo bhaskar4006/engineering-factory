@@ -13,12 +13,12 @@ A shopper applies a \$5 coupon to a \$30 order. The signal drops. They try again
 [Set up your project](docs/day-one.md) or [try a disposable example](docs/parallel-work.md). Open one conversation in the project. In Codex, send
 
 ```text
-$factory-goal Fix checkout so retrying a coupon keeps the total unchanged. Keep other coupons working. Add and run the local tests.
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
 In Claude Code or regular Kiro use `/factory-goal` with the same request. For research only, ask “Could a retry apply a coupon twice? Investigate only.”
 
-Where supported, the coordinator sends two read-only agents to trace the code and find a failure case. It tells you if it worked alone. One writer edits only on request. Look for the failing example, the change, the test results and what remains uncertain.
+Where supported, the coordinator sends two read-only agents to trace the code and find a failure case. It reports when it works alone. The coordinator checks both claims. Only that session edits, and only on request. Look for the failing example, the change, the test results and what remains uncertain.
 
 ## Choose the next step
 
@@ -33,9 +33,16 @@ Where supported, the coordinator sends two read-only agents to trace the code an
 
 ## Try it in two minutes
 
-[Compare three simulated outcomes](docs/math.md#how-to-check-a-speedup). A schedule that looked 8.07% faster became 5.08% slower when one assumption changed. The exercise shows how to read a median, a percentile and a confidence interval.
+**No installation.** [Compare one schedule under three assumptions](docs/math.md#how-to-check-a-speedup) for the same work. Which scenario improves the median but breaks the 10% slowdown limit?
 
-For the local tour, use Git and Python 3.11+ on Linux or macOS. Your application can use any language.
+<details>
+<summary>Check your answer</summary>
+
+The third scenario adds timing variation. The median time saving was 5.52%, yet one build took 11.06% longer. Keep the current schedule. [See the calculation](docs/math.md#why-a-better-median-can-lose).
+
+</details>
+
+**Local tour.** Use Git and Python 3.11+ on Linux or macOS. Your application can use any language.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
