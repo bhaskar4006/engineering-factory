@@ -91,6 +91,8 @@ def rehearse(out):
     pages = [
         ("Who calls this package?", "map.html",
          "Trace the greeting change to direct callers and downstream journeys in the system map."),
+        ("Can a coupon apply twice?", "coupon.html",
+         "Compare two orders of the same requests. Check that a valid coupon still works."),
         ("What can run in parallel?", "plan.txt",
          "Three issues in two waves. Check the shared file and the order constraint."),
         ("What did both jobs prove?", "jobs.json",
@@ -106,6 +108,8 @@ def rehearse(out):
     # A fixed, separate replay. Never run 40 candidate searches just to open the tour.
     prompt = ROOT / "examples/sessions/index.html"
     (out / "goal.html").write_bytes(prompt.read_bytes())
+    contract = ROOT / "examples/contracts/index.html"
+    (out / "coupon.html").write_bytes(contract.read_bytes())
     replay = ROOT / "examples/iterations/report.html"
     (out / "stopping.html").write_bytes(replay.read_bytes())
     worksheet = ROOT / "examples/research/worksheet.html"

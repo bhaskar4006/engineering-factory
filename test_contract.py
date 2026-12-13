@@ -2,6 +2,9 @@
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
+import base64
+import hashlib
+import re
 import itertools
 import json
 from pathlib import Path
@@ -195,6 +198,25 @@ class SafetyModel(unittest.TestCase):
             self.assertEqual(checker.main(["demo"]), 0)
         with redirect_stderr(StringIO()):
             self.assertEqual(checker.main(["check", str(EXAMPLES / "missing.json")]), 2)
+
+
+class Exercise(unittest.TestCase):
+    def test_offline_exercise_pins_its_only_script(self):
+        page = (EXAMPLES / "index.html").read_text(encoding="utf-8")
+        js, = re.findall(r"<script>(.*?)</script>", page, re.S)
+        digest = base64.b64encode(hashlib.sha256(js.encode()).digest()).decode()
+        for token in ("default-src 'none'", "form-action 'none'", "base-uri 'none'",
+                      f"script-src 'sha256-{digest}'"):
+            self.assertIn(token, page)
+        self.assertEqual(page.count("<script"), 1)
+        self.assertNotRegex(page, r' (?:href|src|action)=|fetch\(|XMLHttpRequest|localStorage|innerHTML')
+        ids = re.findall(r' id="([^"]+)"', page)
+        self.assertEqual(len(ids), len(set(ids)))
+        orders = re.findall(r'<option(?: selected)?>([AB]+)</option>', page)
+        self.assertEqual(orders, list(replay.schedules()))
+        for order in orders:
+            for mode in ("split", "atomic", "off"):
+                self.assertIn(order + "-" + mode, ids)
 
 
 class ReviewedRules(unittest.TestCase):

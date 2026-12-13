@@ -100,6 +100,9 @@ class Display(unittest.TestCase):
             parser.feed(index.read_text(encoding="utf8"))
             self.assertIn("map.html", parser.links)
             self.assertIn("goal.html", parser.links)
+            self.assertIn("coupon.html", parser.links)
+            self.assertEqual((out / "coupon.html").read_bytes(),
+                             (start.ROOT / "examples/contracts/index.html").read_bytes())
             self.assertEqual((out / "goal.html").read_bytes(),
                              (start.ROOT / "examples/sessions/index.html").read_bytes())
             html = index.read_text(encoding="utf8")

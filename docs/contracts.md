@@ -6,7 +6,9 @@ Use it for a consequential retry, competing updates, inventory conservation or a
 
 ## See the problem in a minute
 
-Run these in the Engineering Factory folder. Both are offline. The database exercise uses temporary files.
+Open the [interactive checkout](../examples/contracts/index.html) locally. On GitHub, choose **Download raw file** first. Compare AABB and ABAB. Select **Start over**, then step through the two requests. You can also find it on the offline tour under **Can a coupon apply twice?**
+
+For the model and database versions, run these in the Engineering Factory folder. Both are offline. The database exercise uses temporary files.
 
 ```sh
 python3 -IB contract.py demo

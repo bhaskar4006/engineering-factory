@@ -24,6 +24,18 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
+## Project launch and contract checks
+
+```sh
+python3 -m unittest -v test_session test_contract test_worktrees test_start
+python3 -IB contract.py demo
+python3 -IB examples/contracts/replay.py
+```
+
+The [launcher](sessions.md) tests use temporary Git repositories and replace the client launch with a test double. Check your installed client separately. Preserve existing work before any local trial. A second attempt to claim the same project should stop. The [model](contracts.md) tests include 243 small transition systems, stale approvals, missing success examples, changed limits and a comparison with SQLite. The demo should expose a double discount, check the repair across nine states and replay three required examples. Four of six split-update schedules should produce a wrong total. All six guarded updates should give $25.
+
+With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive exercise with a separate enumeration of both JSON models. It exercises the controls with a minimal document stub. Check appearance, focus and screen reader behavior separately in a browser.
+
 ## Goal sessions
 
 From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.
