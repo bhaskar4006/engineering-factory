@@ -16,7 +16,7 @@ A manual queue refresh on an approved private runner looks like this.
 umask 077
 mkdir -p reports
 python3 dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
-  --hide-titles --output reports/queue.html
+  --hide-titles --output reports/live-queue.html
 ```
 
 Use a read-only identity, a private output location, a fixed working directory, one run at a time, a timeout and an owner for missing or stale snapshots. Title-free data can still be sensitive. Never publish that report in a public repository.

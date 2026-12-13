@@ -92,7 +92,7 @@ For a quick tour, open these local HTML files from the downloaded source. They c
 
 - [System map](examples/architecture/demo.html) — browse two domains, four repositories and ten connected packages.
 - [Delivery tracker](examples/pipeline/demo.html) — follow each revision through checks, merge and deployment in a separate tab.
-- [Review queue](examples/dashboard/demo.html) — rehearse a team handoff.
+- [Review queue](examples/dashboard/demo.html) — rehearse a team handoff and try [scheduled review hours](docs/dashboard.md#count-only-scheduled-review-hours).
 - [Interactive trial record](examples/iterations/report.html) — inspect all 40 schedule proposals and the fresh evaluations.
 
 ## Reproduce an individual step
@@ -151,7 +151,7 @@ Keep credentials, actual plans, customer data, internal URLs, snapshots and sens
 ## Evidence and limits
 
 - [How these choices differ](docs/why.md) connects the experiments, fast path and stop conditions to the underlying code. [Requirements research](docs/spec-research.md) covers Spec Kit, OpenSpec and when to build a catalog.
-- [A controlled comparison with the Archon reference](docs/comparison.md) exposed an incomplete Unicode check. After improving the fixture both runners rejected six known faults and accepted two valid changes. The comparison concerns test design. It did not run a head-to-head trial of coding models.
+- [A controlled comparison with the Archon reference](docs/comparison.md) exposed an incomplete Unicode check. After improving the fixture both runners rejected eight known faults and accepted two valid changes. The comparison concerns test design. It did not run a head-to-head trial of coding models.
 - [Agent design choices](docs/agent-references.md) explain when to use a specialist tool and how the design gate and experiment loop draw on Helmick and Karpathy.
 - [The 40-round ledger](examples/iterations/ci/rounds.csv) records the selected and rejected strategies. The strongest candidate regressed under accurate estimates. Read the [sensitivity analysis](docs/iterations.md) before considering a shadow trial.
 - For large projects use approved CI, your existing human review and the release process for the whole service. A small fixture cannot predict a team's savings, defect rate or staffing needs.

@@ -190,6 +190,16 @@ def parse_repos(values):
     return repos
 
 
+def check_refresh(path, marker):
+    """Prevent an accidental cross-report or live-to-demo refresh in a trusted local folder."""
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("Use a regular local report path")
+    if path.exists():
+        with path.open("rb") as previous:
+            if marker.encode("utf8") not in previous.read(4096):
+                raise ValueError("Choose a new path or an existing report of the same kind and mode")
+
+
 def save(path, document):
     """Replace only after a complete snapshot is on disk. Private mode on POSIX."""
     temp = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
@@ -346,18 +356,23 @@ CLOCKS = {
 }
 
 
-def row_html(item, team_id, state, now, demo):
+def row_html(item, team_id, state, now, demo, scheduled=None):
     path = "issues" if state == "blocked" else "pull"
     title = escape(item.title) if item.title else ("Issue" if state == "blocked" else "Pull request")
     if not demo:
         url = f"https://github.com/{escape(item.repo)}/{path}/{item.number}"
         label = f"{title} ({escape(item.repo)} #{item.number})"
         title = f'<a href="{url}" rel="noreferrer" aria-label="{label}">{title}</a>'
+    age, caption = duration(item.seconds(now)), CLOCKS[state]
+    if scheduled is not None:
+        caption = "Scheduled · " + age + " elapsed"
+        age = (f"{scheduled // 3600}h {scheduled % 3600 // 60:02d}m" if scheduled >= 3600 else
+               duration(scheduled) if scheduled else "0m")
     return f"""<tr data-team="{team_id}" data-state="{state}">
       <td>{title}<small>{escape(item.team)} · {escape(item.repo)} #{item.number}</small></td>
       <td><span class="badge {state}">{STATES[state]}</span></td>
-      <td class="age" title="{item.since.isoformat()}">{escape(duration(item.seconds(now)))}
-        <small>{CLOCKS[state]}</small></td>
+      <td class="age" title="{item.since.isoformat()}">{escape(age)}
+        <small>{escape(caption)}</small></td>
     </tr>"""
 
 
@@ -373,29 +388,47 @@ def team_html(team, counts):
     </section>"""
 
 
-def render(repos, items, now, hours, labels, demo=False):
+def classify(item, now, hours, calendar=None):
+    """Return the queue state and scheduled wait in seconds when applicable."""
+    if item.status != "review":
+        return item.status, None
+    scheduled = calendar[item.team].seconds(item.since, now) if calendar is not None else None
+    wait = item.seconds(now) if scheduled is None else scheduled
+    return ("late" if wait >= hours * 3600 else "review"), scheduled
+
+
+def render(repos, items, now, hours, labels, demo=False, calendar=None):
     teams = {team: idx for idx, team in enumerate(dict.fromkeys(repos.values()))}
+    if calendar is not None:
+        if not teams.keys() <= calendar.keys():
+            raise ValueError("Include all selected teams in the review calendar")
+        for team in teams:
+            calendar[team].accrued(now)
     by_team = {team: Counter() for team in teams}
     counts = Counter()
     work = []
     for item in items:
-        state = item.status
-        if state == "review" and item.seconds(now) >= hours * 3600:
-            state = "late"
+        state, scheduled = classify(item, now, hours, calendar)
         counts[state] += 1
         by_team[item.team][state] += 1
-        work.append((state, item))
+        work.append((state, item, scheduled))
     priority = {name: index for index, name in enumerate(STATES)}
-    work.sort(key=lambda pair: (priority[pair[0]], pair[1].since))
-    rows = "".join(row_html(item, teams[item.team], state, now, demo) for state, item in work)
+    work.sort(key=lambda row: (priority[row[0]], -(row[2] or 0), row[1].since))
+    rows = "".join(row_html(item, teams[item.team], state, now, demo, scheduled)
+                   for state, item, scheduled in work)
     groups = "".join(team_html(t, by_team[t]) for t in teams)
     team_options = "".join(f'<option value="{i}">{escape(t)}</option>' for i, t in enumerate(teams))
     state_options = "".join(f'<option value="{s}">{t}</option>' for s, t in STATES.items())
+    clock = "Scheduled wait" if calendar is not None else "Waiting"
+    clock_note = ("Only configured team shifts count toward the review target. "
+                  "Each waiting review also shows elapsed time, including nights, breaks and holidays. "
+                  "Check actual coverage with the team." if calendar is not None
+                  else "It includes nights and weekends.")
     metrics = [
-        ("late", "Overdue reviews", f"Waiting {hours}h or more"),
+        ("late", "Overdue reviews", f"{clock} {hours}h or more"),
         ("blocked", "Blocked issues", "Decide the next step"),
         ("changes", "Needs changes", "Back with the author"),
-        ("review", "Within target", f"Waiting under {hours}h"),
+        ("review", "Within target", f"{clock} under {hours}h"),
     ]
     cards = "".join(f"""<div class="panel metric {state}">
       <h2><span class="dot"></span>{heading}</h2>
@@ -403,6 +436,16 @@ def render(repos, items, now, hours, labels, demo=False):
                     for state, heading, explanation in metrics)
     digest = base64.b64encode(hashlib.sha256(SCRIPT.encode()).digest()).decode()
     mode = "Synthetic demo" if demo else "GitHub snapshot"
+    age_label = "Wait / age" if calendar is not None else "Elapsed"
+    style = STYLE
+    if calendar is not None:
+        style += """
+@media (max-width: 740px) {
+  td.age { white-space: normal }
+  td.age small { display: block; margin: 0; max-width: 11em }
+}
+"""
+    origin = "starts" if calendar is not None else "counts all hours"
     pulls = len(items) - counts["blocked"]
     return f"""<!doctype html>
 <html lang="en">
@@ -413,7 +456,7 @@ def render(repos, items, now, hours, labels, demo=False):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none';
  form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-{digest}'">
 <title>Review queue · {mode}</title>
-<style>{STYLE}</style>
+<style>{style}</style>
 </head>
 <body>
 <header><div class="wrap">
@@ -449,7 +492,7 @@ def render(repos, items, now, hours, labels, demo=False):
         </div>
       </div>
       <table aria-label="Open pull requests and blocked issues">
-        <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Elapsed</th></tr></thead>
+        <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">{age_label}</th></tr></thead>
         <tbody>{rows}</tbody>
       </table>
       <p id="empty"{' hidden' if items else ''}>No items in this view.</p>
@@ -473,9 +516,9 @@ def render(repos, items, now, hours, labels, demo=False):
     <summary>How to read the snapshot</summary>
     <p>Filters apply only to the worklist. Needs action shows overdue reviews, blockers and changes requested.
     The bars split each team's waiting reviews between overdue and within target.</p>
-    <p>Review age counts all hours from the latest review request or ready event, falling back to PR creation.
+    <p>Review age {origin} from the latest review request or ready event, falling back to PR creation.
     An approval or request for changes can end the wait. A comment alone keeps it open.
-    Use the {hours}h threshold for triage. It includes nights and weekends.</p>
+    Use the {hours}h threshold for triage. {clock_note}</p>
     <p>Blocked issues have one of these labels — {escape(', '.join(labels))}.
     Their clock shows time since any update. The start of the blockage may be earlier or later.</p>
   </details>
@@ -493,7 +536,8 @@ def main(argv=None):
     source.add_argument("--demo", action="store_true", help="Use synthetic offline data")
     source.add_argument("--repo", metavar="TEAM=OWNER/REPO", action="append", help="Repeat for each repo")
     parser.add_argument("--output", type=Path, required=True, help="Local .html file to replace")
-    parser.add_argument("--review-hours", type=int, default=4, help="Elapsed hours until overdue (default 4)")
+    parser.add_argument("--review-hours", type=int, default=4, help="Hours until overdue (default 4)")
+    parser.add_argument("--calendar", type=Path, help="Optional team shifts for review waits only")
     parser.add_argument("--blocked-label", action="append", help="Override blocker labels, repeat as needed")
     parser.add_argument("--hide-titles", action="store_true", help="Omit titles from query and snapshot")
     args = parser.parse_args(argv)
@@ -501,12 +545,18 @@ def main(argv=None):
         parser.error("Choose an HTML file as the output path.")
     if args.output.resolve() == Path(__file__).resolve().parent / "pipeline.html":
         parser.error("Refusing to replace the pipeline template.")
+    if args.calendar and args.calendar.resolve() == args.output.resolve():
+        parser.error("Keep the review calendar separate from the output.")
     if args.review_hours < 1:
         parser.error("--review-hours must be a positive integer.")
     labels = args.blocked_label or ["blocked", "status:blocked"]
     if any(not label.strip() for label in labels):
         parser.error("Blocker labels must be non-empty.")
     try:
+        calendar = None
+        if args.calendar:
+            import review_calendar
+            calendar = review_calendar.load(args.calendar, args.demo)
         if args.demo:
             now = datetime(2026, 4, 24, 13, tzinfo=UTC)
             repos, items = sample(now, not args.hide_titles)
@@ -514,7 +564,9 @@ def main(argv=None):
             repos = parse_repos(args.repo)
             items = collect(repos, not args.hide_titles, labels)
             now = datetime.now(UTC)
-        document = render(repos, items, now, args.review_hours, labels, args.demo)
+        document = render(repos, items, now, args.review_hours, labels, args.demo, calendar)
+        mode = "Synthetic demo" if args.demo else "GitHub snapshot"
+        check_refresh(args.output, f"<title>Review queue · {mode}</title>")
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         save(args.output, document)
     except (RuntimeError, OSError, subprocess.TimeoutExpired, ValueError, TypeError, KeyError, AttributeError) as error:
