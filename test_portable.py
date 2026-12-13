@@ -19,7 +19,8 @@ import skills
 ROOT = skills.ROOT
 COUNT = {"codex": 6, "claude": 6, "kiro": 4, "all": 16}
 PORTABLE = {"grill", "research", "design"}
-ALL = PORTABLE | {"build", "map", "review", "monitor"}
+STANDALONE = PORTABLE | {"build", "map", "review", "monitor"}
+ALL = STANDALONE | {"goal"}
 
 
 def snapshot(root):
@@ -163,7 +164,11 @@ class SkillContracts(unittest.TestCase):
             self.assertIn("If loaded automatically", doc)
             self.assertIn("only on a direct human request", doc)
             self.assertIn("do nothing", doc)
-            self.assertIn("Never write", doc)
+            if name in STANDALONE:
+                self.assertIn("Never write", doc)
+            else:
+                self.assertIn("## Work in parallel", doc)
+                self.assertIn("## Combine the evidence", doc)
             self.assertNotRegex(doc, r"\$ARGUMENTS|\$\{|!\x60|\$factory-|(?m:^hooks:)|Claude|Codex")
             self.assertEqual(set(re.findall(r"/factory-([a-z]+)", doc)), {name})
             if name == "build":

@@ -1,8 +1,18 @@
 # Use Codex
 
-Start `codex` in the trusted [Factory checkout](../README.md) or [an application with the three project skills](day-one.md). Use your existing account. Normal model usage and data policies apply.
+For the example, start `codex` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing account. Normal model usage and data policies apply.
 
-**Type `$` in Codex chat, outside the terminal shell.** Pick the skill name from the list. A plain question does not explicitly select a skill.
+**Type `$` in Codex chat, outside the terminal shell.** Pick the skill name and add your goal in the same message. A plain question does not explicitly select a skill.
+
+```text
+$factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+```
+
+Select this command in the main session. Where supported, Codex dispatches two read-only subagents. The coordinator collects both answers and is the only writer for implementation requests. For another project, open [a separate session](parallel-work.md). Native tools and permissions vary. Look for actual worker results or an explicit fallback.
+
+## Standalone research
+
+This option uses the three [planning skills](portable.md) or the full Factory checkout.
 
 ```text
 $factory-research Our order worker retries successful messages too. What test would catch a lost order?

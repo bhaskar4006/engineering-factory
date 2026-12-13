@@ -1,12 +1,10 @@
-# Use the factory in your own project
+# Give your project one goal
 
-Prefer your current workflow? [Use the pattern without installing anything](pattern.md).
+A session is one chat in the project you want to work on. Describe the result you need and what must keep working. The assistant coordinates the work. You can [try two practice projects](parallel-work.md) first or [use the pattern without skills](pattern.md).
 
-**Keep your application where it is.** A skill is a short set of instructions for your coding assistant. Start with three skills for questions, research and design. Use just the one you need.
+## 1. Add the command once
 
-## 1. Add them once
-
-Use Python 3.11+ on Linux or macOS. Start in the Engineering Factory folder.
+Start in the Engineering Factory folder. The installer uses Python 3.11+ on Linux or macOS. Your application can use any language.
 
 <details>
 <summary>Need a copy first?</summary>
@@ -20,45 +18,59 @@ cd engineering-factory
 
 </details>
 
-In **both** terminal commands replace `../orders` with your existing application folder and `claude` with `codex`, `kiro` or `all` if needed.
+Replace `../orders` in both commands with the path to an existing, trusted project. Replace `claude` with `codex` or `kiro` for those clients.
 
-Want a proposed patch in your project's language? Add `--with-build` to both commands for an [optional fourth skill](project-build.md).
-
-**Preview** the changes. This command only lists files.
+**Preview** the files. This step changes nothing.
 
 ```sh
-python3 -IB skills.py ../orders --client claude
+python3 -IB skills.py ../orders --client claude --goal-only
 ```
 
-Check the project path. `ADD` means a new file and `SAME` means the file is already there. If the paths look right, **install** the missing files with other writers paused.
+Review the paths. If they look right, **install** with other writers paused.
 
 ```sh
-python3 -IB skills.py ../orders --client claude --install
+python3 -IB skills.py ../orders --client claude --goal-only --install
 ```
 
-With the default three skills, expect `Added 6 files` on a clean Claude Code or Codex project, 4 for Kiro and 16 for all three. Repeating the command adds zero. A conflict stops setup. [Resolve it without replacing local files](portable.md). Existing settings, project instructions and hooks stay in place.
+Expect one file for Claude Code or Kiro and two for Codex. Repeating the same install adds zero. [Check conflicts and permissions](portable.md) before using the command. The installer leaves settings, existing planning skills and hooks alone.
 
-## 2. Ask one useful question
+## 2. Send one request in chat
 
-Open **your application folder** in a fresh session. Type `/` in Claude Code or Kiro, or `$` in Codex. Pick one skill in chat. If you can't find it, [check the installation](portable.md#what-gets-copied).
+Reopen your application folder. Use a regular project session with your organization's approved model and access. Select the skill and give it the goal in the same message. Change the example to fit your application.
 
-| If you're asking… | Try this in chat |
-|---|---|
-| What haven't we decided? | `/factory-grill Should successful orders ever run twice?` |
-| What should I measure? | `/factory-research Our Java worker retries the whole batch. How can we detect lost orders?` |
-| What do we intend to build? | `/factory-design Retry failed orders only. Keep one write per order. Preserve the API.` |
-
-In Codex, start each skill with `$`. For example, type this in chat.
+**Claude Code or Kiro**
 
 ```text
-$factory-research Our Java worker retries the whole batch. How can we detect lost orders?
+/factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
 ```
 
-Give the [research skill](ai-research.md) a goal and what must keep working. It can develop an idea independently, try to disprove it and refine it once. Text questions ask for no file reads. If one test settles the question, go straight to the test.
+**Codex**
+
+```text
+$factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+```
+
+The coordinator can read relevant project files. It can ask two read-only subagents to work at the same time. One traces the behavior. The other looks for failure cases. The coordinator checks both results. Only an explicit implementation request allows edits and local tests. Your client's permissions still apply.
+
+For research, ask “Could a retry apply the same coupon twice? Investigate only.” For planning or a saved delivery report, [see the other workflows](tools.md). A missing decision may pause the session. If delegation is unavailable, the coordinator should say so and do the analysis itself.
+
+## 3. Review one result
+
+Look for what changed, which tests actually ran, any uncertainty and one next decision. Keep the session active while it works. For another project, open another session in its own folder. [Follow review policy](review.md), then [track the release](pipeline.md) separately.
+
+## Optional tools for narrower questions
+
+The goal command works on its own. The [planning skills](portable.md) let you select a single task. These skills require their own install or `--with-goal` instead of `--goal-only`.
+
+| Task | Claude Code or Kiro | Codex |
+|---|---|---|
+| Clarify a requirement | `/factory-grill` | `$factory-grill` |
+| Investigate a question | `/factory-research` | `$factory-research` |
+| Sketch a reversible design | `/factory-design` | `$factory-design` |
 
 ### Research a specific file
 
-Use one to three small UTF-8 files (24 KiB each at most). Check each entire path for links and confirm your model may receive the contents. Substitute real project-relative filenames. Use `$factory-research` in Codex.
+For the standalone `factory-research` command, use one to three small UTF-8 files (24 KiB each at most). Check each entire path for links and confirm your model may receive the contents. Substitute real project-relative filenames. Use `$factory-research` in Codex.
 
 ```text
 /factory-research files src/Orders.java template.yaml -- What happens if only the Java handler changes?
@@ -68,13 +80,9 @@ Expect evidence from both files, an alternative, a test that could prove it wron
 
 If you opted into [`factory-build`](project-build.md), use the same `files … --` form with the chosen goal. Review the proposed edit and test in chat. Apply the useful part yourself.
 
-## 3. Take the result to review
-
-Use your normal editor and project tests. Put the example, the result and one uncertainty in your pull request. For the [Java exercise](../examples/java-sqs/README.md), that might read as follows.
+For a [Java service example](../examples/java-sqs/README.md), a useful review note might read as follows.
 
 > B fails once. Retrying only B preserves three orders in four attempts. Disabling partial retries loses B. Please test a second delivery and confirm the deployed setting.
-
-Follow [your review rules](review.md). After the next push [follow the release](pipeline.md) and verify the customer outcome with the owner.
 
 [Claude Code](claude-code.md) · [Codex](codex.md) · [Kiro](kiro.md) · [Setup and privacy](portable.md) · [All tools](tools.md)
 

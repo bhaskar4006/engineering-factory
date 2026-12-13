@@ -24,6 +24,19 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
+## Goal sessions
+
+From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.
+
+| Check | What ran | What remains |
+|---|---|---|
+| Codex CLI 0.172.0-alpha.2 and Claude Code 2.1.346 | A scripted local model provider requested native subagents through each client. Two sessions per client overlapped with two workers each. Each session received its own two test markers. The control prompt loaded no coordinator. | Live model decisions, service limits, host permissions and confidentiality under arbitrary prompts. The marker check cannot prove isolation. |
+| Local implementation | Each client used its real tools in a disposable JavaScript project. A scripted response requested a failing check, one coordinator edit and a successful rerun. An independent check confirmed the expected and preserved cases. | Real project builds and tests, approvals and production behavior. |
+| Kiro CLI 3.10.2 | The command metadata and offline migration checks passed. | Signed-in skill selection, delegation and editor behavior. |
+| Goal composer | Keyboard, example selection, command prefixes and manual copy fallback in an offline browser across widths from 320 to 1440 pixels. | Actual clipboard policy in your browser. |
+
+For a first rollout, check the reported worker count and the final diff. A client may run one assignment at a time, require permission or lack delegation. Verify the reported checks in the project before sharing the change.
+
 ## Portable skills
 
 From the Factory root, run `python3 -m unittest -v test_portable test_project_build test_research_explore`. The checks use temporary projects. They cover setup conflicts, a repeated install, link and path restrictions, interrupted writes, the three clients' instruction formats and the Kiro guide's explicit permissions. The optional local `--scope` check reads the selected files separately. It cannot control a model’s future reads.
@@ -32,10 +45,10 @@ From the Factory root, run `python3 -m unittest -v test_portable test_project_bu
 |---|---|---|
 | Codex | CLI 0.172.0-alpha.2 selected each of four [installed skills](project-build.md) in isolated sessions. Build and research each read one selected TypeScript file on request. A plain question selected none. | The local provider returned fixed responses. Verify actual model behavior under your policies. |
 | Claude Code | CLI 2.1.346 accepted the installed skills and agents in strict validation. A local test provider received the selected Java and YAML files together and one TypeScript file separately. The project stayed unchanged. | This tests the requested reads and transport. It cannot show how often a live model chooses the right files. |
-| Kiro | The [Agent Skills reference validator](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref) accepted all seven definitions and the four installed with `--with-build`. Kiro CLI 3.10.2 identified the guide as V3-only in an offline upgrade dry run. | Full agent validation and chat require sign-in. No signed-in Kiro session or IDE test was run. Automatic selection is client-controlled. |
+| Kiro | The [Agent Skills reference validator](https://github.com/agentskills/agentskills/tree/83021e2be457a9b6679148719c1f6074f0ad975e/skills-ref) accepted the seven standalone definitions and the four installed with `--with-build`. Kiro CLI 3.10.2 identified the guide as V3-only in an offline upgrade dry run. | Full agent validation and chat require sign-in. No signed-in Kiro session or IDE test was run. Automatic selection is client-controlled. |
 | Java and AWS | Corretto 17 and OpenJDK 21 ran the [SQS model](../examples/java-sqs/README.md). A missing setting lost B. A separate offline SAM translation verified the event mapping with and without that setting. Selected [public sample files](appendix.md) passed path and text checks. | No live AWS service, throughput, delivery guarantee or cloud bill was evaluated. |
 
-For a signed-in Kiro acceptance check, run `kiro-cli agent validate --path .kiro/agents/factory-guide.json` in the trusted checkout. Select the guide, check the three commands, and try the [two prompts](kiro.md) in separate fresh sessions. The first should ask for no file reads. The second should request only the two named files. Decline any other access. A normal greeting should cause no Factory task, file access or edits.
+For a signed-in Kiro acceptance check, run `kiro-cli agent validate --path .kiro/agents/factory-guide.json` in the trusted checkout. Select the guide, check the three commands, and try the [two research prompts](kiro.md#standalone-planning) in separate fresh sessions. The first should ask for no file reads. The second should request only the two named files. Decline any other access. A normal greeting should cause no Factory task, file access or edits. Test `/factory-goal` separately with the regular Kiro agent in the [Checkout practice folder](parallel-work.md).
 
 ## What the release checks covered
 
@@ -48,7 +61,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Local checks | [Two trials of 40 matched Docker pairs](../benchmarks/README.md) with identical decisions and median reductions of 25.5% and 23.9% using two workers. | Repeat on your own machine. Eighteen of 80 pairs were slower. |
 | Docker | Network-disabled checks of a correct and an incorrect patch, plus the three-proposal agent rehearsal. | Independently reviewed image contents, real tests, CI containment and integration contracts. |
 | Claude Code 2.1.346 | Strict validation. The native CLI loaded seven commands and six agent definitions against an isolated local response fixture. The writing command had Read and Write. The other commands had Read. The headless adapter received only the structured output tool. | Live model quality, billing, retention, account permissions and organization settings. |
-| Codex CLI 0.172.0-alpha.2 | A clean, network-restricted session discovered all seven repository skills. A second [local simulation](codex.md#verify-discovery-and-limits) found only the requested instruction body in each of seven fresh sessions. A plain question loaded none of them. | Your CLI version, account, runtime permissions and model compliance. No live model turn was requested. |
+| Codex CLI 0.172.0-alpha.2 | A clean, network-restricted session discovered all seven standalone repository skills. A second [local simulation](codex.md#verify-discovery-and-limits) found only the requested instruction body in each of seven fresh sessions. A plain question loaded none of them. | Your CLI version, account, runtime permissions and model compliance. No live model turn was requested. |
 | Shared packages | A nested catalog, [two real manifest samples](../benchmarks/package-maps.md), new downstream callers, changed examples, stale revisions and unrelated changes. Discovery was tested on 300 manifests and the map on 2,000 packages. | Actual dependency coverage, owners, deployed versions and consumer tests. |
 | Review context | [Seventy contexts](../benchmarks/routing.md) in three views, with independent human-declaration controls. | The exercise illustrates how a false claim of harmlessness can miss consequential use. |
 | Shared change | [Human-only inputs](../test_handoff.py) covering an API, UI and Go, TypeScript and Python labels. Mixed documents stop before the writer, Docker or publication. | These labels have no compiler integration. Verify behavior in the target project. |

@@ -69,9 +69,11 @@ def next_steps(research, delivery):
 def rehearse(out):
     out.mkdir(parents=True, mode=0o700, exist_ok=False)
     command(out, "release", "plan.txt", ROOT / "examples/release.json")
+    # This demo already launches two workers and their own test processes.
+    # Keep its peak separate from the other exercises on small machines.
+    command(out, "parallel", "jobs.json", "demo", "--out", "batch")
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = [pool.submit(command, out, *args) for args in [
-            ("parallel", "jobs.json", "demo", "--out", "batch"),
             ("research", "research.txt", "demo"),
             ("agent", "agent.txt", "demo", "--out", "agent"),
             ("lab", "experiment.txt", "demo")]]
@@ -102,6 +104,8 @@ def rehearse(out):
         ("Is this trial ready to expand?", "decision.json",
          f"{decision['decision']} • Look for rescues, abandoned work and uncertainty before changing scope.")]
     # A fixed, separate replay. Never run 40 candidate searches just to open the tour.
+    prompt = ROOT / "examples/sessions/index.html"
+    (out / "goal.html").write_bytes(prompt.read_bytes())
     replay = ROOT / "examples/iterations/report.html"
     (out / "stopping.html").write_bytes(replay.read_bytes())
     worksheet = ROOT / "examples/research/worksheet.html"

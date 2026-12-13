@@ -6,6 +6,16 @@
 
 Run the installer from a trusted Factory checkout. First omit `--install` to see the file list. Replace `../orders` with an **existing application directory** and keep it stable during setup.
 
+**One goal per session.** [Install just the coordinator](day-one.md) using `--goal-only`. It adds a single instruction file in Claude Code or Kiro, two files in Codex and four with `--client all`. This also works alongside older planning skills. To install the coordinator and the three planning skills together, use `--with-goal` instead. Add `--with-build` as well for a separate chat-only proposal skill. Neither option starts a session.
+
+| Option | Claude Code | Codex | Kiro | All |
+|---|---:|---:|---:|---:|
+| `--goal-only` | 1 | 2 | 1 | 4 |
+| `--with-goal` | 7 | 8 | 5 | 20 |
+| `--with-goal --with-build` | 9 | 10 | 6 | 25 |
+
+**Default planning install.** Omit all three options for the original three standalone skills.
+
 | Terminal command | Project files added |
 |---|---|
 | `python3 -IB skills.py ../orders --client claude --install` | Three `.claude/skills` folders and three agents in `.claude/agents` |
@@ -35,7 +45,9 @@ Compare the generated files with their counterparts in your project using your e
 
 ## Control the input
 
-The question-only path asks for no tools. For more evidence, select **one to three** small UTF-8 text files that your organization allows this model to read. Check the whole path for links and the content for credentials, customer data, raw logs or withheld tests. Your client can include previous messages, project instructions and other context. Start fresh in an approved workspace. Skill instructions are guidance, not a sandbox.
+The goal coordinator can inspect the trusted project, share relevant context with subagents and make local changes for explicit implementation requests. Use a scoped workspace, review host access and keep secrets, private records and reserved tests outside it. Prompts cannot enforce isolation. Subagent calls can cost money.
+
+For standalone `factory-research` the question-only path asks for no tools. For more evidence, select **one to three** small UTF-8 text files that your organization allows this model to read. Check the whole path for links and the content for credentials, customer data, raw logs or withheld tests. Your client can include previous messages, project instructions and other context. Start fresh in an approved workspace. Skill instructions are guidance, not a sandbox.
 
 Optional local check from the Factory folder, using the bundled example
 
@@ -66,7 +78,7 @@ By default, [`factory-research`](ai-research.md) develops and challenges one alt
 
 Expect a plan for at least **4 different approaches**. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate. With a Factory copy, [record the results locally](iterations.md#record-your-own-results).
 
-The [secretary problem](iterations.md) inspires a simple rule of thumb. Measure at least 37% of the options, rounded up (4 of 10 or 15 of 40), before narrowing the field. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is **inconclusive**.
+See [how the factory picks a minimum](iterations.md) for other budgets. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is **inconclusive**.
 
 ## One light check before a shared pilot
 

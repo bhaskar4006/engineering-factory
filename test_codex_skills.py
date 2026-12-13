@@ -7,6 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent
 SKILLS = ROOT / ".agents" / "skills"
 TASKS = {"build", "design", "grill", "map", "monitor", "research", "review"}
+COMMANDS = TASKS | {"goal"}
 
 
 def definition(task):
@@ -15,9 +16,9 @@ def definition(task):
 
 class CodexSkills(unittest.TestCase):
     def test_native_layout_manual_only(self):
-        expected = {"factory-" + task for task in TASKS}
+        expected = {"factory-" + task for task in COMMANDS}
         self.assertEqual({p.name for p in SKILLS.glob("factory-*")}, expected)
-        for task in TASKS:
+        for task in COMMANDS:
             with self.subTest(task=task):
                 folder = SKILLS / f"factory-{task}"
                 self.assertFalse(folder.is_symlink())
@@ -28,7 +29,7 @@ class CodexSkills(unittest.TestCase):
                 self.assertEqual((folder / "agents/openai.yaml").read_text(encoding="utf-8").strip(),
                                  "policy:\n  allow_implicit_invocation: false")
 
-    def test_all_seven_have_explicit_documented_inputs(self):
+    def test_all_seven_standalone_skills_have_explicit_documented_inputs(self):
         guide = (ROOT / "docs/codex.md").read_text(encoding="utf-8")
         index = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         for task in TASKS:
@@ -41,9 +42,66 @@ class CodexSkills(unittest.TestCase):
                 if task not in {"build", "grill"}:
                     self.assertIn("Work read-only", doc)
 
+    def test_coordinator_is_explicit_and_stays_in_the_main_session(self):
+        goal = definition("goal")
+        index = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("$factory-goal GOAL", index)
+        self.assertIn("rules below apply only to these standalone skills", index)
+        self.assertEqual(set(re.findall(r"\$factory-([a-z]+)", goal)), {"goal"})
+        for phrase in ("$factory-goal GOAL", "only on a direct human request", "top-level Codex",
+                       "as a subagent, do nothing", "spawn_agent", "both assignments before waiting",
+                       "fork_context", "fork_turns", "wait_agent", "Collect each result separately"):
+            self.assertIn(phrase, goal)
+
+    def test_coordinators_share_the_same_bounded_workflow(self):
+        marker = "## One goal in this session"
+        body = definition("goal").split(marker, 1)[1]
+        for client in (".claude", ".kiro"):
+            doc = (ROOT / client / "skills/factory-goal/SKILL.md").read_text(encoding="utf-8")
+            self.assertEqual(doc.split(marker, 1)[1], body)
+            if client == ".kiro":
+                self.assertIn("invoke_sub_agent", doc)
+                self.assertIn("planning-only factory-guide", doc)
+        self.assertLess(body.index("## Work in parallel"), body.index("## Combine the evidence"))
+        self.assertLess(body.index("## Combine the evidence"), body.index("## Hand back one result"))
+        for phrase in ("two read-only subagents", "Impact and approach", "Tests and failure cases",
+                       "one per assignment", "delegate further", "single-session fallback",
+                       "Never simulate workers", "Collect both findings before deciding",
+                       "Wait for all started workers", "read-only", "only writer", "trusted project",
+                       "local checks", "Never weaken tests", "actual workers", "self-review",
+                       "commit, push, merge or deploy"):
+            self.assertIn(phrase, body)
+
+    def test_goal_assignments_and_authority_depend_on_the_requested_outcome(self):
+        # Check the portable instructions, not a particular model's interpretation.
+        doc = definition("goal")
+        setup, tasks = doc.split("## Work in parallel")
+        tasks, decision = tasks.split("## Combine the evidence")
+        self.assertIn("project-relative regular file", setup)
+        self.assertIn("no parent traversal or links", setup)
+        self.assertIn("Never switch branches or share context across projects", setup)
+        expected = {
+            "Investigate a question": ("alternatives", "propose a test"),
+            "Plan a change or release": ("dependencies", "rollback"),
+            "Implement and test": ("reversible change", "preserved case"),
+            "Assess a saved delivery report": ("intended environment", "customer signals"),
+        }
+        rows = [line.strip("|").split("|") for line in tasks.splitlines() if line.startswith("|")][2:]
+        self.assertEqual([row[0].strip() for row in rows], list(expected))
+        for name, approach, cases in rows:
+            first, second = expected[name.strip()]
+            self.assertIn(first, approach)
+            self.assertIn(second, cases)
+        self.assertIn("For report assessment read only the supplied report", tasks)
+        self.assertIn("Never write, run code or tests", tasks)
+        self.assertIn("Investigation, planning and report assessment stay read-only", decision)
+        self.assertIn("Saved reports never start a watch or prove live traffic", decision)
+        self.assertIn("Only an explicit implementation goal permits edits and test runs", decision)
+        self.assertIn("Do not promise progress after the session closes", decision)
+
     def test_no_preprocessing_permission_grants_or_chaining(self):
         index = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-        for text in [index, *(definition(task) for task in TASKS)]:
+        for text in [index, *(definition(task) for task in COMMANDS)]:
             self.assertNotRegex(text, r"!\x60|\x60\x60\x60!|\$\(|\$\{|\$ARGUMENTS|(?:^|\s)@\S")
             self.assertNotRegex(text, r"(?m)^(agent|hooks|context|allowed-tools|shell|tools):")
             self.assertNotIn("--dangerously", text)

@@ -1,8 +1,18 @@
 # Use Claude Code
 
-Start `claude` in the trusted [Factory checkout](../README.md) or [your application with the three project skills](day-one.md). Use your existing Claude Code login. Normal model usage and data policies apply.
+For the example, start `claude` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing Claude Code login. Normal model usage and data policies apply.
 
-**Type `/` in Claude Code chat.** Select the skill and add your question.
+**Type `/` in Claude Code chat.** Select the command and add your goal.
+
+```text
+/factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+```
+
+The goal command runs in the main conversation. When available it dispatches two read-only Explore subagents through the Agent tool. One traces the code and the other looks for failure cases. The coordinator combines their findings. Only a request to implement allows local edits and checks. [Open a separate project session](parallel-work.md) for another goal.
+
+## Standalone research
+
+This option uses the three [planning skills](portable.md) or the full Factory checkout.
 
 ```text
 /factory-research Our order worker retries successful messages too. What test would catch a lost order?
@@ -24,7 +34,7 @@ Check the requested reads. Look for the connection between the response and even
 | `/factory-research How can we detect missing orders?` | A comparison with a test |
 | `/factory-design Retry failed messages and preserve successful orders.` | A draft to review |
 
-Each invocation starts in a fresh context with the supplied text and applicable project instructions. Include the decisions you want carried forward. Review [input limits](portable.md) before using sensitive projects.
+Each standalone planning invocation starts in a fresh context with the supplied text and applicable project instructions. Include the decisions you want carried forward. Review [input limits](portable.md) before using sensitive projects.
 
 For a small change in your project's language, [add `--with-build`](project-build.md) and use `/factory-build files PATH -- GOAL`. The installed specialist requests only Read. Review the suggested edit and test in chat. You apply and test the change.
 
@@ -45,7 +55,7 @@ Only a person can request `/factory-review`. It cannot approve code. In [risk ro
 
 ## Verify discovery and limits
 
-Check `/skills` and `/agents`. Confirm the hidden `.claude` folder exists and reopen the project. The skills disable automatic model invocation. Only the candidate writer has Write. Other specialists have Read. The requirements and design instructions use no tools. A named specialist may also be available outside a slash command. Use an approved workspace and normal permissions.
+Check `/skills` and `/agents`. Confirm the hidden `.claude` folder exists and reopen the project. The skills disable automatic model invocation. The goal coordinator uses the main session's permissions. Among the standalone Factory specialists, only the candidate writer has Write. The requirements and design instructions use no tools. A named specialist may also be available outside a slash command. Use an approved workspace and normal permissions.
 
 ```sh
 claude plugin validate .claude/skills --strict

@@ -1,4 +1,4 @@
-"""Preview or add three planning skills and an optional chat-only builder."""
+"""Preview or install planning skills, chat proposals or a project goal coordinator."""
 import argparse
 import os
 from pathlib import Path
@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 SPECIALISTS = {"grill": "requirements-coach", "research": "researcher", "design": "design-reviewer"}
-# Project copies must never inherit a Factory run's file-writing instructions or agent.
+# Portable factory-build must never inherit a Factory run's file-writing instructions or agent.
 PROJECT_SOURCES = {
     ".agents/skills/factory-build/SKILL.md": "portable/codex-build.md",
     ".claude/skills/factory-build/SKILL.md": "portable/claude-build.md",
@@ -31,23 +31,32 @@ def project(path):
     return root
 
 
-def specialists(with_build):
-    return {**SPECIALISTS, "build": "project-builder"} if with_build else SPECIALISTS
+def specialists(with_build, with_goal=False, goal_only=False):
+    """Map commands to Claude workers. The coordinator runs in the main session."""
+    if goal_only and (with_build or with_goal):
+        raise ValueError("--goal-only cannot be combined with --with-build or --with-goal")
+    selected = {} if goal_only else SPECIALISTS.copy()
+    if with_build:
+        selected["build"] = "project-builder"
+    if with_goal or goal_only:
+        selected["goal"] = None
+    return selected
 
 
-def members(client, with_build=False):
+def members(client, with_build=False, *, with_goal=False, goal_only=False):
     # Install each manual invocation policy or agent before its command.
-    for name, agent in specialists(with_build).items():
+    for name, agent in specialists(with_build, with_goal, goal_only).items():
         if client in ("codex", "all"):
             folder = f".agents/skills/factory-{name}"
             yield folder + "/agents/openai.yaml"
             yield folder + "/SKILL.md"
         if client in ("claude", "all"):
-            yield f".claude/agents/factory-{agent}.md"
+            if agent is not None:
+                yield f".claude/agents/factory-{agent}.md"
             yield f".claude/skills/factory-{name}/SKILL.md"
         if client in ("kiro", "all"):
             yield f".kiro/skills/factory-{name}/SKILL.md"
-    if client in ("kiro", "all"):
+    if client in ("kiro", "all") and not goal_only:
         yield ".kiro/agents/factory-guide.json"
 
 
@@ -77,22 +86,23 @@ def project_content(relative):
     return source.read_bytes()
 
 
-def plan(root, client, with_build=False):
+def plan(root, client, with_build=False, *, with_goal=False, goal_only=False):
+    selected = specialists(with_build, with_goal, goal_only)
     if client in ("claude", "all"):
-        for name in specialists(with_build):
+        for name in selected:
             if inspect(root, f".claude/commands/factory-{name}.md"):
                 raise ValueError(f"Existing Claude command factory-{name}. Resolve the conflict first.")
     if client in ("kiro", "all"):
-        if inspect(root, ".kiro/agents/factory-guide.md"):
+        if not goal_only and inspect(root, ".kiro/agents/factory-guide.md"):
             raise ValueError("Existing Kiro factory-guide agent. Resolve the conflict first.")
         # Kiro CLI also discovers .agents and prefers .kiro when names collide.
-        for name in specialists(with_build):
+        for name in selected:
             relative = f".agents/skills/factory-{name}/SKILL.md"
             found = inspect(root, relative)
             if found and found.read_bytes() != project_content(relative):
                 raise ValueError(f"Kiro would shadow a different skill at {relative}")
     additions = {}
-    for relative in members(client, with_build):
+    for relative in members(client, with_build, with_goal=with_goal, goal_only=goal_only):
         content = project_content(relative)
         target = inspect(root, relative)
         if relative.endswith("/SKILL.md"):
@@ -171,25 +181,41 @@ def main(argv=None):
                      help="Choose a project client to preview or install")
     cli.add_argument("--with-build", action="store_true",
                      help="Include factory-build proposals for selected files in chat only")
+    cli.add_argument("--with-goal", action="store_true",
+                     help="Include factory-goal alongside the three planning skills")
+    cli.add_argument("--goal-only", action="store_true",
+                     help="Select only factory-goal, leaving existing planning skills alone")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--install", action="store_true", help="Create missing files. Default is a preview.")
     mode.add_argument("--scope", nargs="+", metavar="PATH", help="Check selected research or build inputs locally")
     args = cli.parse_args(argv)
     if bool(args.client) == bool(args.scope):
         cli.error("choose --client for setup or --scope for a local input check")
-    if args.with_build and not args.client:
-        cli.error("--with-build requires --client")
+    if not args.client and (args.with_build or args.with_goal or args.goal_only):
+        cli.error("skill selection requires --client")
+    if args.goal_only and (args.with_build or args.with_goal):
+        cli.error("--goal-only cannot be combined with --with-build or --with-goal")
     root = project(args.project)
     if args.scope:
         scope(root, args.scope)
         return
-    additions = plan(root, args.client, args.with_build)
+    selection = dict(with_build=args.with_build, with_goal=args.with_goal, goal_only=args.goal_only)
+    additions = plan(root, args.client, **selection)
     print("Project", ascii(str(root)))
-    for name in members(args.client, args.with_build):
+    if args.with_goal or args.goal_only:
+        print("When explicitly invoked, factory-goal can delegate research, edit and test locally "
+              "within client permissions. Setup starts no session.")
+    for name in members(args.client, **selection):
         print("ADD " if name in additions else "SAME", name)
     if args.install:
         install(root, additions)
         print(f"Added {len(additions)} files. Reopen your client in this project.")
+        if args.with_goal or args.goal_only:
+            if args.client in ("codex", "all"):
+                print("In Codex chat, enter $factory-goal followed by your goal.")
+            if args.client in ("claude", "kiro", "all"):
+                client = {"claude": "Claude Code", "kiro": "Kiro", "all": "Claude Code or Kiro"}[args.client]
+                print(f"In the main {client} chat, enter /factory-goal followed by your goal.")
     else:
         print("Preview only. Repeat with --install to add missing files.")
 

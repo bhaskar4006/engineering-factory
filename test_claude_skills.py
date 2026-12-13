@@ -49,11 +49,12 @@ def skill(name):
 
 
 class ProjectSkills(unittest.TestCase):
-    def test_seven_manual_commands_are_documented(self):
+    def test_seven_standalone_commands_are_documented(self):
         self.assertEqual(len(ROUTES), 7)
         self.assertEqual(len(set(ROUTES.values())), 6)
         self.assertEqual(ROUTES["factory-review"], ROUTES["factory-monitor"])
-        self.assertEqual({p.parent.name for p in SKILLS.glob("factory-*/SKILL.md")}, set(ROUTES))
+        self.assertEqual({p.parent.name for p in SKILLS.glob("factory-*/SKILL.md")},
+                         set(ROUTES) | {"factory-goal"})
         guide = (ROOT / "docs/claude-code.md").read_text(encoding="utf-8")
         index = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
         for name, reviewer in ROUTES.items():
@@ -70,6 +71,22 @@ class ProjectSkills(unittest.TestCase):
                 self.assertEqual(meta["agent"], reviewer)
                 self.assertEqual(meta["background"], "false")
                 self.assertEqual(set(meta), keys)
+
+    def test_goal_dispatches_from_main_conversation_without_a_fork_or_tool_grants(self):
+        meta, body = skill("factory-goal")
+        self.assertEqual(set(meta), {"name", "description", "argument-hint", "disable-model-invocation"})
+        self.assertEqual(meta["name"], "factory-goal")
+        self.assertEqual(meta["disable-model-invocation"], "true")
+        self.assertEqual(body.count("$ARGUMENTS"), 1)
+        index = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("/factory-goal GOAL", index)
+        self.assertIn("following rules apply only to these standalone tasks", index)
+        self.assertEqual(set(re.findall(r"/factory-([a-z]+)", body)), {"goal"})
+        for phrase in ("only on a direct human request", "main Claude Code session",
+                       "as a subagent, do nothing", "Agent tool", "Explore", "one message",
+                       "`subagent_type` to `Explore`", "`run_in_background` to false",
+                       "two read-only subagents", "Wait for all started workers", "only writer"):
+            self.assertIn(phrase, body)
 
     def test_only_candidate_writer_has_write_access_and_turns_are_capped(self):
         agents = set(ROUTES.values())

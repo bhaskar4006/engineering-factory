@@ -1,32 +1,46 @@
-# From a question to a release
+# Choose a workflow
 
-[Use the pattern without any skills](pattern.md) or choose the one step that will change your next decision. A routine fix might need only the failing example and your project's usual tests.
+**Start with [one goal per session](day-one.md).** Give the project an outcome, any constraints and the behavior to protect. The assistant selects the work from your wording. You can also [use the pattern without skills](pattern.md).
+
+| Example request after `factory-goal` | Workflow | What comes back |
+|---|---|---|
+| Could a network retry apply the same coupon twice? Investigate only. | Research | An explanation grounded in code and a test that could disprove it. |
+| Plan a receipt format change that keeps older clients working. | Plan | Affected callers, order of work and a way back. |
+| Fix duplicate coupon use and run the local tests. | Implement | A focused change and actual test outcomes, or the reason work stopped. |
+| Assess this reviewed local report in `reports/release.json`. Did the expected version reach staging? | Check a report | Deployment evidence, time of the observation and gaps in the customer check. |
+
+For the last example, supply a real, approved project-relative report. The coordinator reads only that file. A saved report cannot show what is running now.
 
 ```mermaid
 flowchart TD
-  A[Pick one behavior] --> B{Any doubts?}
-  B -->|Yes| C[Ask or test]
-  B -->|No| D[Change one thing]
-  C --> D
-  D --> E[Test the fix and a case to preserve]
-  E --> F[Review the whole change]
-  F --> G[Verify the release and user outcome]
+  A[One project goal] --> B[Coordinator chooses a workflow]
+  B --> C[Research the impact]
+  B --> D[Find failure cases]
+  C --> E[Combine findings]
+  D --> E
+  E --> F{Implementation requested?}
+  F -->|Yes| G[One writer edits and tests]
+  F -->|No| H[Report findings]
+  G --> I[One result in this session]
+  H --> I
 ```
+
+Subagents run in parallel where supported. The coordinator reports any fallback. [See the feature map](images/goals.png) or [try two projects](parallel-work.md).
 
 ## What can run automatically?
 
 | Start it yourself | What it does | You decide |
 |---|---|---|
-| [Try 37 schedules](iterations.md#try-37-distinct-schedules) | Compare 37 distinct assignments on simulated builds and test one on fresh inputs. | Check if the same assumptions hold in your pipeline. |
+| [Test scheduling options](iterations.md#try-37-distinct-schedules) | Compare distinct assignments on simulated builds and test one on fresh inputs. | Check if the same assumptions hold in your pipeline. |
 | [Supervised Python exercise](agent.md) | For one small Python function, try up to three patches. Keep a change only if it passes more examples without losing earlier passes. | Inspect the diff and independent checks. Approve or stop. |
 | [Research a build delay](experiments.md) | Compare test schedules against earlier builds. Check the best candidate on a separate set. | Repeat on a real build before changing your pipeline. |
 | [Watch a release](pipeline.md) | Read GitHub checks and deployment records for each tracked push. | Confirm the running version and test the user journey. |
 
 These tools leave your rules and skills alone. For a repeated problem, [review one improvement](retrospective.md) manually each month, or weekly during a short trial.
 
-## Choose one command
+## Seven optional standalone skills
 
-A skill is a set of instructions for your coding assistant. In Claude Code and Kiro type `/` before the name. In Codex type `$`. Ask for one skill at a time. Nothing here requires a chain of model calls.
+A skill is a set of instructions for your coding assistant. In Claude Code and Kiro type `/` before the name. In Codex type `$`. Use these directly for a narrower task. The coordinator does not invoke them in sequence.
 
 | Your question | Skill | What to provide |
 |---|---|---|
@@ -38,16 +52,16 @@ A skill is a set of instructions for your coding assistant. In Claude Code and K
 | What did our checks miss? | `factory-review` | In a fresh independent chat, a saved [diff and evidence](cli-lab.md#request-an-independent-critique). Optional, human-requested only. |
 | Did it ship? | `factory-monitor` | A [saved delivery report](pipeline.md). It explains that snapshot once. |
 
-The [project installer](day-one.md) copies the first three by default. Add `--with-build` for project proposals. All seven are available in this Factory checkout. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
+The [installer](portable.md) copies the first three by default. Choose `--goal-only` for just the coordinator or `--with-goal` to add it to the planning skills. The optional `--with-build` adds chat proposals. The full Factory checkout contains all eight commands. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
 
 ## When work gets larger
 
 | Decision | Open when needed |
 |---|---|
 | Change a shared contract | [Check callers](architecture.md), [discover packages](discovery.md) or build a [catalog](catalog.md). |
-| Run two changes at once | [Try three tabs](parallel-work.md) or [order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
+| Run two changes at once | [Start separate sessions](parallel-work.md) or [order the issues](release.md). Use [separate working folders](worktrees.md) with ordinary terminals or [Herdr tabs](herdr.md). |
 | Prove the change | [Compare commits](change.md), [compare JUnit tests](junit.md) and [choose a reviewer](review.md). |
-| Follow a release | [Track a push](pipeline.md) in a separate tab. [Check the service](canary.md) after deployment. |
+| Follow a release | Start a [delivery watch](pipeline.md). [Check the service](canary.md) after deployment. |
 | Study a bottleneck | [Test a hypothesis](experiments.md), [inspect 40 trials](iterations.md) or [measure a workflow](lab.md). |
 | Run a supervised Python pilot | [Read the runbook](runbook.md) before [one builder](agent.md) or [parallel workers](parallel.md). Draft publication requires a separate decision. |
 | Decide whether to expand | Check [usage](cost.md), [readiness](readiness.md), [review waits](dashboard.md) and [monthly learning](retrospective.md). |

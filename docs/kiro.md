@@ -1,6 +1,16 @@
 # Use Kiro
 
-Open a trusted Factory checkout in **Kiro IDE** or **Kiro CLI V3**. Start a fresh chat. For the three planning commands, choose the optional **factory-guide** agent. From a terminal you can select it directly.
+For the example, open the disposable [Checkout practice folder](parallel-work.md) in **Kiro IDE** or **Kiro CLI V3**. In [your own project](day-one.md), replace the example with your goal. Start a fresh chat with the regular agent. Select the command and add the goal in the same message.
+
+```text
+/factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
+```
+
+If the client exposes approved read-only subagents, the coordinator can delegate two assignments. Otherwise look for a stated fallback. Only implementation goals permit edits and checks. [Use a separate session for another project](parallel-work.md). Signed-in Kiro delegation has not been verified here.
+
+## Standalone planning
+
+If you installed the three planning commands, choose the optional **factory-guide** agent. From a terminal you can select it directly.
 
 ```sh
 kiro-cli --v3 --agent factory-guide
@@ -20,9 +30,9 @@ The answer should suggest a duplicate-delivery test. In the [Java example](../ex
 
 Allow only those two reads. Look for the handler's retry decision, the `ReportBatchItemFailures` setting and the missing-configuration case. Run `java examples/java-sqs/RetryLab.java` yourself to test the prediction.
 
-## Take it to an application
+## Add the three planning skills to an application
 
-From the Factory directory, replace `../orders` with an existing application folder. Preview first.
+For the coordinator alone, use [the goal installation](day-one.md). For the planning set, start in the Factory directory and replace `../orders` with an existing application folder. Preview first.
 
 ```sh
 python3 -IB skills.py ../orders --client kiro

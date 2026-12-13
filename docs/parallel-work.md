@@ -1,70 +1,54 @@
-# One change, three tabs
+# One goal per project session
 
-**Define the outcome → Research + Build → Observe**
+**A session is a conversation with your coding assistant in a project folder.** Give it one goal. It coordinates the work inside that conversation. While it runs, you can give a different project its own goal in a second session.
 
-**Before opening tabs**, finish this sentence in the issue or chat. “A user can ___, ___ still works, and we’ll check it by ___.”
+## Try it with two projects
 
-For example, “Show Guest for a blank name, preserve saved names exactly, and try both cases after release.” If changing the stored name is still an open question, resolve it first. A clear, reversible fix can go straight to the test.
-
-**While you work**, use the three tabs below. Research can run alongside a build when the tasks are independent. If the answer could change the design, get it before coding.
-
-| Tab | What to do | When to stop |
-|---|---|---|
-| **Build** | Fix the greeting so a blank name shows “Guest”. Keep every other name unchanged. | Run the local test. Save the result and the diff. |
-| **Research** | While the build runs, use a separate folder. Read the requirements. Find one input a tempting fix might break. | Bring back a counterexample, such as a name with spaces around it. No code edits. |
-| **Observe** | Follow an earlier release on the [delivery board](pipeline.md). Pin its push and check the target environment. | If the release needs attention, park the new work and help the owner. Take a fresh reading before expanding. |
-
-Bring the research result into the build tab. Add the test, inspect the complete change and try the user’s action after release. If two tasks need to change the same file or depend on the same decision, do them in order.
-
-### Keep a change in view
-
-In the Observe tab, [start a read-only watch](pipeline.md#watch-one-real-change) for the pull request and target environment. Open the selected push in its own tab. A newer push gets a separate history. Check which revision actually reached the environment after merge. Record the next check, the owner and the time of the last observation.
-
-The watch ends after the requested cycles or when stopped. The monitor skill explains one saved report. For customer impact, [compare release measurements separately](canary.md). If a test or deployment record is missing, leave the decision open.
-
-## Try the layout
-
-In a trusted Factory clone with local `main`, run these commands from the root. The preview requires Python 3.11+ and a recent Git on Linux or macOS. Herdr is optional.
+From a trusted Factory checkout, choose your client. Replace `codex` with `claude` or `kiro` as needed.
 
 ```sh
-trial=$(mktemp -d)
-python3 worktrees.py plan examples/multitask.json --repo . > "$trial/plan.json"
-python3 herdr.py preview "$trial/plan.json"
+python3 -B practice.py --client codex
 ```
 
-Look for **Build greeting-fix** and **Inspect greeting-research**. The preview opens nothing. Herdr shows five tabs. Use the two named above and **Observe** for this exercise. The extra **Research** and **Review** tabs point to the original checkout. A Git worktree is a separate folder for a branch. The [example plan](../examples/multitask.json) declares one writer and one reader. These declarations help detect conflicts. They cannot enforce file permissions.
+The command prepares two new temporary folders and prints one prompt per project. It copies only the practice files and the coordinator skill. No assistant, model call or test runs during setup. Open each folder as its own project. Review and trust these example files before granting the client access. Normal model usage and permissions apply.
 
-<details>
-<summary>Create the two local worktrees after checking the plan</summary>
+### Session A · Checkout
 
-Read `"$trial/plan.json"`. Review the starting commit and paths. Replace `REVIEWED_SHA256` below with that file's `approval` value. The separate tab approval from the preview is for Herdr.
-
-```sh
-python3 worktrees.py create examples/multitask.json --repo . --approve 'REVIEWED_SHA256'
-python3 worktrees.py status examples/multitask.json --repo . > "$trial/status.json"
-python3 herdr.py preview "$trial/status.json"
-```
-
-When both show **ready**, use the printed `cd` commands in separate terminals or [open Herdr](herdr.md). Follow [the local test](day-one.md#practice-the-local-test-in-five-minutes) in a scratch copy or use its examples in the build worktree. In the research worktree, try this optional chat prompt after checking both files. Use `$factory-research` in Codex.
+Open the printed `checkout` folder in the selected client. With Node.js 20 or later available, paste this in Codex chat. Use `/factory-goal` for Claude Code or regular Kiro.
 
 ```text
-/factory-research files examples/greeter/README.md examples/greeter/tests/test_greeter.py -- Which saved name would a naive fix change?
+$factory-goal Fix checkout so retrying a coupon never discounts the same cart twice. Keep other coupons working. Add and run local tests.
 ```
 
-Use [the cleanup guide](worktrees.md#recover-and-retire-worktrees) when finished. Preserve any work you want to keep.
+One read-only agent looks at how the total changes. Another identifies a test that could expose the bug. The coordinator should reproduce the failure, make the edit and run `node coupon.test.mjs`. Look for a $30 cart that stays at $25 after a $5 coupon and a retry. A different coupon should still work.
 
-</details>
+This [small example](../examples/sessions/checkout/README.md) passes the updated cart into the retry. Simultaneous requests against a real database need an additional test and a decision about how to make the update atomic.
 
-## Know when to stop
+### Session B · Orders
 
-For a small fix, agree on the test first. [Try another patch](agent.md) only if a failure taught you something. Stop when the goal is met, the idea repeats or the budget runs out.
+Leave Checkout running. Open the separate `orders` folder in a new session. Send the second prompt.
 
-For a broader search, put a limit on time, cost and distinct options. Try `python3 iterate.py explore --budget 10` or give [the research skill](portable.md#plan-an-experiment) the same budget. The [37% rule](iterations.md) calls for at least **four measured alternatives** before you focus. A retry adds no new option. Use the [optional worksheet](iterations.md#record-your-own-results) to compare measured options and check one on fresh inputs. If you run out of time before the minimum, report what is still unknown.
+```text
+$factory-goal Investigate whether retrying only failed orders can lose an order. Explain the risk and propose a test. No edits.
+```
 
-## Make the next change easier
+The coordinator should report the interaction between `RetryLab.java` and `template.yaml`. One agent checks how the handler reports failed messages. The other looks for a case where the queue ignores that response. Expect a recommendation and a test idea. No files should change. [Check the Java simulation separately](../examples/java-sqs/README.md).
 
-Once a month, choose one delay the team shares. Leave a repeatable test, a short example or a build improvement. Check whether someone else can use it without coaching.
+## What to look for when you return
 
-If a faster check saves six minutes on 20 occasions in a week, that’s two hours of waiting avoided. Count only time people were actually blocked. Subtract setup, review, fixes and upkeep before claiming a benefit.
+| Session | Expected handoff | Check before moving on |
+|---|---|---|
+| Checkout | A small edit, new test and actual results | Did the test fail before the fix and pass after? |
+| Orders | A finding and its supporting evidence | Is the queue setting verified in the target environment? |
 
-[The pattern without tools](pattern.md) · [Team workflow](tools.md) · [Back to the start](../README.md)
+Look for the actual workers used and any gaps. Some hosts perform the assignments sequentially or in the main session. Leave each session open while it works. Your client may pause for input or permission. Closing the client can stop work.
+
+## Apply this to real projects
+
+[Install the coordinator](day-one.md) once in each trusted project. Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
+
+- **Different projects.** Use separate folders and sessions. Leave a short note in each session with the outcome, evidence and next decision.
+- **Same repository.** For independent changes, use [Git worktrees](worktrees.md) to isolate branches. If two changes need the same files or a shared decision, [order the work](release.md). [Herdr](herdr.md) can open a reviewed terminal layout if useful.
+- **After a push.** Start a [read-only delivery watch](pipeline.md#watch-one-real-change) when needed. Each observed push has a separate history. Check the deployed revision and [customer outcome](canary.md). The watch stops at its limit or when its process stops. A saved report is one observation.
+
+[All workflows](tools.md) · [Use the pattern without skills](pattern.md) · [Back to the start](../README.md)

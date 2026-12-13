@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-dz4S6lupJdevvneXvr8Hc/US2swRm5A6dWNwPaklZJQ='; base-uri 'none'; form-action 'none'">
+<title>One goal per session · Engineering Factory</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#14273d;--muted:#405975;--link:#075397;--line:#c8d7e5;--paper:#f3f8fc}
+body{margin:0;color:var(--ink);font:1rem/1.5 system-ui,sans-serif;background:white}
+header{border-bottom:1px solid var(--line)}
+header div,main{width:min(100%,70rem);margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+header div{display:flex;align-items:center;gap:.65rem;min-height:4rem;letter-spacing:-.02em;font-weight:750}
+header svg{color:var(--link)}
+main{padding-block:clamp(1.5rem,4vw,3rem)}
+h1,h2,p,ol{margin:0}
+h1,h2{line-height:1.13;letter-spacing:-.037em}
+h1{font-size:clamp(2rem,5vw,3.2rem);text-wrap:balance}
+h2{font-size:1.35rem}
+p{color:var(--muted)}
+.intro{margin: .8rem 0 1.8rem;max-width:66ch;font-size:1.08rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(1.6rem,4vw,3.8rem)}
+section,aside,fieldset{min-width:0}
+section{border:1px solid var(--line);border-radius:.75rem;padding:clamp(1rem,2.2vw,1.5rem)}
+fieldset{margin:0;border:0;padding:0}
+label,legend{font-weight:690;padding:0}
+input[type=radio]{margin:0;width:1rem;height:1rem;accent-color:var(--link)}
+.choices,.examples,.actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.choices{margin:.4rem 0 1.05rem;gap:.5rem 1.25rem}
+.choices label{display:flex;align-items:center;gap:.4rem;min-height:2.5rem;font-weight:540;cursor:pointer}
+button,textarea{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:2.75rem;background:white;border:1px solid #a1b7ca;border-radius:.45rem;font-size:.94rem;font-weight:640;cursor:pointer;padding:.5rem .78rem}
+button:hover{background:var(--paper)}
+button[aria-pressed=true]{background:#e4f1fc;border-color:var(--link);color:var(--link)}
+:focus-visible{outline:.2rem solid #1275c4;outline-offset:.2rem}
+.examples{margin:.55rem 0 1.4rem}
+textarea{display:block;width:100%;padding:.8rem .9rem;margin:.5rem 0;border:1px solid #7d97b1;border-radius:.45rem;resize:vertical;line-height:1.5;min-height:7rem;background:white}
+textarea{field-sizing:content;max-height:18rem}
+.hint,#status{color:var(--muted);font-size:.92rem}
+#preview{background:var(--paper);border:0;margin-bottom:.85rem;color:#103d69;min-height:6rem;font: .97rem/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+.output{margin-top:1.5rem}
+#copy{background:var(--link);color:white;border-color:var(--link);padding-inline:1.1rem}
+#copy:hover{background:#003c6f}
+#copy:disabled{background:#e2eaf2;border-color:var(--line);color:#455c74;cursor:default}
+.actions{gap:.65rem 1rem}
+#status{flex:1 1 12rem}
+aside{padding-block:.55rem}
+aside p{margin-top:.5rem}
+.steps{display:grid;gap:1.3rem;list-style:none;padding:0;margin-top:1.5rem}
+.steps li{border-left:.18rem solid #78aad4;padding-left:1.05rem}
+.steps strong{color:var(--link)}
+.steps p{margin-top:.22rem}
+.another{border-top:1px solid var(--line);margin-top:1.7rem;padding-top:1rem}
+footer{margin-top:1.4rem;color:var(--muted);font-size:.93rem}
+code{color:var(--link);font: .98em ui-monospace,monospace}
+noscript p{border-left:3px solid var(--link);padding:.5rem 1rem;margin-bottom:1rem}
+[hidden]{display:none}
+@media(max-width:53rem){.grid{grid-template-columns:minmax(0,1fr)}main{max-width:40rem}header div{max-width:40rem}}
+@media(max-width:28rem){
+  .examples{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+  .choices{gap:.25rem .65rem;font-size:.94rem}
+  .choices label{gap:.25rem}
+  .intro{font-size:1rem}
+  #preview{min-height:9rem}
+  .actions button{width:100%}
+}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-4px}}
+</style>
+</head>
+<body>
+<header><div>
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="22" r="3"/><circle cx="22" cy="14" r="3"/><path d="M9 6h2c4 0 2 8 8 8M9 22h2c4 0 2-8 8-8"/></svg>
+Engineering Factory
+</div></header>
+<main>
+<h1>One goal per session</h1>
+<p class="intro">Describe the outcome and what must keep working. Copy the prompt into your project’s main chat with <code>factory-goal</code> installed.</p>
+<noscript><p>To write the prompt yourself, type <code>$factory-goal</code> in Codex or <code>/factory-goal</code> in Claude Code or Kiro. Add your goal on the same line.</p></noscript>
+<div class="grid">
+<section id="composer" aria-label="Prepare a goal" hidden>
+<fieldset>
+<legend>Choose your assistant</legend>
+<div class="choices">
+<label><input type="radio" name="assistant" value="codex" checked>Codex</label>
+<label><input type="radio" name="assistant" value="claude">Claude Code</label>
+<label><input type="radio" name="assistant" value="kiro">Kiro</label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Try an example</legend>
+<div class="examples">
+<button type="button" data-goal="Fix blank names to show Guest. Preserve saved names exactly. Add and run local tests.">Build</button>
+<button type="button" data-goal="Investigate why a coupon can apply twice after a retry. Compare two approaches and suggest a test. Leave the code unchanged.">Research</button>
+<button type="button" data-goal="Plan how to add a receipt field without breaking older clients. Identify dependencies, rollout order and a way back. No edits.">Plan</button>
+<button type="button" data-goal="Check the supplied release report at reports/release.json. Did the expected version reach production? Flag missing customer evidence. No edits or live checks.">Check delivery</button>
+</div>
+</fieldset>
+<label for="goal">Your goal</label>
+<textarea id="goal" rows="4" autocomplete="off" placeholder="Describe one outcome and what should stay the same." aria-describedby="tip"></textarea>
+<p class="hint" id="tip">Edit the example or replace it with your own goal.</p>
+<div class="output">
+<label for="preview">Prompt for <span id="assistant-name">Codex</span></label>
+<textarea id="preview" rows="4" readonly spellcheck="false" aria-describedby="status"></textarea>
+<div class="actions">
+<button type="button" id="copy">
+<svg aria-hidden="true" width="17" height="18" viewBox="0 0 18 19" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" rx="1.5" width="10" height="11"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1"/></svg>
+Copy prompt
+</button>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+</div>
+</section>
+<aside aria-labelledby="inside">
+<h2 id="inside">Inside the project session</h2>
+<p>Send one prompt. The main assistant coordinates the work in that chat.</p>
+<ol class="steps">
+<li><strong>Two read-only assignments</strong><p>When supported, two subagents work in parallel. One traces the impact and possible approaches. The other looks for failure cases and tests.</p></li>
+<li><strong>One writer</strong><p>Only the coordinator can edit and run permitted local tests, and only when you request implementation. Research, planning and report checks stay read-only.</p></li>
+<li><strong>One result</strong><p>Look for the decision, checks run and remaining gaps. If delegation is unavailable, the coordinator says so and works alone.</p></li>
+</ol>
+<div class="another"><b>Starting another project?</b>
+<p>Leave this session running and open a new one in the other project’s folder. Closing a session can stop its work.</p></div>
+</aside>
+</div>
+<footer>This page prepares text offline. It never sends your goal, starts agents or saves drafts.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const goal = byId('goal');
+const preview = byId('preview');
+const copy = byId('copy');
+const statusLine = byId('status');
+const examples = Array.from(document.querySelectorAll('[data-goal]'));
+const assistants = Array.from(document.querySelectorAll('input[name="assistant"]'));
+const names = {codex: 'Codex', claude: 'Claude Code', kiro: 'Kiro'};
+let revision = 0;
+function update() {
+  revision++;
+  const client = assistants.find(item => item.checked).value;
+  const prefix = client === 'codex' ? '$factory-goal' : '/factory-goal';
+  const text = goal.value.replace(/[\r\n\v\f\u0085\u2028\u2029]+/gu, ' ').trim()
+    .replace(/^(?:[$/]factory-goal(?:\s+|$))+/u, '');
+  preview.value = text ? prefix + ' ' + text : '';
+  byId('assistant-name').textContent = names[client];
+  const delivery = goal.value === examples[3].dataset.goal;
+  byId('tip').textContent = delivery
+    ? 'Replace reports/release.json with the path to a reviewed, local report in this project.'
+    : 'Edit the example or replace it with your own goal.';
+  for (const e of examples) e.setAttribute('aria-pressed', String(e.dataset.goal === goal.value));
+  copy.disabled = !text;
+  statusLine.textContent = !text ? 'Enter a goal to copy a prompt.' :
+    client === 'kiro' ? 'Paste in the regular Kiro agent.' : 'Paste in your project’s main chat.';
+}
+for (const item of examples) {
+  item.addEventListener('click', () => {
+    goal.value = item.dataset.goal;
+    update();
+  });
+}
+for (const item of assistants) item.addEventListener('change', update);
+goal.addEventListener('input', update);
+copy.addEventListener('click', async () => {
+  const text = preview.value;
+  if (!text) return;
+  const attempt = ++revision;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (revision === attempt) statusLine.textContent = 'Prompt copied. Paste it into your project chat.';
+  } catch {
+    if (revision !== attempt) return;
+    preview.focus();
+    preview.select();
+    preview.setSelectionRange(0, text.length);
+    statusLine.textContent = 'Prompt selected. Choose Copy or press Ctrl+C or ⌘C.';
+  }
+});
+goal.value = examples[0].dataset.goal;
+update();
+byId('composer').hidden = false;
+</script>
+</body>
+</html>

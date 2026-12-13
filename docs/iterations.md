@@ -1,6 +1,8 @@
 # How many ideas should you try?
 
-**Try at least four different approaches if you have room for ten.** The factory rounds 37% of a research budget up to a whole number. It uses this minimum before focusing the search. A routine bug fix may need just one try.
+**Try at least four different approaches if you have room for ten.** A routine fix may need only one failing test. Use a larger search when the decision is worth the time.
+
+The **secretary problem** asks how to hire the best candidate in a random sequence when every decision is final. A classic strategy uses roughly the first 37% to learn what good looks like, then chooses the first person better than everyone seen so far. Engineering Factory rounds that fraction of the planned options up to set a minimum for exploration. Software lets you keep an early winner. The rule is a starting point, with no guarantee of an optimal result.
 
 ## Plan an experiment in any project
 
@@ -48,18 +50,18 @@ Run `python3 iterate.py demo --budget 10` for the full simulation, including fre
 
 ### Try 37 distinct schedules
 
-Choose a full run when trials are cheap and the decision matters. The number **37 trials** is a budget for this example. The **37% rule** sets the minimum to explore before focusing. You can use either idea without the other.
+This example sets its own budget. Choose a smaller one when trials are costly.
 
 ```sh
 python3 iterate.py demo --budget 37
 ```
 
-This offline search tries all 37 schedules. It explores broadly for 14 trials, then uses feedback to concentrate on promising ideas. Changing worker names or retrying an assignment cannot count as a new idea. See `rounds.csv` in the new report folder for each decision.
+The offline search explores broadly for 14 trials, then uses feedback to concentrate on promising ideas until the budget runs out. Changing worker names or retrying an assignment cannot count as a new idea. See `rounds.csv` in the new report folder for each decision.
 
 | What happened in the simulation | Why it matters |
 |---|---|
 | Trial 1 reduced median time by 6.54%, but one build took 10.12% longer. | The agreed slowdown limit was 10%. The runner rejected it. |
-| Trial 15 set a new record after the initial 14. Trial 16 beat it. | With the full budget, the runner retained trial 16 through trial 37. |
+| Trial 15 set a new record after the initial 14. Trial 16 beat it. | Trial 16 stayed ahead for the rest of the search. |
 | On 40 fresh simulated builds, the chosen schedule reduced median time by 8.07%. | The time estimates in this example omitted setup work. |
 | With accurate estimates, it increased median time by 5.08%. | Adding setup twice hurt. Keep the existing pipeline and test any proposed change alongside it first. |
 
@@ -67,9 +69,7 @@ This is an algorithmic search over simulated test assignments. It uses no model 
 
 ## Compare with the secretary problem
 
-Open the page from `python3 start.py` and choose **Try the secretary problem**. Slide the budget from 40 to 10. The factory minimum is 4. The classic cutoff is 3. Why?
-
-In the classic problem, you see candidates in random order and cannot go back. Observe about 37% first, then take the first one better than every earlier candidate. The exact cutoff depends on the number of candidates. The factory uses a simple rounded-up minimum and keeps earlier results available. The 37% is a practical starting point. There is no guarantee it is optimal for software.
+On the page from `python3 start.py` choose **Try the secretary problem**. Slide the budget from 40 to 10. The exact cutoff for ten candidates is three. The factory rounds the approximate fraction up to four. Compare the next record with the best option still available at the end.
 
 | Recorded trials available | Observe first | Take the next qualifying record | Remember the best qualifying result |
 |---|---:|---|---|
@@ -147,7 +147,7 @@ Four proposals became incumbents. Thirteen others passed the gates but did not i
 
 ### Why 15 of 40 appears here
 
-In the classical secretary problem, candidates arrive in random order, past decisions are irreversible and the objective is to identify the single best candidate. With 40 distinct ranks, skipping the first r then accepting the next record has success probability `(r / 40) × sum(1 / k for k = r…39)`. The maximum occurs at r = 15. The familiar 37% is an approximate **observation fraction**. It does not prescribe a number of iterations.
+For 40 distinct ranks in random order, skipping the first r then accepting the next record has success probability `(r / 40) × sum(1 / k for k = r…39)`. The maximum occurs at r = 15.
 
 Here, feedback determines which policy comes next, and prior proposals can be recalled. The classical guarantee does not apply. A counterfactual stopping after the first qualifying record beyond round 15 would have chosen round 16. Continuing with recall found round 18. Only round 18 went to final evaluation.
 

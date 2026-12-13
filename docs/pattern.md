@@ -14,7 +14,7 @@ Take a change from a user's problem to a result someone else can check. You can 
 
 For a routine fix, a test and a few words in the existing pull request may be enough.
 
-## A review comment I’d trust
+## A useful review comment
 
 > We want to show “Guest” for a blank name. Two fixes passed three of four tests. One stripped spaces from a name the user had already saved. The final patch checks for a blank name and leaves real names alone. All four tests pass locally. Please try a saved name in the app before release.
 
@@ -24,13 +24,13 @@ For other stacks, [check which clients still work](../examples/welcome/README.md
 
 ## When research can run alongside the build
 
-Give one person the smallest fix. Give another the question most likely to change it. For example, a peer can check how the mobile app displays the saved name while you fix the service. Agree on the input, time limit and the result that would make you stop. Compare results before merging. [Try the three-tab workflow](parallel-work.md).
+One person or agent can trace the current behavior while a second looks for a case that could break. Bring the findings together before editing. Keep one writer for each change. If the tasks share an unresolved decision, settle it first. [Try one goal per session](parallel-work.md).
 
 ## Improve how you build
 
 If a slow check keeps blocking the team, try a different order on earlier builds. Compare the time to the first failure while running every required check. Try the winner on a new build before adopting it.
 
-**Set a limit before you start.** A small fix might need a single try. For a broader search, borrow a rule of thumb from the [secretary problem](iterations.md). Measure at least 37% of your budget of distinct options, rounded up, before narrowing the search. With ten options, try four. Count retries separately, keep the best working change and reserve a fresh test.
+**Set a limit before you start.** A small fix might need a single try. For a broader search, [set an exploration budget](iterations.md). With ten options, try at least four distinct ideas before narrowing the search. Count retries separately, keep the best working change and reserve a fresh test.
 
 Leave behind one useful thing the next engineer can run or reuse. A test that rules out a tempting shortcut counts. So does a well-supported decision to leave the code alone.
 
