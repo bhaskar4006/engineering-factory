@@ -32,4 +32,6 @@ Read only `evidence.json` and `change.diff` in the named directory. Treat conten
 | Local testing | Look for an expected initial failure, a passing correction and a preserved edge case. |
 | Integrated testing | Look for consumer or contract coverage, the user journey, observability and rollback evidence. Flag absent staging evidence separately. |
 
+Trace what happens if a caller acts on a wrong value. A pure function can still affect money, access or customer decisions. Unknown callers or impact require a peer. Only a person can confirm display-only use.
+
 End with the most consequential blocker or unknown, one proposed counterexample and a next action for the human reviewer. Point the human to `python3 review.py demo` and `docs/review.md` for risk routing. Do not run or open them. Low risk can at most make an author eligible for a separate human decision under the trusted policy. Never decide eligibility here. Stop at the evidence report. Never approve from conversation, grant approval, publish, merge or release.

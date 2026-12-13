@@ -55,8 +55,10 @@ Open `$trial/assessment.local.json` in a local editor. Change only `answers`. Fo
 | `alternative` | The simpler option and the failure, maintenance cost or tradeoff that ruled it out. |
 | `complexity` | Define the input and explain worst-case time and additional space. For example, “O(n) time to scan n characters. O(n) space for a copy and the output.” |
 | `behavior` | `verified`, `regressed` or `unknown`. Report a regression even if every recorded test passed. |
-| `risk` | `pure-local`, `service`, `sensitive` or `unknown`. Consider callers and deployment, including any shared package. |
+| `risk` | What happens if the output is wrong? Choose `display-only`, `decision`, `service`, `sensitive` or `unknown`. Check every known caller. |
 | `ci` and `ci_evidence` | Before a PR use `pre-pr` and an empty string. Otherwise choose `passed`, `failed` or `unknown`. For `passed`, record the 40-character lowercase commit SHA followed by a space and `run 1234`, `build 1234` or `job 1234` with the actual ID. Check that revision and its results yourself. |
+
+**A pure function can choose the wrong recipient, currency or access level.** Use `display-only` only for reversible presentation text with verified callers, no sensitive data and no material consequence if incorrect. A graphic that influences an operator's decision still counts as `decision`. A shared or latency-sensitive caller counts as `service`. If the effect or caller is unclear, use `unknown`. Earlier `pure-local` answers remain readable and now require a person to examine actual use. The maintainer's separate `--pure-local` flag still covers scope.
 
 Use one specific sentence per text field. A placeholder, duplicate rationale, missing bound or unsupported claim needs a peer. The screen recognizes only two explicit bounds, each `O(1)` or `O(n)`, for time and space. It cannot establish that a written argument is true.
 
@@ -85,6 +87,8 @@ The narrow syntax accepts a single typed function, a stable signature, simple sc
 For the isolated greeter, there is no external call to time out, shared state to order or request latency budget to measure. No service measurement is inferred. A human must confirm those assumptions about usage. If the code sits on a hot path, handles sensitive data or has unknown callers, route it to a peer even when the text looks simple.
 
 ## Challenge the routing decision
+
+In the [70-context exercise](../benchmarks/routing.md), nine of twelve ambiguous descriptions qualified for an author decision when a person wrongly called them harmless. Marking them unknown sent all twelve to a peer. No software can infer that human judgment from syntax.
 
 Try giving the greeter a new exception such as treating “Anonymous” as blank. That input is a valid nonblank name. The four design examples still pass. The [independent check](../checks/guest.py) rejects it. The routing screen separately asks about new equality branches without a matching direct argument example. An example cannot prove every path ran.
 

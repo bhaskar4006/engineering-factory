@@ -28,7 +28,10 @@ SENSITIVE = re.compile(
     r"(?:auth(?:n|z|entic\w*|oriz\w*|oris\w*)?|acl|access|permission|role|admin\w*|token|session|"
     r"secret|password|credential|encrypt\w*|decrypt\w*|security|privacy|oauth|jwt|sso|identity|"
     r"payment|billing|invoice|ledger|refund|financial|bank\w*|payroll|credit|debit|tax|salary|"
-    r"transaction|account|medical|patient|clinical|healthcare|personal|sensitive|pii|audit|crypto\w*|"
+    r"transaction|account|currency|payout|loan|settlement|medical|patient|clinical|healthcare|prescription|"
+    r"dosage|personal|sensitive|pii|consent|redact\w*|anonymi[zs]\w*|tenant|signin|login|audit|crypto\w*|"
+    r"geolocation|location|coordinate|membership|operator|elevated|privilege|entitlement|invitation|"
+    r"production|failover|outage|traffic|backup|restor\w*|cutover|retention|delet\w*|purge|legal|"
     r"migrat\w*|schema|database|sql|gateway|deploy\w*|infra(?:structure)?|workflow|terraform|"
     r"socket|network|https?|request|thread\w*|async\w*|parallel\w*|lock(?:ing|ed)?|worker|queue|"
     r"retr(?:y|ies|ied|ying)|timeout|concurr\w*|webhook|cach(?:e|ing|ed)|subprocess)s?")
@@ -36,7 +39,10 @@ SENSITIVE = re.compile(
 
 def sensitive(text):
     words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", text)
-    return any(SENSITIVE.fullmatch(w) for w in re.findall(r"[^\W\d_]+", identity(words)))
+    terms = re.findall(r"[^\W\d_]+", identity(words))
+    return any(SENSITIVE.fullmatch(w) for w in terms) or any(
+        pair in {("sign", "in"), ("log", "in"), ("home", "address"), ("on", "call")}
+        for pair in zip(terms, terms[1:]))
 
 
 TEST_FILE = re.compile(r"(^|/)(tests?|test_[^/]*|[^/]+_test\.py|conftest\.py)(/|$)", re.I)
@@ -281,6 +287,7 @@ PURE = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.If,
 BRANCH = (ast.If, ast.IfExp, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler,
           ast.comprehension, ast.match_case)
 PROMPTS = {
+    "impact": "Who or what acts on the result? Check every caller and the effect of a wrong value.",
     "scope": "Confirm ownership, scope and maintainability. Compare a simpler design and rehearse rollback in staging.",
     "spec": "Check the pinned package contracts, downstream consumers and compatibility with their owners.",
     "risk": "Trace data and permissions. Inspect privacy, access, dependencies, money and persisted state.",
@@ -451,6 +458,8 @@ def analyze(policy, design, original, changes):
         metrics["nesting"] = max(metrics["nesting"], old[2], new[2])
         if old[0] != new[0] or not new[0] or new[0][0] != func:
             peer.add("scope")
+        if not new[0] or new[0][2] != "str":
+            peer.add("impact")
         if not old[3] or not new[3]:
             peer.update(("risk", "latency", "parallel", "faults"))
         if any(len(text.splitlines()) > 60 or any(len(line) > 160 for line in text.splitlines())
@@ -472,7 +481,7 @@ def route(material, assessment, trusted_policy=None, trusted_run=None):
             "Use the generated assessment fields.")
     require(a["behavior"] in {"verified", "regressed", "unknown"}
             and a["ci"] in {"passed", "pre-pr", "failed", "unknown"}
-            and a["risk"] in {"pure-local", "service", "sensitive", "unknown"}, "Unknown answer code.")
+            and a["risk"] in {"display-only", "pure-local", "decision", "service", "sensitive", "unknown"}, "Unknown answer code.")
     require(a["behavior"] != "regressed", "Behavior regression reported. Fix it and repeat verification.")
     require(a["ci"] != "failed", "CI failed. Repair the change before reconsidering.")
     metrics, peer = analyze(policy, design, original, changes)
@@ -492,7 +501,13 @@ def route(material, assessment, trusted_policy=None, trusted_run=None):
             ("contract", "alternative", "complexity")}) != 3
             or re.search(r"\b(?:not|never|didn.t)\s+(?:consider|compare|evaluate)\b", a["alternative"], re.I)):
         peer.add("scope")
-    if a["risk"] != "pure-local":
+    # Purity says nothing about the cost of returning the wrong value. A
+    # declaration about downstream use is independent of the code's shape.
+    if a["risk"] != "display-only":
+        peer.add("impact")
+    if a["risk"] in ("sensitive", "decision", "unknown"):
+        peer.add("risk")
+    if a["risk"] in ("service", "unknown"):
         peer.update(("risk", "latency", "parallel", "faults"))
     if (a["ci"] == "unknown" or a["ci"] == "passed"
             and not re.fullmatch(r"(?!0{40})[0-9a-f]{40} (?:run|build|job) [1-9][0-9]{0,19}", a["ci_evidence"])
@@ -552,7 +567,7 @@ def main(argv=None):
     policy = sub.add_parser("policy", help="Maintainer prepares an independently controlled scope", allow_abbrev=False)
     policy.add_argument("--pilot", type=Path, required=True)
     policy.add_argument("--design", type=Path, required=True)
-    policy.add_argument("--pure-local", action="store_true", help="Explicitly enable a reviewed low-risk scope")
+    policy.add_argument("--pure-local", action="store_true", help="Independent maintainer reviewed all callers and confirmed a reversible, isolated local scope")
     policy.add_argument("--out", required=True, type=Path)
     for mode in ("template", "check"):
         cmd = sub.add_parser(mode, allow_abbrev=False)
@@ -582,7 +597,7 @@ def main(argv=None):
         if args.mode == "template":
             save(args.out, template(material[-1]))
             print("Record preserved and changed cases, the simpler alternative and time/space cost.")
-            print("Set behavior, risk and CI state. See docs/review.md for the accepted answers.")
+            print("Set behavior, risk and CI state. What relies on this output if it is wrong? See docs/review.md.")
             return 0
         result = route(material, read(args.assessment), args.trust_policy, args.trust_run)
     except (Block, OSError, ValueError, SyntaxError, TypeError, KeyError, IndexError, AttributeError,

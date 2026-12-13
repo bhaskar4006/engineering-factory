@@ -229,6 +229,20 @@ class ChangeRisk(unittest.TestCase):
         p = self.policy | dict(maintainer="Service   Maintainer")
         self.assertIn("scope", r.analyze(p, self.design, self.orig, {f.SAMPLE: f.FIX})[1])
 
+    def test_pure_code_is_not_evidence_of_low_consequence(self):
+        for risk in ("pure-local", "unknown", "sensitive", "decision", "service"):
+            with self.subTest(risk=risk):
+                result = self.route(risk=risk)
+                self.assertEqual(result["decision"], "PEER_REVIEW")
+                self.assertIn("impact", result["topics"])
+        self.assertEqual(self.route(risk="display-only")["decision"], "AUTHOR_ELIGIBLE")
+        self.assertNotIn("latency", self.route(risk="decision")["topics"])
+        arithmetic = "def greet(name: int) -> int:\n    return name\n"
+        self.assertIn("impact", r.analyze(self.policy, self.design, self.orig, {f.SAMPLE: arithmetic})[1])
+        for value in ("account.payout", "tenant_key", "userSignIn", "redactedValue", "retentionPeriod",
+                      "productionTarget", "dataDeletion", "legalHold"):
+            self.assertTrue(r.sensitive(value), value)
+
     def test_contextual_terms_including_program_identifiers(self):
         routine = ("book author", "wall clock", "code block", "accessibility guide", "author display",
                    "clockwise chart", "spelling guide", "wall poster", "glossary", "welcome page", "game caption")

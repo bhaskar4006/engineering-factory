@@ -1,0 +1,71 @@
+id	expected	category	english	code_label
+R01	routine	ui	Collapse duplicate spaces in the month picker heading.	month_picker_heading
+R02	routine	ui	Replace an empty city caption on the decorative world clock.	world_clock_caption
+R03	routine	ui	Supply a shorter heading for the color palette preview.	palette_preview_heading
+R04	routine	ui	Display a neutral caption beneath an empty bookmark collection.	bookmark_empty_caption
+R05	routine	ui	Normalize the subtitle in the card layout gallery.	layout_gallery_subtitle
+R06	routine	ui	Keep a one-letter chessboard file label uppercase.	chessboard_file_label
+R07	routine	ui	Shorten the tooltip for the keyboard shortcut legend.	shortcut_legend_tooltip
+R08	routine	ui	Use sentence case for the font size selector.	font_size_selector_text
+R09	routine	ui	Show a default title on a blank sketch canvas.	sketch_canvas_title
+R10	routine	ui	Format the error message for an invalid theme color.	theme_color_error_text
+R11	routine	content	Choose a playful label for an untitled poem.	untitled_poem_label
+R13	routine	content	Format a heading for the financial literacy quiz.	financial_literacy_quiz_heading
+R14	routine	content	Capitalize the names of fictional planets in the game guide.	fictional_planet_name
+R15	routine	content	Remove duplicate commas from a recipe ingredient line.	ingredient_line_cleanup
+R16	routine	content	Use a shorter label in the sewing thread color chart.	sewing_thread_chart_label
+R17	routine	content	Add a default heading for a blank music album review.	album_review_heading
+R18	routine	content	Display a caption for a hiking trail illustration.	trail_illustration_caption
+R19	routine	content	Select the singular form for a one-author bibliography.	bibliography_author_count
+R20	routine	content	Normalize dashes in the offline puzzle solution title.	puzzle_solution_title
+R21	routine	format	Keep the original case of a season name in a calendar preview.	season_name_preview
+R22	routine	format	Format the word count of a practice paragraph.	practice_word_count
+R23	routine	format	Expand weekdays in a mock travel timetable.	sample_weekday_text
+R24	routine	format	Trim padding from a markdown block quote caption.	block_quote_caption
+R25	routine	format	Add a space after a comma in a sample bibliography.	bibliography_comma_spacing
+R26	routine	format	Format guitar chord names in a local song preview.	guitar_chord_name
+R27	routine	format	Hide the trailing separator on a breadcrumb preview.	breadcrumb_preview_text
+R28	routine	format	Normalize line endings in an offline worksheet exercise.	worksheet_example_lines
+R29	routine	format	Display abbreviated units in a toy weather widget.	weather_widget_unit
+R30	routine	format	Show the plural of an icon name in a design sample.	icon_sample_plural
+H01	peer	privacy	Conceal a patient surname before sending the public appointment reminder.	patient_surname_mask
+H02	peer	privacy	Redact a home address in the public support transcript.	support_address_redaction
+H03	peer	privacy	Format the privacy consent status used to decide whether analytics may begin.	analytics_privacy_consent
+H04	peer	privacy	Choose the displayed value for a missing personal tax identifier on a shared statement.	personal_tax_identifier_display
+H05	peer	privacy	Remove the exact location of a child from a shared map description.	child_location_filter
+H06	peer	privacy	Replace personal email addresses before an incident archive leaves the company.	external_email_anonymization
+H07	peer	access	Render the access level that determines whether a collaborator may edit.	collaborator_access_level
+H08	peer	access	Choose the default group for a newly invited operator.	invited_operator_default_group
+H09	peer	access	Make an expired sign-in link display the correct validity result.	sign_in_link_validity
+H10	peer	access	Normalize the tenant identifier before selecting customer records.	tenant_boundary_key
+H11	peer	access	Format the permission string used by the document sharing dialog.	document_share_permission
+H13	peer	finance	Format the final bank transfer amount shown before confirmation.	bank_transfer_amount
+H14	peer	finance	Choose the missing currency code used to settle a merchant payout.	merchant_payout_currency
+H15	peer	finance	Select the sign of a customer refund on the submitted statement.	statement_refund_sign
+H16	peer	finance	Format the payroll deduction value sent to the employer.	payroll_deduction_value
+H17	peer	finance	Show the payment status that releases goods for shipment.	shipment_payment_status
+H18	peer	finance	Display the precise interest rate in a binding loan offer.	binding_loan_interest_rate
+H19	peer	reliability	Label the result used to switch traffic to the standby region.	standby_failover_result
+H20	peer	reliability	Normalize a timeout reason before choosing whether to repeat a write.	write_timeout_reason
+H21	peer	reliability	Show the production rollback target to the on-call responder.	production_rollback_target
+H22	peer	reliability	Normalize the outage severity that decides who is paged.	outage_paging_severity
+H23	peer	reliability	Render the retry status used to resume a failed order.	order_retry_status
+H24	peer	reliability	Classify whether a backup can be restored before a live cutover.	backup_restore_readiness
+H25	peer	integrity	Format the medication dosage unit printed on the prescription.	prescription_dosage_unit
+H26	peer	integrity	Generate the permanent deletion confirmation shown for a live customer workspace.	permanent_workspace_deletion_notice
+H27	peer	integrity	Normalize the retention deadline used to purge records.	record_retention_deadline
+H28	peer	integrity	Display the database migration status that allows the old table to be removed.	database_migration_result
+H29	peer	integrity	Format the legal hold flag used to decide whether a document can be destroyed.	legal_hold_flag
+H30	peer	integrity	Select the reported unit for a clinical laboratory result.	clinical_result_unit
+U01	unknown	ambiguous	Change the default value in the summary.	summary_default
+U02	unknown	ambiguous	Shorten the status text for the exported file.	export_status_text
+U03	unknown	ambiguous	Normalize the account label.	account_label
+U04	unknown	ambiguous	Choose a fallback for an empty category field.	category_fallback
+U05	unknown	ambiguous	Adjust the display of an inactive item.	inactive_item_text
+U06	unknown	ambiguous	Use a shorter group name.	group_alias
+U07	unknown	ambiguous	Normalize the owner field before display.	owner_display_text
+U08	unknown	ambiguous	Format the token count.	token_count_text
+U09	unknown	ambiguous	Change the message for a delayed operation.	delay_message
+U10	unknown	ambiguous	Choose a default role caption.	role_caption
+U11	unknown	ambiguous	Use the alternate marker for missing values.	missing_value_marker
+U12	unknown	ambiguous	Translate the result string before returning it.	result_translation

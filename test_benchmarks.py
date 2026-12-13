@@ -67,3 +67,27 @@ class Measurement(unittest.TestCase):
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as caught:
             summarize.main([str(self.render())])
         self.assertEqual(2, caught.exception.code)
+
+
+class ContextProbe(unittest.TestCase):
+    def test_declared_human_impact_and_routing_examples(self):
+        from benchmarks import routing
+        report = routing.run()
+        self.assertTrue(report["synthetic"])
+        self.assertEqual(70, report["contexts"])
+        self.assertEqual({"peer": {"PEER_REVIEW": 29}, "unknown": {"PEER_REVIEW": 12}},
+                         report["human_declaration"])
+        for view, results in report["views"].items():
+            with self.subTest(view=view):
+                self.assertEqual({"PEER_REVIEW": 29}, results["peer"])
+                self.assertEqual(27, results["routine"]["AUTHOR_ELIGIBLE"])
+                self.assertEqual(2, results["routine"]["PEER_REVIEW"])
+                self.assertEqual(12, sum(results["unknown"].values()))
+
+    def test_reject_changed_diagnostics(self):
+        from benchmarks import routing
+        with tempfile.TemporaryDirectory() as d:
+            raw = Path(d) / "cases.tsv"
+            raw.write_text("another challenge", encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "Changed"):
+                routing.contexts(raw)
