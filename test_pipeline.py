@@ -1,7 +1,9 @@
 """Synthetic lifecycles prove correlation and intentionally exercise missing evidence."""
 from contextlib import redirect_stdout
 from io import StringIO
+import base64
 import fcntl
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -274,6 +276,17 @@ class Lifecycle(unittest.TestCase):
             item = self.poll()
         self.assertEqual(len(item["history"]), 40)
         self.assertIn("Tests failure", item["history"][-1]["summary"])
+
+    def test_content_policy_includes_only_the_actual_script_for_each_refresh(self):
+        self.src.events = [dict(head(), subject="__INTERVAL__ __SCRIPT_DIGEST__")]
+        self.poll()
+        for interval in [0, 60]:
+            doc = p.render(self.snap, interval)
+            runtime = doc.split("<script>")[1].split("</script>")[0]
+            digest = base64.b64encode(hashlib.sha256(runtime.encode()).digest()).decode()
+            self.assertIn(f"script-src 'sha256-{digest}'", doc)
+            self.assertNotIn("script-src 'unsafe-inline'", doc)
+            self.assertIn("__INTERVAL__ __SCRIPT_DIGEST__", doc)
 
     def test_html_escapes_commit_subject_and_uses_no_external_script(self):
         self.src.events = [dict(head(), subject="</script><link href='bad'>")]

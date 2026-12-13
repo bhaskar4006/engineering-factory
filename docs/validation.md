@@ -62,6 +62,16 @@ A local rehearsal used a real Git repository, the Claude Code CLI with fixed rep
 
 The tracker followed that PR across 17 observations and a final retirement. A production success for the PR head was insufficient for the merge commit. A staging success for the merge left production awaiting its own evidence. Missing responses led to **Incomplete**. A confirmed deployment allowed a separate service check. After retirement, the prior success could no longer support a new check.
 
+### Longer watches and interruptions
+
+A fixed version of the tracker followed 100 simulated pushes through 340 refreshes in just under five hours and 40 minutes. The release candidate replayed all 34,000 observations at accelerated speed. The status and receipt counts matched at each refresh. A separate 340-round simulation of GitHub reads gave the same revision selections, status results and incomplete reads on the original and updated builds.
+
+- **One tab per push.** Two Chromium tabs followed separate pushes of the same SHA for 150 observations, including changes that fell outside the selected filter. A third tab deliberately received stale data. It warned about the overdue refresh and resumed on its original push. The final display also passed the [browser exercise](pipeline.md#verify-the-tab-behavior) at four screen sizes.
+- **Incomplete reads.** A local GitHub CLI fixture cycled through 12 conditions ten times. These included explicit access denials, rate limits, a conflicting response, an inactive deployment and recovery. An independent live read reproduced the contrast between no matching records and a denied deployment read. No permissions changed.
+- **Receipts and interruptions.** Nine local scenarios checked [which system reported deployment](pipeline.md#identify-the-source-of-a-success). A supplemental success could not fix a denied read. Forty interruption exercises across Python 3.11–3.14 checked saved reports and restarting the observer.
+
+These were bounded local tests. They cannot measure an external API's availability or establish that every short-lived event will be seen.
+
 ## Teach by reproducing failure
 
 Have the reviewer write down the expected outcome for a blank name, a padded name and a nonbreaking space. Give the author only the public requirements. Run the [pair exercise](onboarding.md). Ask the reviewer to explain how a patch could satisfy a weak test and still harm a user. End with one observed failure, a reproducible repair, and an explicit list of risks left to staging.

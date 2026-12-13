@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timezone
 import fcntl
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -369,8 +370,10 @@ def observe(previous, github, branches=(), prs=(), shas=(), limit=5, workers=3, 
 def render(snapshot, refresh=0):
     visible = {k: v for k, v in snapshot.items() if k != "config"}
     encoded = json.dumps(visible, allow_nan=False).replace("<", "\\u003c")
-    return (ROOT / "pipeline.html").read_text(encoding="utf8").replace("__INTERVAL__", str(refresh)).replace(
-        "__SNAPSHOT__", encoded)
+    document = (ROOT / "pipeline.html").read_text(encoding="utf8").replace("__INTERVAL__", str(refresh))
+    runtime = document.split("<script>", 1)[1].split("</script>", 1)[0]
+    digest = base64.b64encode(hashlib.sha256(runtime.encode()).digest()).decode()
+    return document.replace("__SCRIPT_DIGEST__", digest).replace("__SNAPSHOT__", encoded)
 
 
 def main(argv=None):

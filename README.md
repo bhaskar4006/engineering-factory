@@ -86,7 +86,9 @@ python3 pipeline.py --demo --out reports/tour
 python3 pipeline.py --repo OWNER/REPO --branch main --target production --watch 90 --cycles 20 --out reports/delivery
 ```
 
-Open the output folder’s `index.html`. Pick a push, then **Open in separate tab** to pin the revision. Use `--pr 42` to follow a pull request through a squash or merge. The [tracker guide](docs/pipeline.md) explains direct commit selection, CI receipts and incomplete evidence. No service is started on installation.
+Open the output folder’s `index.html`. Pick a push, then **Open in separate tab**. The tab keeps following that push even if the same commit is pushed again. Use `--pr 42` to follow a pull request through a squash or merge.
+
+Check the target, time and [source of the success](docs/pipeline.md#identify-the-source-of-a-success). **No evidence** means the tracker found no matching record. **Incomplete** means it could not verify the result. A [denied read](docs/pipeline.md#when-the-queue-works-but-the-deployment-is-unverified) can affect deployment history even when the PR queue loads normally.
 
 ![Delivery tracker showing six example revisions and the failing test for PR 219](docs/images/delivery-tracker.png)
 

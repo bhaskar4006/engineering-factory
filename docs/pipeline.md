@@ -17,6 +17,10 @@ Open **reports/tour/index.html** in a browser. Or download and open [the ready-m
 3. Clear the filter. Look at **Waiting**. The staging deployment succeeded. The production gate still needs its owner. A successful build alone gives no evidence of deployment.
 4. Compare **No evidence** with **Failed**. The first needs a source or correlation check. The second has an observed failure to investigate. The example uses synthetic records throughout.
 
+**Keep the right push in view.** Select a card to pin its workstream in the URL fragment. Search by PR, branch, title, SHA, push ID or exact workstream key. Two pushes of the same SHA can have different outcomes. For example, `Push 8106` finds the current export workstream. The search text stays out of the address.
+
+When a watch refresh changes the selected push’s status, the details stay on that push even if the list filter now excludes it. Use **Show in list** to clear the filters. If the push ages out, the page shows a missing selection. **Show latest** clears it. Deliberately editing a filter that excludes the selected row releases its pin. To keep following one push, keep it in a separate tab and filter in the first tab.
+
 If a managed browser blocks downloaded HTML, use an approved local viewer. For the synthetic example alone, you can run `python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/pipeline`, visit `http://127.0.0.1:8000/demo.html` and stop the server with Ctrl+C when finished. Keep live and private reports out of that directory.
 
 ## Watch one real change
@@ -38,6 +42,12 @@ python3 pipeline.py --repo OWNER/REPO --pr 42 --target production \
 The first observation runs immediately. Subsequent rounds start after a 90-second pause following the previous round. The HTML reloads while the watcher is active. **Open in separate tab** pins a specific revision, including its push identity where known. The old tab stays on the old revision if the PR gets another commit. Open the new head from the main board. Stop with Ctrl+C. Check the printed time before acting. A saved report can outlive its process.
 
 A normal `factory.py draft` prints the resulting PR URL and corresponding tracker command. It does not start the watcher. For an interactive [Claude Code](claude-code.md) explanation, run `/factory-monitor reports/pr-42` on an approved saved snapshot. The skill reads one report. The Python command does the monitoring.
+
+### When the queue works but the deployment is unverified
+
+An identity can read pull requests and checks while lacking access to deployment history. Select the **Incomplete** card and inspect its warnings. On an explicit GitHub integration or token denial, the report names the affected read permission. For example, a `Deployments` warning covers both the deployment list and status history. A rate limit can also return 403, so an unexplained 403 alone does not trigger that advice.
+
+Confirm which approved identity is active with `gh auth status`. Use an identity that already has the required read access for that repository, or ask the release owner for the exact revision's [trusted export](#other-pipelines-and-durable-push-records) and inspect it separately in offline mode. A supplemental feed does not erase a failed GitHub read. Keep the result unresolved until the source can be checked. A repository with no deployment process can simply use its normal tests and skip the watch.
 
 ## Watch a release or pin a commit
 
@@ -75,6 +85,19 @@ A typical poll reads the PR and four sources per SHA, plus environment status ca
 - **Scope.** Green records show what the provider reported for that revision at the observation time. They cannot prove current traffic, application health, required review, complete pipeline coverage, artifact identity or rollback readiness. Check the deployed artifact, exercise the user journey and compare health with the service owner's thresholds. Record the recovery action and owner.
 - **Limits.** Capped or inconsistent API responses, failed reads and ambiguous evidence produce warnings. Up to three 100-row pages per CI or deployment source, 12 environments and fewer than 100 statuses per deployment are supported. Only the last 40 observed transitions are kept per workstream. Brief changes between polls may be invisible.
 
+## When the deployed commit differs from the source
+
+A release job can publish generated files or deploy a configuration commit in another repository. The source and destination then need separate workstreams. Observe each exact revision. For two repositories, give each watcher its own directory. Leave the source state alone until the release system supplies the missing evidence.
+
+A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull/702) found head `f95499efe8` merged as `fc5cc3ea21`. The tracker found **No evidence** of a Pages deployment for that merge. [Deployment 3379317096](https://api.github.com/repos/AutoResearch/autora/deployments/3379317096) recorded success for `9282c97fe9` in `github-pages` on November 27, 2025. The same revision showed **Awaiting target** for `production`. These historical observations do not establish what the site serves today or whether that deployment included the PR. The report shows when success was recorded separately from the latest check.
+
+For your own release, compare two records in the existing release system.
+
+1. **Build record.** Verify the approved builder and workflow, repository, exact checkout revision, run and attempt. For a merged PR, check the release SHA. Identify the output component and immutable digest in its [build provenance](https://slsa.dev/spec/v1.2/build-provenance). Use the service owner’s approved verifier. If the project publishes [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), the [official verification command](https://cli.github.com/manual/gh_attestation_verify) supports repository, signer workflow and source digest constraints. Check the local CLI version and policy first.
+2. **Rollout record.** Confirm the actual destination, component, deployment ID, success time and digest of the artifact installed there. Compare like with like. A mutable tag is insufficient. A [multi-platform image index and its platform-specific image](https://docs.docker.com/dhi/core-concepts/digests/) have different digests. Verify the corresponding manifest entry before making a connection.
+
+If a record is missing, ask the release owner for it. Never manufacture a source deployment using a destination timestamp or use the Git revision of a deployment configuration as an image digest. Keep health evidence on the revision and component the telemetry actually measured. The tracker cannot authenticate attestations or infer artifact lineage.
+
 ## Other pipelines and durable push records
 
 Use a trusted exporter from your own CI. Keep its cumulative JSON Lines file private. Try the [local example](../examples/pipeline/receipts.jsonl) first.
@@ -96,6 +119,10 @@ Use UTC ISO 8601 timestamps or explicit offsets. Keep one repository per file an
 
 For a live GitHub PR whose external CI is missing from GitHub, use `--repo OWNER/REPO --pr 42 --feed reports/ci.local.jsonl`. Supply CI or deployment lines only, without `push_id`. Bind post-merge evidence to the actual release SHA. Keep the supplement scoped to monitored commits. Unmatched receipts raise a warning. Two sources claiming the same target result in **Incomplete**. Pick one authoritative target feed.
 
+### Identify the source of a success
+
+**GitHub + receipts** means the current report combines GitHub results and imported events. Look beside the target success time for **GitHub deployment** or **Exported receipt**. A check from an external CI system can accompany a deployment reported directly by GitHub. The individual rows label receipt attempts separately from GitHub IDs. Inspect the actual rollout in the named system. The source label does not authenticate a file.
+
 ## Retain only what you need
 
 `state.json` holds the current workstreams and recent transitions. The standalone `index.html` embeds all changes, including titles, branches and GitHub metadata. The search box and filters are visual aids. Treat both files as private. The lock prevents simultaneous refreshes of the same report. Preserve an earlier snapshot separately before rotating or changing selections.
@@ -105,3 +132,8 @@ Exit 0 means the final observation completed without collection or completeness 
 ## After a successful deployment
 
 Run `python3 canary.py demo` to inspect the next decision for PR 218. The synthetic production rollout succeeded and a customer could still get a receipt. The slowest requests exceeded both latency limits. The [optional service check](canary.md) uses a fixed control and candidate window. It keeps missing observations, concerning results and verified deployment status separate. Nothing runs automatically.
+
+
+## Verify the tab behavior
+
+With Playwright for Python and Chromium already installed, run `python3 benchmarks/tracker_ui.py` from the factory root. This optional test uses a synthetic page in memory with networking disabled. It follows two pushes of the same SHA through a retry, restored filters, separate tabs and retention. An expired selection must show a warning. The test also checks that an unrelated deployment stays separate and that the deployment time survives a later observation. The ordinary offline suite does not require a browser.

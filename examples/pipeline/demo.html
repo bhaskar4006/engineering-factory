@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-mUwfve5KNoAMwI96lwCDq3UV+6vo21URrHa43me9lqg='; base-uri 'none'; form-action 'none'">
 <title>Delivery tracker · Engineering Factory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#152d37;background:#f3f6f7;font:15px/1.5 system-ui,sans-serif}
@@ -38,6 +38,7 @@ main *{overflow-wrap:anywhere;min-width:0}.cap{color:#506a71;text-transform:uppe
 .step.green{color:#086650;background:#e6f7f0}.step.red{color:#9d3629;background:#fff1ee}.step.amber{color:#89500c;background:#fff6e6}.step.blue{color:#215b91;background:#eef7ff}
 .step b{display:block;font-size:14px;margin-top:3px}.step small{font-size:11px;text-transform:uppercase;letter-spacing:.55px}
 #detail h3{margin-top:21px;margin-bottom:8px}
+#detail summary{cursor:pointer;font-weight:650}#detail details p{margin:8px 0 0}
 .record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e3eaeb}
 .record b{font-weight:610;font-size:14px}.record p,.quiet{font-size:13px}.log{margin-top:10px;padding-left:15px;border-left:2px solid #dbe8e8}
 .log div{margin-bottom:10px;font-size:13px}.log strong{padding-right:8px}
@@ -56,7 +57,7 @@ Engineering Factory</div><span id="mode"></span></div></header>
 <div id="metrics"></div>
 <div class="layout"><aside class="panel">
 <div class="row"><h3>Workstreams</h3><span id="count" class="tiny muted"></span></div>
-<div class="tools" style="margin-top:12px"><input type="search" id="query" placeholder="Find SHA, PR or branch" aria-label="Search workstreams">
+<div class="tools" style="margin-top:12px"><input type="search" id="query" placeholder="Find SHA, PR or push" aria-label="Search workstreams" title="Search by commit, PR, branch, push ID or title">
 <select id="filter" aria-label="Filter changes"><option>All changes</option><option>Needs attention</option><option>In flight</option><option>Deployed</option><option>Other</option></select></div>
 <div id="list" aria-label="Changes"></div></aside>
 <section id="detail" class="panel" aria-live="polite"></section></div>
@@ -78,7 +79,10 @@ const link=(p,url,label)=>{if(!url||!/^https:\/\/github\.com\//.test(url)||data.
  const a=txt(p,'a',null,label);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a};
 const base='https://github.com/'+data.repo;
 const changes=data.changes;
-$('mode').textContent=({demo:'SYNTHETIC EXAMPLE',github:'GITHUB',offline:'LOCAL RECEIPTS'})[data.mode]+(refresh?'  /  WATCHING':'  /  SNAPSHOT');
+const hasReceipt=e=>e&&[...e.runs,...e.deployments].some(r=>r.origin==='Receipt');
+const mixed=data.mode==='github'&&changes.some(x=>hasReceipt(x.evidence)||hasReceipt(x.source));
+const mode={demo:'SYNTHETIC EXAMPLE',github:mixed?'GITHUB + RECEIPTS':'GITHUB',offline:'LOCAL RECEIPTS'};
+$('mode').textContent=mode[data.mode]+(refresh?'  /  WATCHING':'  /  SNAPSHOT');
 $('repo').textContent=data.repo+'   ·   Target '+data.target;
 $('clock').textContent='Observed '+time(data.updated);
 if(data.errors.length)txt($('errors'),'div','err','Partial coverage. Some requested revisions could not be verified. '+data.errors.join(' '));
@@ -95,7 +99,7 @@ function displayRows(p,title,rows,missing){
  if(!rows.length)txt(p,'p','quiet',missing);
  for(const r of rows){
  let a=box(p,'record'),b=box(a);link(txt(b,'b'),r.url,r.name+(r.url&&data.mode!=='demo'?' ↗':''));
- const bits=[(r.origin==='Receipt'?'Attempt ':'#')+r.id];
+ const bits=[(r.origin==='Receipt'?'Receipt · attempt ':'#')+r.id];
  if(r.attempt>1)bits.push('attempt '+r.attempt);
  if(r.event)bits.push(r.event);
  if(r.branch)bits.push(r.branch);
@@ -104,9 +108,15 @@ function displayRows(p,title,rows,missing){
  if(r.production===false)bits.push('marked non-production');
  bits.push(time(r.time));txt(b,'p',null,bits.join(' · '));tag(a,r.state)
  }}
-function details(x){
+function details(x,hidden){
  const p=$('detail');p.replaceChildren();
  if(!x){txt(p,'h2',null,'No matching change');txt(p,'p',null,'Check the filter, repository and source data.');return}
+ if(hidden){
+  const note=box(p,'action');
+  txt(note,'p',null,'This selected push is outside the current filters. Its latest details are still shown below.');
+  const show=txt(note,'button',null,'Show in list');
+  show.onclick=()=>{clearFilters();render();$('list').querySelector('[aria-current=true]')?.focus()};
+ }
  let top=box(p,'row');tag(top,x.status);let tab=txt(top,'a','tiny','Open in separate tab');tab.href='#'+x.key;tab.target='_blank';tab.rel='noopener';
  txt(p,'h2',null,x.subject||'Commit '+short(x.sha));let meta=box(p,'navline');
  txt(meta,'span','muted',x.branch||'Pinned commit');
@@ -122,24 +132,40 @@ function details(x){
  const ci=d.runs.map(r=>r.state),status=['failure','cancelled','waiting','running','pending','unknown','skipped','success'].find(v=>ci.includes(v));
  stage(step,'Checks',d.errors.length?'Incomplete':status?status[0].toUpperCase()+status.slice(1):'No evidence');
  const targets=d.deployments.filter(r=>r.name.toLowerCase()===data.target.toLowerCase());
- stage(step,data.target,targets.length===1?targets[0].state[0].toUpperCase()+targets[0].state.slice(1):targets.length?'Conflict':'No evidence');
+ stage(step,data.target,targets.length===1?targets[0].state[0].toUpperCase()+targets[0].state.slice(1):targets.length?'Conflict':d.errors.length?'Unverified':'No evidence');
  txt(p,'div','action',x.next);
+ if(x.status==='Deployed'&&targets.length===1&&targets[0].state==='success'){
+  const r=targets[0];
+  const source=data.mode==='demo'?'Synthetic example':data.mode==='offline'||r.origin==='Receipt'?'Exported receipt':r.origin==null?'GitHub deployment':'Source unverified';
+  txt(p,'p','quiet','Target success recorded '+time(r.time)+' · '+source+'. The observation time is shown above.').title=r.time;
+ }
+ if((x.status==='No evidence'||x.status==='Awaiting target')&&changes.some(r=>r.status==='Deployed'&&r.release!==x.release)){
+  let help=txt(p,'details','action');
+  txt(help,'summary',null,'A different revision reached this target. Is it related?');
+  txt(help,'p',null,'There is no verified link here. Open the deployed revision in a separate tab. Check the source revision in build provenance, then compare the build output digest with the artifact actually installed. Keep the observations separate until the release owner confirms both records.');
+ }
  if(pr&&pr.head!==x.sha){const n=box(p,'navline');txt(n,'span','muted','Current PR head');link(n,base+'/commit/'+pr.head,short(pr.head))}
  if(x.source){let z=box(p,'navline');txt(z,'span','muted','Release revision after merge');link(z,base+'/commit/'+x.release,short(x.release)).title=x.release;
- displayRows(p,'Before merge · '+short(x.sha),x.source.runs.concat(x.source.deployments),'No checks or deployments reported for the PR head.')}
+ displayRows(p,'Before merge · '+short(x.sha),x.source.runs.concat(x.source.deployments),x.source.errors.length?'The PR head could not be fully checked.':'No checks or deployments reported for the PR head.')}
  for(let e of x.errors.concat(d.errors,x.source?x.source.errors:[]))txt(p,'div','err',e);
- displayRows(p,'Pipeline checks · '+short(x.release),d.runs,'No matching workflow or check reported.');
- displayRows(p,'Deployments · '+short(x.release),d.deployments,'No environment has reported a deployment for this revision.');
+ displayRows(p,'Pipeline checks · '+short(x.release),d.runs,d.errors.length?'No check results in this partial observation.':'No matching workflow or check reported.');
+ displayRows(p,'Deployments · '+short(x.release),d.deployments,d.errors.length?'No rollout confirmed in this partial observation.':'No environment has reported a deployment for this revision.');
  txt(p,'h3',null,'Observed changes');let g=box(p,'log');
  for(let e of [...x.history].reverse()){let r=box(g);txt(r,'strong',null,e.status);txt(r,'span','muted',time(e.time)+' · '+short(e.release));if(e.summary)txt(r,'p','quiet',e.summary)}
 }
 for(let x of changes)x.key=x.key||x.sha;
-function render(){
+function clearFilters(){$('query').value='';$('filter').selectedIndex=0}
+function render(edit=false){
  let q=$('query').value.toLowerCase(),f=$('filter').value;
- let rows=changes.filter(x=>(f==='All changes'||group(x.status)===f)&&[x.subject,x.sha,x.branch,x.number?'#'+x.number:'',x.release].join(' ').toLowerCase().includes(q));
- let key=location.hash.slice(1),x=rows.find(r=>r.key===key)||rows[0];
+ let rows=changes.filter(x=>(f==='All changes'||group(x.status)===f)&&[x.subject,x.sha,x.branch,x.number?'#'+x.number:'',x.release,x.event_id?'Push '+x.event_id:'',x.key].join(' ').toLowerCase().includes(q));
+ // A reload can move the selected push into another status group. Never display a sibling under its URL.
+ let key=location.hash.slice(1),x=key?changes.find(r=>r.key===key):rows[0];
+ if(edit&&key&&!rows.includes(x)){
+  // An explicit filter edit may leave a pinned push. Remove the old fragment before following the list.
+  try{history.replaceState(null,'',location.href.split('#')[0])}catch{location.hash=''}
+  key='';x=rows[0];
+ }
  const scroll=[$('list').scrollLeft,$('list').scrollTop];$('list').replaceChildren();$('count').textContent=rows.length+' / '+changes.length;
- if(key&&!changes.some(r=>r.key===key)){x=null}
  for(let v of rows){
  let b=txt($('list'),'button','lane');b.setAttribute('aria-current',String(x===v));
  let top=box(b,'row');tag(top,v.status);txt(top,'code',null,short(v.sha));txt(b,'b',null,v.subject);
@@ -147,12 +173,15 @@ function render(){
  b.onclick=()=>{location.hash=v.key;if(innerWidth<890)$('detail').scrollIntoView({block:'start'})}
  }
  $('list').scrollTo(...scroll);
- details(x);
- if(!x&&key){const reset=txt($('detail'),'button',null,'Show latest');reset.onclick=()=>{location.hash='';$('query').value='';$('filter').selectedIndex=0;render()}}
+ details(x,key&&!rows.includes(x));
+ if(!x&&key){
+  txt($('detail'),'p','quiet','The selected push is absent from this snapshot. Check its source and the retention limit.');
+  const reset=txt($('detail'),'button',null,'Show latest');reset.onclick=()=>{location.hash='';clearFilters();render()}
+ }
 }
 // Preserve local filters on polling reloads without writing titles or searches to a URL.
 if(history.state?.filter){$('filter').value=history.state.filter;$('query').value=history.state.q||''}
-$('query').oninput=render;$('filter').onchange=render;window.onhashchange=render;render();
+$('query').oninput=()=>render(true);$('filter').onchange=()=>render(true);window.onhashchange=()=>render();render();
 if(refresh)setTimeout(()=>{
  try{history.replaceState({filter:$('filter').value,q:$('query').value},'')}catch{}
  location.reload()
