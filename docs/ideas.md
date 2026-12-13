@@ -10,7 +10,7 @@ Imagine ordering dinner on a train. You tap “Apply” on a \$5 coupon for a \$
 
 That shared answer is a tiny **specification**. It gives a person and an AI assistant the same way to judge a solution.
 
-### Agree on the goal before the design
+## Agree on the goal before the design
 
 Start with the question that could change the design. Do two taps mean two discounts, or one customer trying again? For this coupon, the team agrees on one use per order. That’s **goal alignment**.
 
@@ -174,7 +174,7 @@ The planner supports 2 to 40 options. The 40-schedule simulation uses an algorit
 
 For the 62 model edits, 4 violated safety, 30 failed a required example and 28 gave incomplete evidence. Incomplete evidence leaves a question open. It cannot establish a bug.
 
-[See the 62 model edits](contracts.md#challenge-the-model) · [Inspect the simulated timings](../examples/iterations/ci/results.json) · [Reproduce the experiment](iterations.md#try-37-distinct-schedules)
+[Work through the math](math.md) · [Change the assumptions](math.md#how-to-check-a-speedup) · [See the 62 model edits](contracts.md#challenge-the-model) · [Inspect the simulated timings](../examples/iterations/ci/results.json) · [Reproduce the experiment](iterations.md#try-37-distinct-schedules)
 
 ## Appendix · Ideas and sources
 

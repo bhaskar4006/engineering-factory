@@ -11,7 +11,7 @@ git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
 ```
 
-**Trying a pull request?** Use the checkout command in the pull request instead of the default clone above. Verify that the Factory folder contains `session.py` before continuing.
+**Trying the preview?** Use the [pull request checkout instructions](https://github.com/bhaskar4006/engineering-factory/pull/1) in place of the default clone above. Verify that the Factory folder contains `session.py` before continuing.
 
 Replace `../shop` with your checkout. Choose one client you already have installed and signed in.
 

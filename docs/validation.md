@@ -38,6 +38,12 @@ With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive ex
 
 For a second calculation of the checkout example, run `node benchmarks/contract_mutations.mjs`. It fills a table of every possible state and checks the [62 recorded edits](contracts.md#challenge-the-model). The Python test reads the same expected outcomes without requiring Node.js.
 
+## Check the statistics exercise
+
+Run `node benchmarks/sensitivity.mjs` with Node.js 20 or newer. It compares all 120 pairs, the three recommendations, the median, the p90 and the interval endpoints with the saved results. The script exercises a minimal document object.
+
+Open [the offline page](../examples/iterations/sensitivity.html) locally. On GitHub download the raw file first. Use the scenario selector and keyboard arrows on the slider. In order, expect median gains of +8.07%, −5.08% and +5.52%. For the last case, move to position 1. A slowdown above 10% should prevent a recommendation even though the median improved. [Work through the calculation](math.md).
+
 ## Goal sessions
 
 From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.

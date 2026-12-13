@@ -58,6 +58,10 @@ For research, ask “Could a retry apply the same coupon twice? Investigate only
 
 ## 3. Review one result
 
+For the coupon example, the important evidence is the total after the first request, the total after a retry and a different coupon that still works. A retry on the same order should give the same effect. That property is [idempotence](math.md#what-a-retry-must-preserve). If requests can overlap, ask for [a test that controls the order of operations](contracts.md).
+
+For a small change, put the decision and reason next to the test in the issue. For a shared rule, link the approved design. Send the coordinator only the parts it needs. [See a four-line example](pattern.md#1-get-the-decision-right).
+
 Look for what changed, which tests actually ran, any uncertainty and one next decision. Keep the session active while it works. For another project, open another session in its own folder. [Follow review policy](review.md), then [track the release](pipeline.md) separately.
 
 ## Optional tools for narrower questions

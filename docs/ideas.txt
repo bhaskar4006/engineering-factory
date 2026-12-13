@@ -131,7 +131,7 @@ The recommendation was to keep the current schedule. Now the team knew when the 
 What’s the $25 receipt for your next feature?
 
 Explore Engineering Factory
-https://github.com/bhaskar4006/engineering-factory/tree/0d903e430dbae0ff30e4489476752e883182bd8c
+https://github.com/bhaskar4006/engineering-factory
 
 Appendix · How to check the numbers
 
@@ -174,7 +174,7 @@ People and delivery
 Stanford’s DreamTeam study, DORA, SPACE, METR and field experiments. Measure team outcomes, limit simultaneous changes and check the release.
 
 Sources, comparisons and limitations
-https://github.com/bhaskar4006/engineering-factory/blob/0d903e430dbae0ff30e4489476752e883182bd8c/docs/appendix.md
+https://github.com/bhaskar4006/engineering-factory/blob/main/docs/appendix.md
 
-How to reproduce the experiment
-https://github.com/bhaskar4006/engineering-factory/blob/0d903e430dbae0ff30e4489476752e883182bd8c/docs/iterations.md
+Explore the math and reproduce the experiment
+https://github.com/bhaskar4006/engineering-factory/blob/main/docs/math.md

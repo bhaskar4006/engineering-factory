@@ -36,6 +36,8 @@ The coordinator should report the interaction between `RetryLab.java` and `templ
 
 ## What to look for when you return
 
+You can use the same [short decision format](pattern.md) in both sessions. Save one line about the expected result, one line about the evidence and one line about the next choice. A second agent or an extra terminal is useful only when it can answer a different question.
+
 | Session | Expected handoff | Check before moving on |
 |---|---|---|
 | Checkout | A small edit, new test and actual results | Did the test fail before the fix and pass after? |

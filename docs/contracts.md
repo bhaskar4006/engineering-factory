@@ -4,6 +4,8 @@ A **safety property** says which situations are forbidden. An **invariant** is a
 
 Use it for a consequential retry, competing updates, inventory conservation or an irreversible transition. A copy edit or routine layout change can stay with its usual tests.
 
+A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-a-retry-must-preserve). The checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
+
 ## See the problem in a minute
 
 Open the [interactive checkout](../examples/contracts/index.html) locally. On GitHub, choose **Download raw file** first. Compare AABB and ABAB. Select **Start over**, then step through the two requests. You can also find it on the offline tour under **Can a coupon apply twice?**
