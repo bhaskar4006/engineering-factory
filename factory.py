@@ -1,5 +1,6 @@
 """Human-gated issue to draft PR. Python 3.11+, no third-party packages."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextvars import ContextVar
 from datetime import UTC, datetime
 import base64
@@ -335,12 +336,21 @@ def run_check(cfg, files, kind, host=False):
             raise
 
 
-def verify(cfg, snap, changes, host=False, *, base_only=False):
+def paired(work, items, jobs):
+    """Run one pair in order or concurrently, with ordered results and a phase boundary."""
+    require(type(jobs) is int and jobs in (1, 2) and len(items) == 2, "Use one or two local workers")
+    if jobs == 1:
+        return [work(item) for item in items]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        return list(pool.map(work, items))
+
+
+def verify(cfg, snap, changes, host=False, *, base_only=False, jobs=1):
     results = []
     for state, files in [("base", snap["files"]), ("candidate", snap["files"] | changes)]:
         if base_only and state == "candidate":
             break
-        for kind in ("regression", "acceptance"):
+        def inspect(kind):
             code, log = run_check(cfg, files, kind, host)
             expected = 0
             marker = ""
@@ -351,7 +361,9 @@ def verify(cfg, snap, changes, host=False, *, base_only=False):
                 require(not re.search(r"Ran 0 tests?\b", log) and re.search(cfg["regression_pattern"], log),
                         "No positive test evidence")
             require(code == expected and marker in log, f"{state} {kind} failed: {ascii(log[-600:])}")
-            results.append(dict(state=state, check=kind, exit=code, output_sha256=digest(log)))
+            return dict(state=state, check=kind, exit=code, output_sha256=digest(log))
+
+        results.extend(paired(inspect, ("regression", "acceptance"), jobs))
     return results
 
 
@@ -438,6 +450,8 @@ def main():
     check.add_argument("baseline", type=Path, help="Trusted project root")
     check.add_argument("candidate", type=Path, help="Project root with proposed source files")
     check.add_argument("--design", type=Path, help="Also verify a small approved design's examples in Docker")
+    check.add_argument("--jobs", type=int, choices=(1, 2), default=1,
+                       help="Run up to two independent containers at once per phase (default 1)")
     check.add_argument("--out", required=True, type=Path)
     plan = sub.add_parser("plan", help="Read and fingerprint an approved issue")
     plan.add_argument("issue", type=int)
@@ -484,10 +498,10 @@ def main():
         changed = {n: value for n, value in proposed.items() if value != original[n]}
         snap = {"files": original}
         diff = validate(cfg, snap, changed)
-        results = verify(cfg, snap, changed)
+        results = verify(cfg, snap, changed, jobs=args.jobs)
         if args.design:
-            before = agent.score(cfg, original, design)
-            after = agent.score(cfg, original | changed, design)
+            before, after = paired(lambda files: agent.score(cfg, files, design),
+                                   (original, original | changed), args.jobs)
             require(before and after == set(range(len(design["cases"]))) and before < after,
                     "Design examples need a passing invariant, a failing baseline case and a complete repair")
         args.out.mkdir(mode=0o700, parents=True, exist_ok=False)

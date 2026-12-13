@@ -33,7 +33,7 @@ Pass one `--repo` per checkout. For a monorepo use a single input. The output mu
 - **catalog.json** uses the [catalog schema](catalog.md). The hierarchy starts with an `unclassified` domain and system. Every owner is `unassigned`. Package IDs combine a readable name and a hash of repository identity and root. Keep reviewed IDs stable if you rename or move code.
 - **review.json** lists unsupported manifests, skipped counts, potential ownership files, package aliases, proposed edge evidence, unresolved counts, duplicate names, warnings and cycles. It omits raw manifest contents, dependency URLs and checkout locations. GitHub identities come from the command line. The CLI makes no remote identity check.
 
-Exit 0 means a draft was written. Exit 1 means no supported named package was found, so only a review file is written. Exit 2 indicates an input, Git, limit or filesystem error. Disregard partial output after an error. Use a new destination for every attempt.
+Exit 0 means a draft was written. Exit 1 means no supported named package was found, so only a review file is written. Exit 2 indicates an input, Git, limit or filesystem error. Disregard partial output after an error. Use a new destination for every attempt. Keep it outside all registered worktrees of the input repositories, including peer branches.
 
 ## Review by hand
 

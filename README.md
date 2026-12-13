@@ -2,7 +2,7 @@
 
 **Make a small change, prove what still works, and follow the exact revision into an environment.** Use your usual editor, Codex or Claude Code. Start with the smallest useful check. Add a shared specification, more builders or a research experiment only when they help a decision.
 
-[First lab](docs/onboarding.md) · [Codex](docs/codex.md) · [Claude Code](docs/claude-code.md) · [What is different](docs/why.md) · [Validation](docs/validation.md)
+[First lab](docs/onboarding.md) · [Your own project](docs/day-one.md) · [Codex](docs/codex.md) · [Claude Code](docs/claude-code.md) · [What is different](docs/why.md) · [Validation](docs/validation.md)
 
 ## Start here
 
@@ -25,11 +25,12 @@ Use Python 3.11+ on Linux or macOS. From an extracted ZIP, run only the last com
 | Change a shared contract | [System map](docs/architecture.md) and [optional specification](docs/spec.md) | Name direct callers and their checks. A relevant change invalidates the plan. |
 | Run several changes | [Worktrees](docs/worktrees.md), [Herdr](docs/herdr.md) and [parallel builds](docs/parallel.md) | Give each writer a separate branch and avoid shared mutable inputs. |
 | Decide who needs to review | [Risk guide](docs/review.md) | Follow repository rules. Send uncertain, consequential or complex work to an independent peer. |
+| Explain a branch in any language | [Local change summary](docs/change.md) | Compare two commits, check affected packages and bring up to three questions to a peer. |
 | Follow a release | [Delivery tracker](docs/pipeline.md) and [review queue](docs/dashboard.md) | Check the actual merge revision, target environment and service journey. |
 | Improve a slow build | [Research lab](docs/experiments.md) and [40 trials](docs/iterations.md) | Test a specific hypothesis against a baseline on fresh data. Keep the current approach if it wins. |
 | Try a provider-backed build | [Private pilot](docs/runbook.md) and [implementation agent](docs/agent.md) | Set a call budget, approve scoped data, inspect tests and independent critiques, then decide whether to publish a draft. |
 
-**For a routine edit**, follow your normal development loop. If the [local check](docs/onboarding.md#3-bring-your-own-patch) fits, run it on the selected files in Docker. No model or GitHub calls occur. A complete design document, system catalog, AI critic and extra review tool are all optional.
+**For a routine edit**, follow your normal development loop. If the [local check](docs/onboarding.md#3-bring-your-own-patch) fits, run it on the selected files in Docker. No model or GitHub calls occur. On a machine with two spare cores, the optional [two-worker check](benchmarks/README.md) can shorten this step. A complete design document, system catalog, AI critic and extra review tool are all optional.
 
 ## Use one skill in Codex or Claude Code
 

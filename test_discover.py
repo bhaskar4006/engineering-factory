@@ -201,6 +201,18 @@ class Repositories(unittest.TestCase):
         self.assertFalse((source[1] / ".git/report").exists())
         self.assertFalse((self.base / "catalog.json").exists())
 
+    def test_all_registered_worktrees_are_protected_even_from_a_linked_checkout(self):
+        name, root, head = fixture(self.base)[0]
+        linked, peer = self.base / "linked", self.base / "peer checkout"
+        for path in (linked, peer):
+            git(root, "worktree", "add", "-q", "--detach", str(path), head)
+        for path in (root, linked, peer):
+            with self.assertRaises(SystemExit) as stopped:
+                self.run_cli([(name, linked, head)], path / "private")
+            self.assertEqual(2, stopped.exception.code)
+            self.assertFalse((path / "private").exists())
+        self.assertEqual(0, self.run_cli([(name, linked, head)]))
+
     def test_missing_objects_non_commits_bad_names_paths_or_revisions(self):
         name, root, sha = fixture(self.base)[0]
         blob = git(root, "rev-parse", f"{sha}:package.json")

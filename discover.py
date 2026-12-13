@@ -83,7 +83,13 @@ def checkout(repo, location, revision):
     require(len(info) == 3 and Path(os.fsdecode(info[0])).resolve() == root,
             "supply the exact checkout root")
     require(git(root, "cat-file", "-t", revision).strip() == b"commit", "expected a commit object")
-    return root, [Path(os.fsdecode(p)).resolve() for p in info]
+    # Output in another registered checkout can dirty a peer's branch. Include
+    # detached and locked trees. Porcelain -z preserves spaces and newlines.
+    listing = git(root, "worktree", "list", "--porcelain", "-z", limit=2 * 1024 * 1024)
+    peers = [Path(os.fsdecode(line[9:])) for line in listing.split(b"\0") if line.startswith(b"worktree ")]
+    require(peers and all(path.is_absolute() for path in peers), "Cannot identify worktree locations")
+    protected = [Path(os.fsdecode(p)).resolve() for p in info]
+    return root, protected + [p.resolve() for p in peers]
 
 
 def unique(pairs):
