@@ -16,6 +16,8 @@ Two local verification paths ran the same ten implementations. The remaining res
 
 ## What informed the design
 
+Thank you to [Ebrahim Shah](https://www.linkedin.com/in/ebrahim-s-9aaba4111/) for helping me discover [Andrej Karpathy’s autoresearch][training].
+
 | Reference | Practice we kept | Boundary |
 |---|---|---|
 | [AI Software Factory policy][policy] and [runtime checks][runtime] | Exercise a user-visible action, include a plausible broken case and attach evidence to the reviewed revision. | A human checks the deployed service and owns the release. |
