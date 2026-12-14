@@ -28,7 +28,7 @@ Start with Goal for a complete task. Use an individual skill for a narrower ques
 
 [Goal](tutorial.md#2-give-the-coordinator-one-goal) · [Grill](tutorial.md#3-ask-the-question-that-changes-the-design) · [Map](tutorial.md#map) · [Research](tutorial.md#research) · [Design](tutorial.md#design) · [Build](tutorial.md#build) · [Review](tutorial.md#review) · [Monitor](tutorial.md#monitor)
 
-[All 24 skill definitions and agent roles](tutorial.md#open-the-instructions) · [Choose a workflow](tools.md) · [Understand the math](math.md)
+[All 24 skill definitions and agent roles](tutorial.md#open-the-instructions) · [Choose a workflow](tools.md) · [The math behind the workflow](math.md)
 
 ## Explore by topic
 
@@ -55,7 +55,7 @@ The rest is a reference. Open a topic when you need it.
 <details>
 <summary>Run experiments and check results</summary>
 
-- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Statistics](math.md)
+- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Did the team really save time?](math.md#did-the-team-really-save-time)
 - [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
 - [Formal verification](contracts.md) · [Compare named tests](junit.md) · [Review rules](review.md)
 

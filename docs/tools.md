@@ -38,8 +38,8 @@ For a first pass, [walk through the first exercise](tutorial.md). You can bring 
 | Ask | Try |
 |---|---|
 | Can two valid requests produce a wrong total? | [Change the order of two requests](contracts.md#see-the-problem-in-a-minute). |
-| Is 37 a required number of attempts? | [See the exact hiring rule and the software budget](math.md#when-to-stop-looking). |
-| Can a faster change still fail? | [Switch assumptions on the same 40 builds](math.md#how-to-check-a-speedup). |
+| Is 37 a required number of attempts? | [See the exact hiring rule and the software budget](math.md#how-many-ideas-are-enough). |
+| Can a faster change still fail? | [Switch assumptions on the same 40 builds](math.md#why-did-the-same-change-make-builds-slower). |
 | Who needs to see this change? | [Use the review guide](review.md#decide-where-a-peer-helps). |
 
 ## What can run automatically?

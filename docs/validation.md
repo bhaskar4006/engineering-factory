@@ -44,9 +44,9 @@ For a second calculation of the checkout example, run `node benchmarks/contract_
 
 ## Check the statistics exercise
 
-Run `node benchmarks/sensitivity.mjs` with Node.js 20 or newer. It compares all 120 pairs, the three recommendations, the median, the p90 and the interval endpoints with the saved results. The script exercises a minimal document object.
+Run `node benchmarks/sensitivity.mjs` with Node.js 20 or newer. It checks both settings in the six-test puzzle. It also compares all 120 pairs, the three recommendations, the median, the p90 and the interval endpoints with the saved results. The script exercises a minimal document object.
 
-Open [the offline page](../examples/iterations/sensitivity.html) locally. On GitHub download the raw file first. Use the scenario selector and keyboard arrows on the slider. In order, expect median gains of +8.07%, −5.08% and +5.52%. For the last case, move to position 1. A slowdown above 10% should prevent a recommendation even though the median improved. [Work through the calculation](math.md).
+Open [the offline page](../examples/iterations/sensitivity.html) locally. On GitHub download the raw file first. In the six-test puzzle, the move should cut the wait from 15 to 14 seconds. Check the box with Space and it should increase the wait from 10 to 12 seconds. Change the setting back. In the separate simulation, use the scenario selector and keyboard arrows on the slider. In order, expect median gains of +8.07%, −5.08% and +5.52%. For the last case, move to position 1. A slowdown above 10% should prevent a recommendation even though the median improved. [Work through the calculation](math.md#did-the-team-really-save-time).
 
 ## Goal sessions
 

@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-RJMp8Zqqp3bBHcg93ERh/810YKXqAWjp1c7YbOaJw/E='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-3lHi0ntIBLRqF5CXFeuzua+s1OHXHBoRuSnjyuf1848='">
 <title>Would you change the schedule? · Engineering Factory</title>
 <style>
 :root{font:16px/1.55 system-ui,sans-serif;color:#24212c;--accent:#6020da;--ink:#24212c;--muted:#595668;--line:#dfdce8;--pale:#f6f2ff}
 *{box-sizing:border-box}body{margin:0;background:#fff}
 main{max-width:920px;margin:auto;padding:24px clamp(16px,4vw,32px) 48px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
-header strong{color:var(--accent)}small,header span,footer{font-size:.875rem;color:var(--muted)}
+small,header span,footer{font-size:.875rem;color:var(--muted)}
 h1,h2,p,dl,dd{margin:0}p{max-width:74ch}p+p{margin-top:10px}
 h1{font-size:clamp(2rem,5vw,3.35rem);line-height:1.08;letter-spacing:-.048em;margin:30px 0 14px}
 h2{font-size:1.3rem;letter-spacing:-.03em;margin:32px 0 10px}
-label,summary{font-weight:650}label[for=case]{display:block;margin-top:24px}
-select{display:block;font:inherit;font-weight:600;color:var(--ink);border-radius:6px;border:1px solid #888093;padding:10px 6px;background:#fff;max-width:100%;width:28rem;margin:8px 0}
+label[for=case]{display:block;margin-top:24px}
+select{display:block;font:inherit;color:var(--ink);border-radius:6px;border:1px solid #888093;padding:10px 6px;background:#fff;max-width:100%;width:28rem;margin:8px 0}
 input{width:100%;margin:7px 0;accent-color:var(--accent);height:32px}
 select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 dl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:21px 0;border-block:1px solid var(--line);padding:18px 0}
-dt{font-size:.9rem;color:var(--muted)}dd{font-size:clamp(1.5rem,4vw,2rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+dt{font-size:.9rem;color:var(--muted)}dd{font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 #gain,#status,#place{color:var(--accent)}
 .result{background:var(--pale);border-left:4px solid var(--accent);padding:15px 18px}
 .result h2{margin:0 0 4px}.result p{max-width:none}
@@ -28,19 +28,57 @@ figure{margin:20px 0 10px}
 .bar{display:block;position:relative;background:var(--accent);min-height:2px}
 .bar[data-direction=slower]{background:var(--ink)}.bar[data-direction=equal]{background:#787284}.chosen{outline:2px solid #8d50ff;outline-offset:2px}
 .ruler{display:flex;justify-content:space-between;gap:12px;font-size:.8rem;color:var(--muted)}
-.ruler b{color:var(--accent)}.rank{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rank{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #pair{font-variant-numeric:tabular-nums}details{border-top:1px solid var(--line);margin:22px 0 0;padding-top:16px}
 summary{cursor:pointer}details p{margin-top:12px}footer{border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
 @media(max-width:520px){dl{grid-template-columns:1fr;gap:4px}dl div{display:flex;align-items:baseline;justify-content:space-between;gap:8px}dd{font-size:1.32rem}select{font-size:.99rem}.track{height:114px}}
+h1,h2,label,summary,select,dd{font-weight:400}
+header span:first-child,.ruler span:first-child{color:var(--accent)}
+.clock{display:flex;align-items:center;gap:.7rem;width:fit-content;cursor:pointer;margin:1rem 0;padding:.7rem 1rem;background:var(--pale);border-radius:6px}
+#startup{width:1.2rem;height:1.2rem;flex:none;margin:0}
+.splits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin-bottom:1.1rem}
+.split{border:1px solid var(--line);padding:1rem;border-radius:.5rem}
+.split h2{margin:0 0 12px;font-size:1.02rem;letter-spacing:0}
+.lane{display:grid;grid-template-columns:1rem 1fr 3.2rem;align-items:center;gap:.5rem;margin:.45rem 0;font-variant-numeric:tabular-nums}
+.lane span:last-child{text-align:right}
+.rail{height:.8rem;background:#efedf4;border-radius:2px}
+.rail i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.split:last-child i{background:var(--accent)}
+.wait{margin-top:.8rem;font-size:1.18rem;font-variant-numeric:tabular-nums}
+#verdict{color:var(--accent);font-size:1.23rem;letter-spacing:-.02em}
+#clock-note{margin-top:.25rem}
+#simulation{border-top:1px solid var(--line);padding-top:1.25rem}
 </style>
 </head>
 <body>
 <main>
-<header><strong>Engineering Factory</strong><span>Statistics · Offline simulation</span></header>
-<h1>Would you change the schedule?</h1>
-<p>Keep the same tests and machines. Change just the order of work. A positive gain means a faster build. Pick a different assumption and see whether the recommendation survives.</p>
-<noscript><p>The example needs JavaScript to recalculate the numbers. The first scenario saved 8.07% at the median. With accurate estimates the same idea lost 5.08%.</p></noscript>
-<label for="case">What do the time estimates include?</label>
+<header><span>Engineering Factory</span><span>Statistics · Offline simulation</span></header>
+<h1>Would moving one test save time?</h1>
+<p>Two machines start together. A runs one 10-second test. B runs five 2-second tests. The team waits for the last machine. Each test takes one second to start. Does the timer count it?</p>
+<noscript><p>When startup is extra, moving one short test from B to A cuts the wait from 15 to 14 seconds. When the times include startup, the same move increases the wait from 10 to 12 seconds. Enable JavaScript for the interactive comparisons.</p></noscript>
+<label class="clock"><input type="checkbox" id="startup">The 10 s and 2 s already include startup</label>
+<div class="splits">
+<section class="split">
+<h2>Original split</h2>
+<div class="lane"><span>A</span><div class="rail" aria-hidden="true"><i id="oldABar"></i></div><span id="oldA"></span></div>
+<div class="lane"><span>B</span><div class="rail" aria-hidden="true"><i id="oldBBar"></i></div><span id="oldB"></span></div>
+<p class="wait" id="oldWait"></p>
+</section>
+<section class="split">
+<h2>Move one short test from B to A</h2>
+<div class="lane"><span>A</span><div class="rail" aria-hidden="true"><i id="newABar"></i></div><span id="newA"></span></div>
+<div class="lane"><span>B</span><div class="rail" aria-hidden="true"><i id="newBBar"></i></div><span id="newB"></span></div>
+<p class="wait" id="newWait"></p>
+</section>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<p id="verdict"></p>
+<p id="clock-note"></p>
+</div>
+<h2 id="simulation">Would the idea hold up on 40 builds?</h2>
+<p>The six tests above are a puzzle. In this separate simulation, a new rule allows 3.626 extra seconds per test when dividing the work. It changes the plan. Every test still runs once.</p>
+<p>Compare the new rule with the current one on the same 40 simulated builds. Choose a timing assumption below. A positive gain means less time waiting.</p>
+<label for="case">Which timing assumption should we test?</label>
 <select id="case">
 <option value="primary">1. Setup is missing</option>
 <option value="perfect_estimates">2. Setup is included</option>
@@ -50,20 +88,20 @@ summary{cursor:pointer}details p{margin-top:12px}footer{border-top:1px solid var
 <dl>
 <div><dt>Median gain</dt><dd id="gain"></dd></div>
 <div><dt>Faster builds</dt><dd id="wins"></dd></div>
-<div><dt>Worst gain</dt><dd id="worst"></dd></div>
+<div><dt>Worst result</dt><dd id="worst"></dd></div>
 </dl>
 <section class="result" aria-live="polite" aria-atomic="true">
 <h2 id="status"></h2>
 <p id="reason"></p>
 </section>
-<h2>Read the forty paired results</h2>
+<h2>Did any build take longer?</h2>
 <p>Each bar compares the two schedules on the same build. The worst result is on the left. The middle line is zero. Choose a position to see the actual times.</p>
 <figure aria-hidden="true">
-<div class="ruler"><b>Faster</b><span>+20%</span></div>
+<div class="ruler"><span>Faster</span><span>+20%</span></div>
 <div class="track"><i class="bar" id="bar0"></i><i class="bar" id="bar1"></i><i class="bar" id="bar2"></i><i class="bar" id="bar3"></i><i class="bar" id="bar4"></i><i class="bar" id="bar5"></i><i class="bar" id="bar6"></i><i class="bar" id="bar7"></i><i class="bar" id="bar8"></i><i class="bar" id="bar9"></i><i class="bar" id="bar10"></i><i class="bar" id="bar11"></i><i class="bar" id="bar12"></i><i class="bar" id="bar13"></i><i class="bar" id="bar14"></i><i class="bar" id="bar15"></i><i class="bar" id="bar16"></i><i class="bar" id="bar17"></i><i class="bar" id="bar18"></i><i class="bar" id="bar19"></i><i class="bar" id="bar20"></i><i class="bar" id="bar21"></i><i class="bar" id="bar22"></i><i class="bar" id="bar23"></i><i class="bar" id="bar24"></i><i class="bar" id="bar25"></i><i class="bar" id="bar26"></i><i class="bar" id="bar27"></i><i class="bar" id="bar28"></i><i class="bar" id="bar29"></i><i class="bar" id="bar30"></i><i class="bar" id="bar31"></i><i class="bar" id="bar32"></i><i class="bar" id="bar33"></i><i class="bar" id="bar34"></i><i class="bar" id="bar35"></i><i class="bar" id="bar36"></i><i class="bar" id="bar37"></i><i class="bar" id="bar38"></i><i class="bar" id="bar39"></i></div>
-<div class="ruler"><strong>Slower</strong><span>−20%</span></div>
+<div class="ruler"><span>Slower</span><span>−20%</span></div>
 </figure>
-<div class="rank"><label for="rank">Sorted position</label><strong id="place"></strong></div>
+<div class="rank"><label for="rank">Sorted position</label><span id="place"></span></div>
 <input type="range" min="1" max="40" step="1" value="20" id="rank">
 <p id="pair" aria-live="polite"></p>
 <details open><summary>How is the median calculated?</summary>
@@ -74,7 +112,7 @@ summary{cursor:pointer}details p{margin-top:12px}footer{border-top:1px solid var
 <p id="interval"></p>
 <p>This sign-based confidence interval has 96.15% coverage for independent, identically distributed, continuous gains. Over repeated samples under these assumptions, about 96 in 100 such intervals contain the population median. A different workload can change the answer.</p>
 </details>
-<details><summary>Why can a positive median still fail?</summary>
+<details><summary>Did anyone wait too long?</summary>
 <p>Require a median gain of at least 3%, less total time, no increase in the 90th percentile (p90) and no single slowdown above 10%. For p90, sort each schedule’s times separately and take the 36th of 40.</p>
 <p id="tail"></p>
 <p>Choose the third scenario. Find the worst build, then decide which limit would matter most for your team.</p>
@@ -92,6 +130,30 @@ const asPct = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 const elapsed = ms => (ms / 1000).toFixed(3) + " s";
 const sum = a => a.reduce((total, value) => total + value, 0);
 const p90 = a => [...a].sort((a, b) => a - b)[Math.ceil(0.9 * a.length) - 1];
+
+// Six-test teaching example. This switch is independent of the recorded builds.
+function compareClocks() {
+  const included = get("startup").checked;
+  const extra = included ? 0 : 1;
+  const long = 10 + extra;
+  const short = 2 + extra;
+  function display(name, a, b) {
+    for (const [machine, seconds] of [["A", a], ["B", b]]) {
+      show(name + machine, seconds + " s");
+      get(name + machine + "Bar").style.width = (100 * seconds / 15) + "%";
+    }
+    const wait = Math.max(a, b);
+    show(name + "Wait", "Team waits " + wait + " s");
+    return wait;
+  }
+  const before = display("old", long, 5 * short);
+  const after = display("new", long + short, 4 * short);
+  show("verdict", before + " s → " + after + " s. " +
+    (after < before ? "The move saves one second." : "The move costs two seconds."));
+  show("clock-note", included
+    ? "Both machines already finish in 10 seconds. Moving a test gives A two more seconds of work."
+    : "A starts one test. B starts five. With startup added, B takes 15 seconds. Move one short test and A finishes last at 14 seconds.");
+}
 
 function analyze(key) {
   const [old, current] = data[key];
@@ -125,9 +187,9 @@ function refresh() {
   const key = get("case").value;
   const { rows, median, issues, old90, new90 } = analyze(key);
   show("scenario", {
-    primary: "The original estimates omit setup. The new schedule adds time to cover it.",
-    perfect_estimates: "Estimates now equal actual durations. Adding setup counts it twice.",
-    extra_jitter: "Durations vary by up to 40% more or less. The same plan has to absorb more surprises.",
+    primary: "The estimates leave out startup. Allowing for it helps divide the work more evenly.",
+    perfect_estimates: "The estimates are exact. The new rule counts startup twice when it assigns tests.",
+    extra_jitter: "Test times vary by up to 40% in either direction. Check the worst result as well as the middle.",
   }[key]);
   show("gain", asPct(median));
   show("wins", rows.filter(r => r.gain > 0).length + " of 40");
@@ -149,6 +211,8 @@ function refresh() {
   });
   inspect();
 }
+get("startup").addEventListener("change", compareClocks);
+compareClocks();
 get("case").addEventListener("change", refresh);
 get("rank").addEventListener("input", inspect);
 refresh();

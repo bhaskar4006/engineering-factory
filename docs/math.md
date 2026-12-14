@@ -2,33 +2,39 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Use the question to choose the method. You can use every idea on this page without an AI tool.
+“Can the team finish sooner and still run every test?”
 
-| Your question | Mathematical idea | Try it |
+Give AI that goal and it can suggest a new way to divide the work. Now you have two jobs. Give it room to find a good idea. Make it hard for a bad idea to look good.
+
+[How many ideas?](#how-many-ideas-are-enough) · [Which machine finishes last?](#which-machine-finishes-last) · [Did it help?](#did-the-team-really-save-time) · [What could go wrong?](#why-did-the-same-change-make-builds-slower) · [What must stay true?](#what-must-stay-true-on-a-retry) · [Who decides?](#who-should-review-the-change)
+
+<a name="when-to-stop-looking"></a>
+
+## How many ideas are enough?
+
+Suppose AI has tried ten ways to run your tests. The last three made no difference. Has it found the best one?
+
+Three ties tell you what just happened. They cannot tell you what idea eleven will do. Statistical convergence means an estimate approaches a target as data accumulates. No universal number of trials guarantees it. First decide which question you mean.
+
+| Question | What to count | How to decide |
 |---|---|---|
-| Can a second request break a promise? | Idempotence, invariants and finite-state model checking | [Checkout walkthrough](contracts.md) |
-| When should the search narrow? | Optimal stopping and the exploration–exploitation trade-off | [Try the hiring puzzle](iterations.md#compare-with-the-secretary-problem) |
-| Does this change really help? | Paired comparisons, order statistics and confidence intervals | [Compare three assumptions](../examples/iterations/sensitivity.html) |
-| Where could a typical result mislead us? | Percentiles and sensitivity analysis | [Examine the worst case](#why-a-better-median-can-lose) |
-| Who should review the change? | Ordinal risk ratings and decision rules | [Check the policy](review.md) |
+| Could a different design work better? | Distinct approaches | Set a time or cost budget. Explore different approaches, then improve the strongest ones. |
+| Can we trust this result? | Repeated measurements on comparable inputs | Decide what improvement would matter. Check the uncertainty and test the finalist on fresh inputs. |
 
-Opening an HTML example on GitHub? Choose Download raw file and open the saved HTML file in your browser. The examples run offline. You can also follow the calculations below on this page.
+Ten runs of the same design tell you about timing variation. They still count as one design.
 
-## What a retry must preserve
+### Where does the 37% rule come from?
 
-Let `x` be the complete order, including which coupons have been used. Let `f` apply this coupon to this order. Idempotence means `f(f(x)) = f(x)`. Applying it a second time has the same effect as applying it once.
+Imagine interviewing 100 people for one job. You know the total. They arrive in random order, you can rank the ones you have met, and there are no ties. You must decide on the spot. You want the best person in the entire group.
 
-Try a valid \$5 coupon on a \$30 order. After one request you want \$25. After two you still want \$25. An operation that rejects every coupon is idempotent too. The separate success example rules it out.
+Hire the first person and you have no comparison. Wait for the last and you have passed up 99 chances. A better strategy is to interview the first 37 without hiring, remember the strongest, then hire the first person who beats that standard.
 
-An invariant is a condition that must hold initially and after each step. Here it is `0 ≤ uses ≤ 1` for the same coupon and order. An atomic update makes the check and write indivisible. A race condition can appear when two requests read before either writes. A failing sequence is a counterexample.
+This is the classic secretary problem, an example of optimal stopping. As the pool grows, the best fraction to observe converges to `1/e ≈ 36.8%`. Here `e ≈ 2.718`. It says nothing about how many attempts an AI needs to find the best design.
 
-Formal verification checks a stated property against a precise representation. The [checkout model](contracts.md) uses finite-state model checking. All nine reachable states in the corrected model satisfy the rule. Six possible orders of the read and update steps come from choosing which two of four turns belong to request A, or `4! / (2! × 2!) = 6`. They need not be equally likely in production. Test the database operation separately.
+<details>
+<summary>Why 1/e? See the probability and the curve.</summary>
 
-## When to stop looking
-
-Imagine interviewing ten candidates. You can compare those you have seen, but a person you pass over is gone. In the secretary problem the number of people is known, the order is uniformly random and there are no ties. The aim is to maximize the probability of choosing the best person.
-
-Observe the first `r` out of `N`. Take the first later candidate who beats everyone seen so far. For `0 < r < N` the success probability is
+Observe the first `r` out of `N`. Take the first later candidate who beats everyone seen so far. For `0 < r < N` the chance of picking the best is
 
 ```math
 P_N(r)=\frac{r}{N}\sum_{k=r}^{N-1}\frac{1}{k}.
@@ -36,11 +42,17 @@ P_N(r)=\frac{r}{N}\sum_{k=r}^{N-1}\frac{1}{k}.
 
 The best candidate is equally likely to appear in each position. If the best arrives in position `k + 1`, you are still free to choose them exactly when the strongest of the first `k` appeared in the observation group. That happens with probability `r/k`. Add the possibilities to get the formula.
 
-For a large pool, let `x = r/N`. The probability approaches `−x ln(x)`, where `ln` is the natural logarithm. Its derivative `−ln(x) − 1` is zero at `x = 1/e`. The curve peaks there. This is optimal stopping. The best observation fraction converges to about 36.8% as the pool grows.
+For a large pool, let `x = r/N`. The probability approaches `−x ln(x)`, where `ln` is the natural logarithm. Its derivative `−ln(x) − 1` is zero at `x = 1/e`. The curve peaks there. Even the best strategy can miss the best person.
 
-![Success probability peaks after observing 368 of 1,000 candidates under the hiring assumptions.](images/when-to-choose.png)
+![The probability of choosing the best person peaks after observing 368 of 1,000 candidates under the hiring assumptions.](images/when-to-choose.png)
 
-Software experiments can revisit early ideas. Feedback changes which option comes next. The Factory borrows the fraction as a heuristic. For a chosen budget `B` it initially explores broadly for `ceil(0.37 × B)` distinct options. The ceiling rounds upward. This changes how the search spends time, without proving which solution is best.
+</details>
+
+### What can a software team borrow?
+
+You can return to an early idea. Each result can inspire the next. The useful question is how to split a fixed budget between exploring different options and improving promising ones. This is the exploration–exploitation trade-off.
+
+The [Factory experiment planner](iterations.md) rounds `0.37 × budget` up to a whole number to set a minimum for broad exploration. With 40 slots, try 15 different approaches first. Spend the other 25 on refinements. Keep an early winner if it still wins.
 
 | Budget or pool size | Exact hiring cutoff | Software exploration minimum | Left for refinement |
 |---:|---:|---:|---:|
@@ -49,55 +61,131 @@ Software experiments can revisit early ideas. Feedback changes which option come
 | 37 | 13 | 14 | 23 |
 | 40 | 15 | 15 | 25 |
 
-For cheap experiments, [choose a full search](iterations.md#try-37-distinct-schedules) of 32 or 37 when justified. Count a retry as another measurement of the original idea. If a cost or safety limit interrupts a full search, mark it incomplete. A typo can go straight to its normal checks.
+In the [recorded search](../examples/iterations/ci/rounds.csv), the first qualifying improvement after 15 was trial 16. Continuing found a better one at 18. The next 22 never beat it. That is what happened in this search. A different problem can improve much later.
 
-## How to check a speedup
+For cheap experiments you can [budget 32 or 37 distinct options](iterations.md#try-37-distinct-schedules). If a cost or safety limit interrupts a planned full search, report it as incomplete. For a routine fix, start with a failing test and skip the search.
 
-Try the [offline statistics exercise](../examples/iterations/sensitivity.html). Start with setup missing. Move the slider to the lowest result. Switch to accurate estimates. Now try more variable timing. Decide whether the same schedule deserves a trial.
+## Which machine finishes last?
 
-A baseline is the current way of doing things. A holdout is a group of cases reserved until you have chosen the candidate. A paired comparison evaluates both on the same input. This controls for differences between easy and difficult builds.
+Try a six-test puzzle. Two machines start together. Each runs one test at a time. Machine A gets one 10-second test. Machine B gets five 2-second tests. Both appear to have 10 seconds of work.
 
-1. Compute `100 × (old time − new time) / old time` for each build. In the first [saved pair](../examples/iterations/ci/results.json), 57,964 ms became 54,867 ms. The build took 5.34% less time. This measures elapsed time. Measuring how many such builds fit in an hour would give a different percentage.
-2. Sort all 40 percentage gains, worst first. A sorted value at a given position is an order statistic. The two central values are 7.916% and 8.229%. Their average using unrounded values gives the median gain of 8.07%.
-3. Add all the durations instead and the aggregate time saving is 8.39%. Longer builds carry more weight in that calculation. Choose the metric before the experiment.
-4. Check the slow end separately. The 90th percentile (p90) by the nearest-rank method uses the 36th of 40 sorted times for each schedule. In this run it fell from 76.005 to 71.147 seconds. The 95th percentile (p95) would use position 38.
+Now suppose each test takes one extra second to start. A pays that cost once. B pays it five times. The team waits for both machines, so the later finish decides how long the build takes.
 
-### How much precision do the numbers support?
+| Where the tests run | Machine A | Machine B | Team waits |
+|---|---:|---:|---:|
+| Original split | 10 + 1 = 11 s | 5 × 3 = 15 s | 15 s |
+| Move one short test from B to A | 11 + 3 = 14 s | 4 × 3 = 12 s | 14 s |
 
-The 14th and 27th sorted gains give 5.96% to 9.94%. This is a sign-based confidence interval for the population median. If the gains are independent, identically distributed and continuous, the count below the true median follows a binomial distribution with 40 trials and probability 1/2.
+Same six tests. Same two machines. Moving a test saves one second. In scheduling, the time until all the work finishes is called the makespan. Here it is `max(A, B)`.
 
-The interval covers the median when 14 through 26 observations fall below it. Its exact coverage is
+What if the clock already includes startup in those 10 and 2 seconds?
+
+| Where the tests run | Machine A | Machine B | Team waits |
+|---|---:|---:|---:|
+| Original split | 10 s | 5 × 2 = 10 s | 10 s |
+| Move the same test | 10 + 2 = 12 s | 4 × 2 = 8 s | 12 s |
+
+The original split was already balanced. Moving a test now costs two seconds. Ask what the timer includes before changing the schedule.
+
+[Try both clocks yourself](../examples/iterations/sensitivity.html). On GitHub, choose Download raw file and open the saved HTML file in your browser. It works offline.
+
+<a name="how-to-check-a-speedup"></a>
+
+## Did the team really save time?
+
+The puzzle explains the idea. The [Factory simulation](iterations.md#experiment-1--improve-a-working-baseline) tested a scheduling rule on a larger set of builds. Here a build is one run of a group of tests.
+
+1. Decide what counts as a win. Keep every test. Aim for at least 3% less waiting time on a typical build. Set limits for slow builds too.
+2. Choose a rule using practice builds. The winner allowed an extra 3.626 seconds per test when estimating how to divide the work. That changed the plan. It added no delay to the tests.
+3. Freeze the rule. Compare it with the current rule, called the baseline, on 40 new simulated builds. Saving examples until after the choice is called holdout testing.
+4. Give both rules the same tests and machines on each build. These are paired comparisons. Neither rule gets an easier set of tests.
+
+### How much time did one build save?
+
+The [first pair](../examples/iterations/ci/results.json) took 57.964 seconds with the current rule and 54.867 with the new one.
+
+| Question | Calculation | Answer |
+|---|---|---:|
+| How much sooner did it finish? | 57.964 − 54.867 | 3.097 seconds |
+| What share of the original wait disappeared? | 100 × 3.097 ÷ 57.964 | 5.34% |
+
+Try it with round numbers. Going from 100 seconds to 90 saves 10 seconds out of 100, or 10%. Going from 10 seconds to 9 also saves 10%. The longer build gives the team more seconds back.
+
+### What happened on a typical build?
+
+Calculate the percentage saved for each pair. Sort those 40 percentages from worst to best. With an even count, the two middle results share the job of representing a typical build.
+
+| Position | Time saved |
+|---|---:|
+| 20th | 7.916% |
+| 21st | 8.229% |
+| Average of the two, using the unrounded values | 8.07% |
+
+That middle value is the median percentage saved per build. If you add up all the seconds first, you get 8.39% saved overall. Longer builds carry more weight in the total. Pick the question that matters to your team before looking at the scores.
+
+<details>
+<summary>How precise is 8.07%? Read the confidence interval.</summary>
+
+A single batch of builds gives an estimate. A different batch can give a different median. A confidence interval shows how much uncertainty the sampling method allows for.
+
+A value at a particular position in a sorted list is an order statistic. Using the 14th and 27th gains gives an interval from 5.96% to 9.94%. That would clear a target of 3% under the assumptions below. If an interval spans your target, report the uncertainty. Plan a fresh comparison before deciding.
+
+For independent, identically distributed, continuous gains, the count below the true median follows a binomial distribution with 40 trials and probability 1/2. The interval covers the median when 14 through 26 observations fall below it. Its exact coverage is
 
 ```math
 P(14\le X\le 26)=1-\frac{2}{2^{40}}\sum_{j=0}^{13}\binom{40}{j}\approx 0.9615.
 ```
 
-Across many samples under these assumptions, about 96 in 100 intervals made this way would cover the true median. The positions are whole numbers, so coverage can exceed the target of 95%. Real build times can share outages, contain ties or change over time. The calculation teaches the method. It cannot predict a different workload.
+Across many samples under these assumptions, about 96 in 100 intervals made this way would cover the true median. The positions are whole numbers, so coverage can exceed the target of 95%. Outages, ties or changes in workload can invalidate these assumptions. Repeatedly checking until a result looks significant also changes the calculation.
 
-## Why a better median can lose
+</details>
 
-A sensitivity analysis changes an assumption and asks whether the decision would change. This simulation kept the selected schedule and reused the same 40 builds. It required at least a 3% median gain, lower total time, no rise in p90 and no single slowdown above 10%.
+<a name="why-a-better-median-can-lose"></a>
 
-| Assumption | Median gain | Worst gain | Decision |
+## Why did the same change make builds slower?
+
+The new rule assumed every estimate left out startup. What happens if the timer already counts it? The simulation kept the scheduling rule fixed and replayed the same 40 builds under three timing assumptions. This is sensitivity analysis.
+
+| What did the scheduler know? | Typical build | Worst result | Decision |
 |---|---:|---:|---|
-| Setup is missing from estimates | +8.07% | +0.28% | Consider a trial alongside the current system |
-| Setup is already included | −5.08% | −14.19% | Keep the current schedule |
-| More variation in timing | +5.52% | −11.06% | Keep the current schedule |
+| Startup was missing from the estimates | 8.07% less time | 0.28% less time | Consider a trial alongside the current system |
+| Estimates already matched actual times | 5.08% more time | 14.19% more time | Keep the current rule |
+| Timing varied by up to 40% in either direction | 5.52% less time | 11.06% more time | Keep the current rule |
 
-The last row passes the median target and breaks the slowdown limit. Keep the existing default. A new evaluation on fresh, independent workloads would test replication. Repeated looks at the same holdout can lead to overfitting.
+In the second row, the new rule counted startup twice when dividing the work. That can move work away from a machine with many short tests, even when the original split was balanced. Nobody actually started a test twice.
 
-## What a score can decide
+In the third row, most builds finished sooner. Yet build 37 went from 55.727 to 61.891 seconds. That 11.06% slowdown broke the agreed 10% limit. A typical win can still leave someone waiting too long.
 
-Self-evaluation works best when an independent check controls the scoring rule. Compare named tests before and after. Gaining a passing test while losing another is still a regression.
+The simulation also required lower total time and no increase at the 90th percentile (p90). Sort each rule’s 40 times separately. The 36th time is p90 by the nearest-rank method. In the first row it fell from 76.005 to 71.147 seconds. For p95 use position 38.
 
-A risk matrix can multiply two ratings, likelihood and impact, to order a discussion. The ratings are ordinal. A score of six cannot establish twice the risk of three. Required checks, independent peer review for high-impact or unknown changes and repository rules still apply. The [review tool](review.md) routes evidence to a human.
+Keep the current default. Check what your own timer measures before trying the new rule alongside it. These three comparisons reuse the same builds. For an independent replication, use fresh workloads.
+
+<a name="what-a-retry-must-preserve"></a>
+
+## What must stay true on a retry?
+
+Speed is only useful if the software still keeps its promises. In the [checkout exercise](contracts.md), a valid \$5 coupon takes a \$30 order to \$25. A retry must leave the total at \$25.
+
+Let `x` be the order, including which coupons have been used. Let `f` apply the coupon. Idempotence means `f(f(x)) = f(x)`. Applying it twice has the same effect as applying it once. Rejecting every coupon also passes that test. That is why the first discount needs its own test.
+
+An invariant is a condition that must hold initially and after every step. Here `0 ≤ uses ≤ 1` for this coupon and order. Two requests can both read “unused” before either writes. This failing sequence is a counterexample. An atomic update makes the check and write indivisible.
+
+Formal verification checks a precise rule against a model. The Factory example uses finite-state model checking. All nine reachable states in the corrected model satisfy the invariant. The two requests can interleave their read and update steps in `4! / (2! × 2!) = 6` orders. Those orders need not be equally likely. Test the real database operation separately.
+
+<a name="what-a-score-can-decide"></a>
+
+## Who should review the change?
+
+Let AI improve its proposal. Give an independent evaluator control of the score. Check tests by name. A new passing test cannot make up for a missing required one.
+
+Use risk-based review to decide who needs to look. You can multiply likelihood and impact ratings to help prioritize a queue. These are ordinal ratings. A score of six does not mean twice the risk of three. High-impact or uncertain changes need independent review. The [review tool](review.md) shows the evidence to a person. Repository rules still apply.
 
 ## Reproduce the example
 
-The [saved measurements](../examples/iterations/ci/results.json) are simulated. The [offline page](../examples/iterations/sensitivity.html) embeds only the before-and-after times and calculates the displayed results locally. With Node.js 20 or newer, run the following from a trusted checkout to compare all three scenarios with the recorded results.
+The [recorded measurements](../examples/iterations/ci/results.json) are simulated. The search ran without AI. The [offline exercise](../examples/iterations/sensitivity.html) includes the six-test puzzle and the saved timings. With Node.js 20 or newer, run this from a trusted checkout to check both clocks and all three scenarios.
 
 ```sh
 node benchmarks/sensitivity.mjs
 ```
 
-[Return to the tutorial](tutorial.md) · [Use the pattern on a real change](pattern.md) · [Experiment design](iterations.md) · [Sources and limitations](appendix.md#mathematics-statistics-and-team-design)
+[Try the pattern on a real change](pattern.md) · [Plan a search](iterations.md) · [See sources and assumptions](appendix.md#mathematics-statistics-and-team-design)

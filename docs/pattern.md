@@ -40,9 +40,9 @@ For a second project, leave the first session open and start another. For two jo
 | Several credible designs | Choose a baseline, metric, constraints and budget. Let AI propose alternatives. Measure them using the same evaluator. | Distinct trials, reasons for rejection and one evaluation on fresh cases. |
 | Critical rule | Keep a reviewed rule and a success case outside the proposal. Check the model and the implementation independently. | Assumptions, counterexamples, limits of the result and the release revision. |
 
-For a deliberate full search over cheap options, commit to a budget such as 32 or 37 distinct trials. Explore broadly for `ceil(0.37 × budget)`, then try improvements to the strongest options. If cost or safety stops a full search early, record it as incomplete. Count retries separately. [Compare the exact cutoff and the software budget](math.md#when-to-stop-looking).
+For a deliberate full search over cheap options, commit to a budget such as 32 or 37 distinct trials. Explore broadly for `ceil(0.37 × budget)`, then try improvements to the strongest options. If cost or safety stops a full search early, record it as incomplete. Count retries separately. [Compare the exact cutoff and the software budget](math.md#how-many-ideas-are-enough).
 
-Check the measurement. Compare old and new results on the same inputs. A median can improve while one customer is worse off. Set a limit on slowdowns before testing. [Try all three examples](math.md#why-a-better-median-can-lose).
+Check the measurement. Compare old and new results on the same inputs. A median can improve while one customer is worse off. Set a limit on slowdowns before testing. [Try all three examples](math.md#why-did-the-same-change-make-builds-slower).
 
 ## 4. Review through several lenses
 

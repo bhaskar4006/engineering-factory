@@ -2,9 +2,23 @@
   <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="880" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
 </p>
 
-Give your coding assistant one goal. Let it explore alternatives, look for a test that could prove an idea wrong and show you what happened. You decide when it can edit and what ships.
+Give your coding assistant one goal. Let it propose solutions, find a test that could prove them wrong and improve the strongest idea. You decide when it can edit and what ships.
 
-[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
+[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [The math](#what-if-ai-had-to-show-its-work) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
+
+## What if AI had to show its work?
+
+The [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically) lets AI revise a proposal while a separate evaluator keeps the scoring rule fixed. Choose the checks that fit your change.
+
+| Ask this first | Fundamentals | Try it in the Factory |
+|---|---|---|
+| How many ideas should AI try? | [Optimal stopping and the 37% rule](docs/math.md#how-many-ideas-are-enough) | Borrow `1/e ≈ 37%` from the secretary problem. Explore first, then refine. No fixed count guarantees convergence. |
+| Did the change really help? | [Holdout testing, paired comparisons and the median](docs/math.md#did-the-team-really-save-time) | Give both versions the same fresh cases. Measure the typical difference. |
+| When would the winner lose? | [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) | Change one assumption and check who ends up waiting longer. |
+| What must never break? | [Invariants, idempotence and formal verification](docs/math.md#what-must-stay-true-on-a-retry) | Check every reachable state of a small model for a double discount. Test the real code too. |
+| Where does a person need to step in? | [Risk-based review](docs/math.md#who-should-review-the-change) | Bring an independent reviewer into high-impact or uncertain changes. |
+
+[Try the six-test puzzle](docs/math.md#which-machine-finishes-last) · [Run a search](docs/iterations.md) · [Use the pattern without the tools](docs/pattern.md)
 
 ## Choose your setup
 

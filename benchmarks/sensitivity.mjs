@@ -35,12 +35,36 @@ const sec = n => (n / 1000).toFixed(3) + " s";
 assert.equal(value("gain"), "+8.07%");
 assert.equal(value("place"), "20 of 40");
 
+// Changing the puzzle clock must not change the independent simulation.
+assert.ok(html.includes('type="checkbox" id="startup"'));
+const checkSplit = (name, a, b) => {
+  for (const [machine, seconds] of [["A", a], ["B", b]]) {
+    assert.equal(value(name + machine), seconds + " s");
+    assert.equal(get(name + machine + "Bar").style.width, (100 * seconds / 15) + "%");
+  }
+  assert.equal(value(name + "Wait"), "Team waits " + Math.max(a, b) + " s");
+};
+checkSplit("old", 11, 15);
+checkSplit("new", 14, 12);
+for (const included of [true, false]) {
+  get("startup").checked = included;
+  get("startup").events.change();
+  checkSplit("old", included ? 10 : 11, included ? 10 : 15);
+  checkSplit("new", included ? 12 : 14, included ? 8 : 12);
+  assert.ok(value("verdict").includes(included ? "costs two seconds" : "saves one second"));
+  assert.ok(value("clock-note").includes(included ? "10 seconds" : "15 seconds"));
+  assert.equal(value("gain"), "+8.07%");
+  assert.equal(value("place"), "20 of 40");
+}
+
 for (const key of ["primary", "perfect_estimates", "extra_jitter", "primary"]) {
   assert.ok(html.includes('value="' + key + '"'));
   get("case").value = key;
   get("case").events.change();
   const row = record[key];
   assert.equal(row.score.builds, 40);
+  checkSplit("old", 11, 15);
+  checkSplit("new", 14, 12);
   assert.equal(value("gain"), pct(row.score.median_gain_pct));
   assert.equal(value("worst"), pct(row.score.worst_gain_pct));
   assert.equal(value("wins"), row.score.wins + " of 40");
@@ -63,4 +87,4 @@ for (const key of ["primary", "perfect_estimates", "extra_jitter", "primary"]) {
     assert.equal(order.filter((_, k) => get("bar" + k).className.includes("chosen")).length, 1);
   }
 }
-console.log("Three scenarios, all 120 pairs and return to the first scenario passed.");
+console.log("Both clocks, three scenarios, all 120 pairs and return to the first scenario passed.");

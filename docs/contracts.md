@@ -6,7 +6,7 @@ A safety property says which situations are forbidden. An invariant is a rule th
 
 Use it for a consequential retry, competing updates, inventory conservation or an irreversible transition. A copy edit or routine layout change can stay with its usual tests.
 
-A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-a-retry-must-preserve). The checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
+A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-must-stay-true-on-a-retry). The checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
 
 ## See the problem in a minute
 

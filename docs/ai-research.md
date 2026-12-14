@@ -18,7 +18,7 @@ Use [the project coordinator](day-one.md) when you want two independent investig
 | Use feedback once | Show only the training results. Ask for a revised proposal that addresses the worst case. |
 | Check on a holdout | Score the selected proposal once on fresh inputs. Record a failed check even if the average improves. |
 
-Try the [statistics exercise](math.md#how-to-check-a-speedup). Then [choose a budget](iterations.md) for your own problem. A request for 37 options can produce a plan. Only distinct measured options count as completed trials.
+[Try the six-test puzzle](math.md#which-machine-finishes-last) and [measure how much time the change saved](math.md#did-the-team-really-save-time). Then [choose a budget](iterations.md) for your own problem. A request for 37 options can produce a plan. Only distinct measured options count as completed trials.
 
 ## Try it on a Java service
 

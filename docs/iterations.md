@@ -2,9 +2,11 @@
 
 Pick the budget before the search. For a routine fix, start with a failing test. For a choice between designs, decide how many genuinely different options are worth the time. Reserve fresh cases for the winner.
 
-The secretary problem asks how to hire the best candidate in a random sequence when every decision is final. A classic strategy uses roughly the first 37% to learn what good looks like, then chooses the first person better than everyone seen so far. Engineering Factory rounds that fraction of the planned options up to set a minimum for exploration. Software lets you keep an early winner. The rule is a starting point, with no guarantee of an optimal result.
+How many tries before a search settles down? No single number guarantees convergence. Ten different ideas explore ten possibilities. Ten timings of one idea tell you how much the measurement varies.
 
-This is the difference between optimal stopping in the hiring puzzle and the exploration–exploitation trade-off in a search you can revisit. [See the exact probabilities](math.md#when-to-stop-looking). A software budget of 37 is a deliberate choice. No theorem requires that number of attempts.
+Imagine interviewing a known number of people in random order. You can rank them without ties, and each decision is final. In a large group, observe about 37% to learn what good looks like. Then choose the first person who beats everyone so far. This is optimal stopping in the classic secretary problem.
+
+Software lets you keep an early winner. The Factory borrows the fraction to balance exploration and refinement. It rounds 37% of your planned options up to set a minimum for exploration. [See what converges to 1/e](math.md#how-many-ideas-are-enough). You decide whether 37 attempts are worth the cost.
 
 ## Plan an experiment in any project
 
@@ -65,8 +67,8 @@ The offline search explores broadly for 14 trials, then uses feedback to concent
 |---|---|
 | Trial 1 reduced median time by 6.54%, but one build took 10.12% longer. | The agreed slowdown limit was 10%. The runner rejected it. |
 | Trial 15 set a new record after the initial 14. Trial 16 beat it. | Trial 16 stayed ahead for the rest of the search. |
-| On 40 fresh simulated builds, the chosen schedule reduced median time by 8.07%. | The time estimates in this example omitted setup work. |
-| With accurate estimates, it increased median time by 5.08%. | Adding setup twice hurt. Keep the existing pipeline and test any proposed change alongside it first. |
+| On 40 fresh simulated builds, the median percentage of time saved per build was 8.07%. | The time estimates in this example omitted setup work. |
+| With accurate estimates, builds took 5.08% longer at the median. | The rule counted startup twice when dividing the tests. Keep the existing pipeline and test any proposed change alongside it first. |
 
 This is an algorithmic search over simulated test assignments. It uses no model calls. The 40-trial report below reuses the same simulated builds, so it provides a different search path on the same problem. [Explore a goal with AI](ai-research.md) for work outside this example.
 
@@ -137,7 +139,7 @@ The [first scheduling benchmark](experiments.md) had selected `refine`, which ba
 
 The first proposal adds the observed median estimation error. It delivers a 6.54% median reduction but slows one build by 10.12%, so the evaluator discards it. Each subsequent round estimates the utility of untried proposals from up to three nearby observed policies. Distance rewards exploration in rounds 1–15, then receives less weight. Scores reward median and aggregate improvement and penalize tail regressions. Proposals vary startup cost, adjustment for unusually long tests and the assignment algorithm. The `moves` variant can move a single check between workers after pair exchanges. Identical assignments are skipped without counting as trials.
 
-A retained policy must cut median modeled time by at least 3%, lower total time, avoid a higher p90, avoid any slowdown over 10%, and improve on the best qualifying median. Lower total elapsed time breaks ties. The 3% target reflects an incremental change to a previously optimized baseline. It differs from the original benchmark’s 10% default.
+A retained policy must save at least 3% of modeled time at the median across paired builds, lower total time, avoid a higher p90, avoid any slowdown over 10%, and improve on the best qualifying median. Lower total elapsed time breaks ties. The 3% target reflects an incremental change to a previously optimized baseline. It differs from the original benchmark’s 10% default.
 
 | Round | Training median reduction | What changed |
 | --- | ---: | --- |
@@ -165,7 +167,7 @@ The initial SHA-256 commitment covered the selected policy, trial history, accep
 | Replace estimates with actual durations | −5.08% | The correction double-counts startup. Reject. |
 | Add independent timing jitter of up to 40% | +5.52% | The worst build slowed by 11.06%. Reject. |
 
-Try the [sensitivity analysis](math.md#how-to-check-a-speedup). Switch the assumption, then inspect the slowest build. The median gain and the worst result answer different questions.
+Try the [six-test puzzle](math.md#which-machine-finishes-last) and the [sensitivity analysis](math.md#why-did-the-same-change-make-builds-slower). Check whether the timer includes startup, then inspect the biggest slowdown. The median gain and the worst result answer different questions.
 
 The last three checks diagnose fragility. They reuse the first final window. They provide no independent replications. The recorded median intervals use the [lab’s sign-based calculation](lab.md), subject to the same assumptions.
 

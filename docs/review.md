@@ -20,7 +20,7 @@ If a peer is already required, go directly to that person. Skip this tool for ro
 
 Start with [the same goal and test](pattern.md). Compare the actual names of passing cases, including behavior that already worked. Check the size of the change and the people it can affect. A wording correction and a change in money movement can both fit on one line.
 
-A team can use [ordinal risk ratings](math.md#what-a-score-can-decide) to prioritize a queue. The screen uses explicit rules. A failed required check stops the change. Money, permissions, shared state, uncertain impact or a costly rollback deserve independent review. A tightly scoped, reversible change with complete evidence may be eligible for the human author under team policy. Preserve all required approvals.
+A team can use [ordinal risk ratings](math.md#who-should-review-the-change) to prioritize a queue. The screen uses explicit rules. A failed required check stops the change. Money, permissions, shared state, uncertain impact or a costly rollback deserve independent review. A tightly scoped, reversible change with complete evidence may be eligible for the human author under team policy. Preserve all required approvals.
 
 ## Rehearse on the greeter
 
