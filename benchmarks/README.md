@@ -4,7 +4,7 @@ Two independent checks can run together. Whether that gives a developer their ti
 
 On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pairs**. The median reduction within a pair was **25.5%**. Eight runs slowed down. The [repeat run](local-checks-repeat.csv) with stronger acceptance checks reduced time by a median **23.9%**, with 30 faster and ten slower pairs. Both sets of forty produced matching verification decisions and expected outcomes. The default remains one worker. Use two only if the machine has spare capacity.
 
-For the separate question of how long an agent should keep looking, [compare 1,000 searches with recall](recall/README.md) or [replay your own search](recall/README.md#replay-a-search).
+To decide how long an agent should keep looking, [compare 1,000 searches with recall](recall/README.md), [see how a shorter plan did on 2,000 fresh cases](recall/README.md#how-we-tuned-the-rule) or [replay your own search](recall/README.md#replay-a-search).
 
 ## Reproduce the analysis
 

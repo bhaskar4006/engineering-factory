@@ -61,7 +61,8 @@ The rest is a reference. Open a topic when you need it.
 <details>
 <summary>Run experiments and check results</summary>
 
-- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Measure an improvement](math.md#did-the-team-really-save-time)
+- [AI proposals](ai-research.md) · [Plan a budget in chat](portable.md#plan-an-experiment) · [Measure an improvement](math.md#did-the-team-really-save-time)
+- [Run a search](iterations.md) · [Choose when to stop](iterations.md#try-adaptive-stopping-with-recall) · [Compare 40 settings](../benchmarks/recall/README.md#how-we-tuned-the-rule)
 - [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
 - [Formal verification](contracts.md) · [Compare named tests](junit.md) · [Review rules](review.md)
 

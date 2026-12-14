@@ -20,7 +20,9 @@ Use [the project coordinator](day-one.md) when you want two independent investig
 | Use feedback once | Show only the training results. Ask for a revised proposal that addresses the worst case. |
 | Check on a holdout | Score the selected proposal once on fresh inputs. Record a failed check even if the average improves. |
 
-[Try the six-test puzzle](math.md#which-machine-finishes-last) and [measure how much time the change saved](math.md#did-the-team-really-save-time). Then [choose a budget](iterations.md) for your own problem. A request for 37 options can produce a plan. Only distinct measured options count as completed trials.
+[Try the six-test puzzle](math.md#which-machine-finishes-last) and [measure how much time the change saved](math.md#did-the-team-really-save-time). For a larger question, [give `factory-goal` or `factory-research` a budget and a stopping rule](portable.md#plan-an-experiment). Keep the best qualifying option from any round. Only distinct measured options count as completed trials.
+
+To tune the research process itself, set a savings target and a minimum acceptable quality level. Compare different budgets and waits on the same development cases. Freeze one choice before trying it on fresh cases. [See the Factory’s 40-setting experiment](../benchmarks/recall/README.md#how-we-tuned-the-rule).
 
 ## Try it on a Java service
 

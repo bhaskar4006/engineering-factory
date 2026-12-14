@@ -118,6 +118,8 @@ Which idea could fail? Switch to the Java queue example. Inspect [the handler](.
 
 Look for the setting that tells the queue to respect a list of failed records. Saving three orders in four attempts beats six. Saving two orders in three attempts breaks the goal. [Run the simulation with Java 17+](ai-research.md).
 
+For a larger decision, add `Budget 10 options. Stop after 3 misses.` to either `factory-goal` or `factory-research`. The assistant plans four broad options first and keeps earlier leaders. [Walk through the stopping rule](portable.md#plan-an-experiment). Skip the budget for an ordinary fix.
+
 ### Design
 
 How small can the change be? Give the assistant the decision and limits in your own words.
@@ -193,7 +195,8 @@ Each request selects one local file. The skill never opens a sibling report, sta
 | Question | Try it from the Factory folder | What to notice |
 |---|---|---|
 | Can a better score hide a broken case? | `python3 tools/agent.py demo --out runs/improve` | Three scripted proposals face real tests. A tie loses when a previously passing example fails. Inspect `runs/improve/trials.jsonl`. |
-| How much should we explore? | `python3 tools/iterate.py explore --budget 37` | Explore 14 different options broadly and use 23 for refinement. Retrying an idea adds a measurement. |
+| How much should we explore? | `python3 tools/iterate.py explore --budget 37` | Explore 14 different options broadly and reserve up to 23 for refinement. A retry adds a measurement. |
+| When should we stop? | `python3 tools/iterate.py demo --budget 10 --patience 3` | [Stop at trial 7](iterations.md#run-a-search-offline) and check the earlier leader on fresh builds. |
 | Does that budget actually run? | `python3 tools/iterate.py demo --budget 37` | A local algorithm compares 37 distinct schedules. This example uses simulated builds and no AI calls. |
 | Can the critical rule break? | `python3 -IB contract.py demo` | The split update fails. A guarded update satisfies the finite model and eight required examples. |
 | Does the storage example agree? | `python3 -IB examples/contracts/replay.py` | Two SQLite connections exercise all six request orders. Test your production assumptions separately. |

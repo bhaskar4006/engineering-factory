@@ -18,6 +18,8 @@ The goal command runs in the main conversation. When available it dispatches two
 
 This option uses the three [planning skills](portable.md) or the full Factory checkout.
 
+For a larger comparison, add `Budget 10 options. Stop after 3 misses.` to `/factory-goal` or `/factory-research`. [See what counts as a miss](portable.md#plan-an-experiment).
+
 ```text
 /factory-research Our order worker retries successful messages too. What test would catch a lost order?
 ```

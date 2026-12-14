@@ -22,7 +22,7 @@ Open `reports/tour/index.html` to follow sample changes through checks, review a
 | Check a reviewed system map | [catalog.py](catalog.py) · [architecture.py](architecture.py) | [Explore the map](../docs/architecture.md) |
 | Define a change across teams | [spec.py](spec.py) · [change.py](change.py) | [Requirements](../docs/spec.md) · [Compare commits](../docs/change.md) |
 | Separate concurrent projects | [worktrees.py](worktrees.py) · [herdr.py](herdr.py) | [Worktrees](../docs/worktrees.md) · [Herdr](../docs/herdr.md) |
-| Choose a research budget and compare ideas | [iterate.py](iterate.py) · [research.py](research.py) | [Experiments](../docs/iterations.md) |
+| Choose a research budget and compare ideas | [iterate.py](iterate.py) · [research.py](research.py) | [Experiments](../docs/iterations.md) · [Early stopping](../docs/iterations.md#try-adaptive-stopping-with-recall) |
 | Try a faster order for local checks | [lab.py](lab.py) | [Test scheduling](../docs/lab.md) |
 | Prepare and test a candidate | [agent.py](agent.py) · [parallel.py](parallel.py) | [Implementation loop](../docs/agent.md) · [Parallel work](../docs/parallel.md) |
 | Compare test results and route reviews | [junit.py](junit.py) · [review.py](review.py) | [Named tests](../docs/junit.md) · [Review policy](../docs/review.md) |

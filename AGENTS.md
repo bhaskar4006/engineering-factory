@@ -15,6 +15,8 @@ In Codex, `$factory-goal GOAL` explicitly requests the coordinator in the main s
 
 Research, planning and report assessment stay read-only. A report is a snapshot. A clear implementation request lets the coordinator alone make a small reversible change and run permitted local project tests. Respect the user’s scope, host permissions and existing work. No self-review, hooks, timers, remote actions, approvals, merges or deployments. Report evidence and any remaining decision in this session.
 
+For an explicit experiment budget in `factory-goal` or `factory-research`, follow the selected skill’s [planning rules](docs/portable.md#plan-an-experiment). Keep the best qualifying result. A budget grants no extra execution or delegation.
+
 ## Seven standalone Codex skills
 
 The rules below apply only to these standalone skills. Invoke exactly one only when the person explicitly selects it. Never chain skills, delegate work, trigger self-review, start a hook, set up a schedule or run another model from them. Keep periodic retrospectives manual and separate from implementation.

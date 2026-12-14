@@ -49,7 +49,14 @@ python3 tools/iterate.py train reports/trial --budget 10
 
 This measures different ways to schedule the same checks on simulated builds. Use a new folder for each run. Choose a budget from 2 to 40. The runner gives more weight to exploring new assignments for the first four of ten trials. It then focuses on promising choices. A swap of equivalent worker labels leaves the same groups, so it counts only once. The runner records the rule, history and selected policy before final testing.
 
-Want to spend fewer trials? Add `--stop-on-record` before starting. Only a new qualifying record after the minimum can stop the search early. Otherwise it uses the full budget. For the ten-trial simulation, round 4 qualifies, then round 9 improves on it. The early stop saves one trial. The [Python builder](agent.md) has its own limit of one to three patch attempts.
+By default the runner uses the full budget. To stop early, choose one flag before starting. Both keep the best qualifying result from any round.
+
+| Rule | When it stops | What the ten-trial demo does |
+|---|---|---|
+| `--stop-on-record` | At the first new qualifying leader after broad exploration | Trial 4 qualifies. Trial 9 beats it, so stop and keep 9. |
+| `--patience 3` | After three consecutive distinct trials fail to beat a qualifying leader after exploration | Trials 5, 6 and 7 miss. Stop at 7 and keep 4. The search never sees 9. |
+
+With no qualifying leader, both keep searching up to the cap. The [Python builder](agent.md) has its own limit of one to three patch attempts.
 
 Run `python3 tools/iterate.py demo --budget 10` for the full simulation, including fresh checks. For real build history, use [separate windows](#reproduce-with-private-ci-data). No command here changes your pipeline.
 
@@ -112,20 +119,36 @@ Run `python3 -m benchmarks.exploration` from the project root. The [script](../b
 
 ### Try adaptive stopping with recall
 
-In [1,000 new paired simulations](../benchmarks/recall/README.md), waiting for eight trials without a new qualifying leader after the first 15 cut search effort by 32.7% on average. The existing first-record option saved 39.2%. Neither had a clear advantage in validation benefit over the full search. The new rule is an experiment. The Python defaults stay the same.
+Recall means you can return to an earlier idea. Patience sets how long to keep looking for a better one. Decide both before you see the results.
 
-Replay the saved example locally with Node.js 20+. Change the patience setting to see which later breakthroughs you would miss.
+From the Factory root, print a plan, then try it on simulated builds. The demo writes a new local report. It uses no models or live CI.
 
 ```sh
-node benchmarks/recall/replay.cjs
-node benchmarks/recall/replay.cjs --patience 4
+python3 tools/iterate.py explore --budget 40 --patience 8
+python3 tools/iterate.py demo --budget 40 --patience 8
 ```
+
+The first 15 trials explore broadly. Trial 16 improves the result, then trial 18 improves it again. Trials 19 through 26 all miss. The search stops at 26 and keeps 18, the same choice as the full 40. The fresh test passes. The stress tests still expose slowdowns when the timing assumptions change.
+
+`--patience K` accepts a positive whole number. Start counting after the checkpoint with a qualifying leader. Each better qualifying option resets the count, even on the last permitted attempt. If K uses all the remaining slots, there is no opportunity to stop early. The saved training record includes the rule. Validation and replay check it.
+
+### Tune the rule on your own work
+
+Choose a cost target and an acceptable quality loss first. Compare settings on the same completed development histories. A recorded order can test a different stop time. When a new budget changes what the search proposes, rerun the search. Freeze one setting and check it on fresh histories.
+
+With Node.js 20+, compare several waits on the saved 40-trial history. The last column shows the first later improvement each rule would miss.
+
+```sh
+node benchmarks/recall/replay.cjs --sweep
+```
+
+We [compared 40 settings](../benchmarks/recall/README.md#how-we-tuned-the-rule) this way. On 2,000 fresh simulated searches, `--budget 10 --patience 1` averaged 5.08 trials versus 23.98 for `--budget 40 --stop-on-record`. It passed 1,936 checks versus 1,947. It saved search effort at a small observed cost in passes. A task with late breakthroughs may need a much longer wait.
 
 [Use a completed search or your own improvement history](../benchmarks/recall/README.md#replay-a-search) · [Understand the math](math.md#what-changes-when-we-can-go-back)
 
 ## What happened with our own tests?
 
-We also tried ten schedules using timings from this project's actual tests. The best training result saved only 0.26% at the median in a two-worker model. Our target was 3%. We kept the original schedule.
+We also tried ten schedules using timings from this project's actual tests. The best training result saved only 0.26% at the median in a two-worker model. Our target was 3%. Even with one miss allowed, no leader qualified. The search used all ten trials and kept the original schedule.
 
 Run `python3 -m benchmarks.replay_exploration` to [replay the measurements](../benchmarks/verification/README.md#when-ten-alternatives-fell-short). The 54 test runs were real. The split across workers was modeled. This comparison cannot establish a live build speedup.
 

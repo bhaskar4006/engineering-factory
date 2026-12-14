@@ -104,12 +104,12 @@ For parallel projects, use one session per goal. [Herdr](docs/herdr.md) is the p
 | Decision | Try it in the Factory |
 |---|---|
 | What to build | [Define a goal](docs/spec.md) and [map the packages](docs/meta-repo.md) that depend on the behavior. |
-| How long to explore | The [37% rule](docs/math.md#where-does-the-37-rule-come-from) comes from optimal stopping in the secretary problem. It inspired a budget of 15 trials for exploration and 25 for refinement in [one simulation](docs/iterations.md#why-15-of-40-appears-here). No trial count guarantees convergence. |
+| How long to explore | The secretary problem illustrates optimal stopping. Its [37% rule](docs/math.md#where-does-the-37-rule-come-from) inspired a checkpoint. Software lets us revisit earlier ideas. [Plan when to stop](docs/portable.md#plan-an-experiment) and [see how 40 settings compared](benchmarks/recall/README.md#how-we-tuned-the-rule). |
 | Which idea to keep | In the [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI revises a proposal while a separate evaluator keeps the scoring rule fixed. |
 | What could break | Use [formal verification](docs/contracts.md) to check an invariant in a model. Use [risk-based review](docs/review.md) to focus peer attention. |
 | Did the change help? | [Track the release](docs/pipeline.md) and ask `factory-monitor` to explain a saved report. [See a deployment succeed while requests exceed the latency limit](docs/tutorial.md#monitor). |
 
-When comparing performance, use [paired comparisons and holdout testing](docs/math.md#did-the-team-really-save-time). The median describes a typical result. Variance measures the spread. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) shows when a change in assumptions reverses the decision.
+When comparing performance, use [paired comparisons and holdout testing](docs/math.md#did-the-team-really-save-time). The median describes a typical result. Variance measures the spread. No trial count guarantees convergence. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) shows when a change in assumptions reverses the decision.
 
 People decide what ships. The [2027 vision](docs/why.md#the-2027-vision) is more time for discovery as AI takes on more of the work through deployment and monitoring.
 

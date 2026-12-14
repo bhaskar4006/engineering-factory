@@ -24,6 +24,7 @@ For individual modules, see the [test guide](../tests/README.md). The [tool dire
 | `python3 verify.py --claude --docker --json` | Both dependencies | Prints the combined result, including timings. Keep any saved diagnostics private. |
 | `python3 -m benchmarks.worksheet_ui` | Optional Playwright for Python and Chromium | Compares all 39 budgets to the planner, completes the sample and checks the failed retry on narrow and wide screens. |
 | `python3 -m benchmarks.replay_exploration` | No additional packages | Rebuilds the scheduling comparison from local measurements and checks both recorded commitments. |
+| `node benchmarks/recall/tune.cjs` | Node.js 20+ | Cross-checks stopping rules on 1,000 histories and boundary cases. Add `--check` to reproduce the [40 settings and 2,000 fresh comparisons](../benchmarks/recall/README.md#how-we-tuned-the-rule). |
 | `python3 tools/worktrees.py plan examples/worktrees.json --repo .` | A Git clone with local main | Resolves real paths and a base revision. Preview the [Herdr layout](herdr.md) separately before opening it. |
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.

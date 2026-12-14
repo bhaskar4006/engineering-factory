@@ -45,11 +45,11 @@ No project build or model call runs during setup. You can use the installed comm
 
 ### Upgrade without losing local changes
 
-The new research instructions differ from older copies. If a preview reports a conflict, compare against a clean installation in a temporary folder. From the trusted Factory checkout, choose the same client and options you want for your application. This example uses Claude Code and includes project proposals.
+An existing install keeps its old instructions. If a preview reports a conflict, compare against a clean installation in a temporary folder. From the trusted Factory checkout, use the same client and selection as your application. This example includes the coordinator and the three planning skills for Claude Code.
 
 ```sh
 preview=$(mktemp -d) &&
-python3 -IB skills.py "$preview" --client claude --with-build --install &&
+python3 -IB skills.py "$preview" --client claude --with-goal --install &&
 printf 'New files to compare in %s\n' "$preview"
 ```
 
@@ -82,15 +82,27 @@ Use the project’s actual test runner separately. Skill selection neither execu
 
 ## Plan an experiment
 
-By default, [`factory-research`](ai-research.md) develops and challenges one alternative to your current approach. To explore more, give it a budget of 2 to 40 distinct options. Try this in Claude Code or Kiro. In Codex, start with `$factory-research`.
+For a routine fix, skip the budget. [`factory-research`](ai-research.md) normally compares the current approach with one alternative. When several designs are worth measuring, give either `factory-goal` or `factory-research` a budget of 2 to 40 distinct options. Choose one prompt.
+
+Codex, including a coordinator-only install
 
 ```text
-/factory-research Budget 10 options. How could we cut time to the first failing test while still running every check?
+$factory-goal Plan how to finish CI sooner while running every check. Budget 10 options. Stop after 3 misses.
 ```
 
-Expect a plan for at least 4 different approaches. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate. With a Factory copy, [record the results locally](iterations.md#record-your-own-results).
+Claude Code or Kiro with the planning skills
 
-See [how the factory picks a minimum](iterations.md) for other budgets. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is inconclusive.
+```text
+/factory-research Plan how to finish CI sooner while running every check. Budget 10 options. Stop after 3 misses.
+```
+
+Use `/factory-goal` in the main Claude Code or regular Kiro session if you installed only the coordinator. Use `$factory-research` for standalone research in Codex. The budget asks for a plan. It grants no additional tool calls, agents or test runs.
+
+1. Agree on a baseline, metric, tie-break and required checks. Reserve fresh cases for the final test. In the example, the first four options explore different ideas. A proposal, a repeat timing or a retry adds no measured alternative.
+2. Keep the best option that passes the checks, even if it came first. After four, count a miss each time a distinct measured option fails to beat that leader. If trial four leads and five through seven miss, stop at seven. A new leader at seven resets the count. If nothing qualifies, use the budget and keep the baseline.
+3. Record the stop reason, trial count and retained option. Check that option on fresh cases once. A failed check rules it out. Missing evidence leaves the outcome inconclusive.
+
+Omit the stop sentence to plan for all ten. Replace it with `Stop on first record.` to stop at the first qualifying improvement after four. Choose one rule in advance. [Record results from any stack](iterations.md#record-your-own-results) or [run the scheduling demo](iterations.md#try-adaptive-stopping-with-recall).
 
 ## One light check before a shared pilot
 

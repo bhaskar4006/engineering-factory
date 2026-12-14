@@ -1,6 +1,6 @@
 # When an agent can go back, when should it stop?
 
-[The math](../../docs/math.md#what-changes-when-we-can-go-back) · [Try your own history](#replay-a-search) · [Paired results](pairs.csv) · [Reproduce the study](#reproduce-the-study)
+[The math](../../docs/math.md#what-changes-when-we-can-go-back) · [How we tuned the rule](#how-we-tuned-the-rule) · [Try your own history](#replay-a-search) · [Reproduce the study](#reproduce-the-study)
 
 Saving an idea is cheap. Finding out whether the next one is better still takes work.
 
@@ -31,11 +31,58 @@ Was the timing clever, or did a shorter search simply do well here? We swapped t
 ## What to try in practice
 
 - For a routine fix, start with a failing test. Skip the search.
-- When a new trial is expensive, use the existing [first-record option](../../docs/iterations.md#is-stopping-early-worth-it). It spent fewer trials than the hybrid here and had a similar result. An earlier winner stays available.
+- When a new trial is expensive, [choose a stopping rule](../../docs/iterations.md#try-adaptive-stopping-with-recall) before you start. The first-record option stops on an improvement. Patience stops after a stretch without one. Both remember earlier winners.
 - For unknown or costly failure modes, keep a wider search budget and require independent checks. Do not infer convergence from a quiet stretch.
 - For a new workload, replay its own history. Choose the stopping rule before looking at fresh validation data. Reserve a final check even if the search stops early.
 
-The hybrid is an offline experiment. It changes no skill, approval rule, deployment setting or live scheduler.
+Both [goal and research skills](../../docs/portable.md#plan-an-experiment) can plan either rule. The local scheduling runner applies the rule only on request. Its default is still the full budget.
+
+## How we tuned the rule
+
+We used the same workflow on the search itself. The question was whether we could spend at least 20% fewer trials than the 40-trial first-record rule. We allowed a drop of at most 2 percentage points in the pass rate and 0.20 points in average benefit. These are limits for this experiment. Set your own before looking at results.
+
+1. Explore. On the original 1,000 cases, try 15 combinations of five budgets and three rules. A cap of ten with two misses led the first round.
+2. Refine. Try 25 more settings near the cheapest one that meets the quality criteria. One miss replaced two on trial 16. The [40-setting log](tuning.csv) records each decision. Row zero is the comparison.
+3. Freeze. Keep a cap of ten. Explore four options, then stop after one miss if a candidate qualifies. Check this single choice against the original rule on 2,000 new pairs of simulated build histories.
+
+| Fresh comparison | Mean trials | Passed out of 2,000 | Mean benefit |
+|---|---:|---:|---:|
+| First new record after 15, cap 40 | 23.98 | 1,947 | 6.94% |
+| One miss after four, cap 10 | 5.08 | 1,936 | 6.92% |
+| Same ten-trial plan, use all ten | 10.00 | 1,933 | 6.86% |
+| Same total effort as one miss, exchange stop times | 5.08 | 1,934 | 6.91% |
+
+The short rule used 10,155 trials versus 47,960. It met the study limits with 78.83% fewer search trials and 11 fewer passes. This compares two complete plans. Changing the budget also changes which ideas the search proposes.
+
+Most of the saving came from a shorter plan. In 1,856 of 2,000 searches the short rule stopped at trial five, its first opportunity. Exchanging stop times between neighboring searches kept total effort identical. Adapting the timing added only 0.008 percentage points of average benefit in this comparison.
+
+The biggest risk was a change in the workload. With up to 40% extra timing noise, just 107 short-rule choices and 151 first-record choices passed. With perfect forecasts neither group passed. On [timings from real tests](../../docs/iterations.md#what-happened-with-our-own-tests), no schedule qualified and patience used the full budget. A short wait is a candidate for this simulation. Test it on your own history before adopting it.
+
+<details>
+<summary>Selection, uncertainty and reproduction</summary>
+
+The first 15 settings combine caps 6, 10, 16, 24 and 32 with full search, first record and two misses. Each cap sets its own checkpoint, rounded up from 37%. The next 25 come from nearby unused combinations of caps 2–40 and full, record or 1, 2, 3, 4, 6 or 8 misses. [The script](tune.cjs) excludes redundant rules that cannot stop early. It shares a prefix only when the checkpoint and training history match.
+
+During development, keep half of each quality allowance in reserve. Rank eligible settings by mean trials, then higher benefit, then more passes. Keep the earlier choice on exact ties. The nine-trial and ten-trial caps with one miss tied on these cases. The script checks the SHA-256 of the development log before confirmation.
+
+Each fresh pair uses training seed `101500000 + i` and validation seed `102500000 + i`, for i from 0 to 1,999. A choice sees only its training prefix. Failed validation contributes zero benefit. The [confirmation record](confirmation.json) includes the other controls and the SHA-256 of each ordered list of [trials, selected round, pass flag] triples encoded as compact JSON. Running both policies through the Python runner reproduced both fingerprints.
+
+| Short rule relative to first record | Estimate | Paired 95% interval | Required lower bound |
+|---|---:|---:|---:|
+| Fewer search trials | 78.83% | 78.49% to 79.16% | 20% |
+| Pass rate, percentage points | −0.55 | −1.30 to +0.20 | −2.00 |
+| Benefit, percentage points | −0.022 | −0.082 to +0.036 | −0.20 |
+
+Each interval uses 10,000 paired percentile bootstrap resamples with seed 104500000. Savings use the ratio of total trials. All three lower endpoints must meet the stated limits. The exchange comparison resamples adjacent pairs together. Its benefit interval was +0.001 to +0.018 points. Other controls are descriptive. The intervals measure uncertainty within this simulator. They cannot estimate agent tokens, cost or production performance.
+
+From the Factory root, use Node.js 20+. The first command is a quick cross-check. The second regenerates all 40 settings and the independent comparison and checks both saved files. To inspect each stage separately, use `--tune` or `--confirm`. These commands read local files and print to the terminal.
+
+```sh
+node benchmarks/recall/tune.cjs
+node benchmarks/recall/tune.cjs --check
+```
+
+</details>
 
 ## What a plateau can hide
 
@@ -61,16 +108,17 @@ node benchmarks/recall/replay.cjs
 node benchmarks/recall/replay.cjs --history 34 1,2,4,5,10,20,21,22,23,25,26,27,33
 ```
 
-Try a different patience value on a saved history. Substitute your own paths.
+Try several patience values on the same order with `--sweep`. The last column names the first later record you would have missed. In the saved example, waiting one miss stops at 17 and misses 18. Waiting two stops at 20 and keeps 18. That later result is visible only in hindsight.
 
 ```sh
+node benchmarks/recall/replay.cjs --sweep
 node benchmarks/recall/replay.cjs --patience 4 --lock path/to/lock.json
-node benchmarks/recall/replay.cjs --tsv path/to/results.tsv
+node benchmarks/recall/replay.cjs --sweep --tsv path/to/results.tsv
 ```
 
 Use a completed Factory lock, or a uniform tab-separated file with `status` and `val_bpb` columns. The first data row is the baseline. A later `keep` with a lower positive loss sets a record. A `discard` or `crash` costs a trial. For another metric, use `--history COUNT ROUNDS` with increasing record numbers starting at 1 or later, or `none`. Exclude the baseline. Pick 0 retains it.
 
-Replay treats the supplied history length as the planned cap. A truncated log cannot tell you what the next idea would have been. The tool reads a record of decisions and does not authenticate it or rerun tests.
+Replay treats the supplied history length as the planned cap. A truncated log cannot tell you what the next idea would have been. Use [Python replay](../../docs/iterations.md#compare-with-the-secretary-problem) to inspect a run that stopped early. Neither tool authenticates the log or reruns tests.
 
 ## Why cheap recall changes the question
 

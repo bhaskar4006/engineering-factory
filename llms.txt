@@ -13,6 +13,7 @@
 
 - [All skills and agents](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#open-the-instructions) — Eight commands with exact client definitions and roles.
 - [Project-local setup](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/portable.md) — The coordinator, three planning skills and the optional chat-only builder.
+- [Optional research budget](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/portable.md#plan-an-experiment) — Plan exploration, recall and early stopping in factory-goal or factory-research. A budget alone permits no extra runs.
 - [Multiple repositories](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/meta-repo.md) — Locate owners and affected consumers in a reviewed catalog.
 - [Follow the deployed change](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#monitor) — Select a saved delivery report and a service receipt in separate requests. The read-only skill never starts a watch or approves a release.
 - [Evidence and risk](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/review.md) — A test or a critique cannot grant release approval.

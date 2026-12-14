@@ -14,6 +14,8 @@ If the client exposes approved read-only subagents, the coordinator can delegate
 
 ## Standalone planning
 
+For a larger comparison, add `Budget 10 options. Stop after 3 misses.` to `/factory-goal` in the regular agent or to `/factory-research` with the planning skills. [See what counts as a miss](portable.md#plan-an-experiment).
+
 If you installed the three planning commands, choose the optional factory-guide agent. From a terminal you can select it directly.
 
 ```sh

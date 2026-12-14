@@ -64,7 +64,7 @@ If inspecting all 40 is free and we can recognize the best perfectly, we can sim
 
 You can return to an early idea. Each result can inspire the next. The useful question is how to split a fixed budget between exploring different options and improving promising ones. This is the exploration–exploitation trade-off.
 
-The [Factory experiment planner](iterations.md) rounds `0.37 × budget` up to a whole number to set a minimum for broad exploration. With 40 slots, try 15 different approaches first. Spend the other 25 on refinements. Keep an early winner if it still wins.
+The [Factory experiment planner](iterations.md) rounds `0.37 × budget` up to a whole number to set a minimum for broad exploration. With 40 slots, try 15 different approaches first. Up to 25 remain for refinements. Keep an early winner if it still wins.
 
 | Budget or pool size | Exact hiring cutoff | Software exploration minimum | Left for refinement |
 |---:|---:|---:|---:|
@@ -73,7 +73,9 @@ The [Factory experiment planner](iterations.md) rounds `0.37 × budget` up to a 
 | 37 | 13 | 14 | 23 |
 | 40 | 15 | 15 | 25 |
 
-In the [recorded search](../examples/iterations/ci/rounds.csv), the first qualifying improvement after 15 was trial 16. Continuing found a better one at 18. The next 22 never beat it. That is what happened in this search. A different problem can improve much later.
+The checkpoint tells us when to narrow the search. A separate stopping rule tells us when to finish. In the [recorded search](../examples/iterations/ci/rounds.csv), the first new leader after 15 was trial 16. A single miss at 17 would have ended a very short search. Trial 18 was better. With [eight misses allowed](iterations.md#try-adaptive-stopping-with-recall), the search stopped at 26 and kept 18.
+
+That waiting period is called patience. It buys a chance to discover a later improvement. A quiet stretch cannot prove convergence. To choose a wait, [compare settings on the same problems](../benchmarks/recall/README.md#how-we-tuned-the-rule), then check the chosen rule on problems the search has never seen.
 
 For cheap experiments you can [budget 32 or 37 distinct options](iterations.md#try-37-distinct-schedules). If a cost or safety limit interrupts a planned full search, report it as incomplete. For a routine fix, start with a failing test and skip the search.
 
