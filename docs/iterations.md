@@ -110,6 +110,19 @@ Run `python3 -m benchmarks.exploration` from the project root. The [script](../b
 
 </details>
 
+### Try adaptive stopping with recall
+
+In [1,000 new paired simulations](../benchmarks/recall/README.md), waiting for eight trials without a new qualifying leader after the first 15 cut search effort by 32.7% on average. The existing first-record option saved 39.2%. Neither had a clear advantage in validation benefit over the full search. The new rule is an experiment. The Python defaults stay the same.
+
+Replay the saved example locally with Node.js 20+. Change the patience setting to see which later breakthroughs you would miss.
+
+```sh
+node benchmarks/recall/replay.cjs
+node benchmarks/recall/replay.cjs --patience 4
+```
+
+[Use a completed search or your own improvement history](../benchmarks/recall/README.md#replay-a-search) · [Understand the math](math.md#what-changes-when-we-can-go-back)
+
 ## What happened with our own tests?
 
 We also tried ten schedules using timings from this project's actual tests. The best training result saved only 0.26% at the median in a two-worker model. Our target was 3%. We kept the original schedule.

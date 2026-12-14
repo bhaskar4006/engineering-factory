@@ -4,6 +4,8 @@ Two independent checks can run together. Whether that gives a developer their ti
 
 On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pairs**. The median reduction within a pair was **25.5%**. Eight runs slowed down. The [repeat run](local-checks-repeat.csv) with stronger acceptance checks reduced time by a median **23.9%**, with 30 faster and ten slower pairs. Both sets of forty produced matching verification decisions and expected outcomes. The default remains one worker. Use two only if the machine has spare capacity.
 
+For the separate question of how long an agent should keep looking, [compare 1,000 searches with recall](recall/README.md) or [replay your own search](recall/README.md#replay-a-search).
+
 ## Reproduce the analysis
 
 The first run used commit [820693e](https://github.com/bhaskar4006/engineering-factory/commit/820693e099e6a4c2820d12339cdeac5ae273d255) with the second Unicode acceptance check. From the factory root, check the [raw timings](local-checks.csv) without starting Docker.

@@ -54,6 +54,12 @@ For a large pool, let `x = r/N`. The probability approaches `−x ln(x)`, where 
 
 </details>
 
+### What changes when we can go back?
+
+Suppose 40 ideas arrive in random order. We sample 15 and stop at the next record. If we must decide immediately, the chance of selecting the best is 37.57%. Now keep a copy of the early favorite. If no later idea beats it, go back to it at the end. With exactly the same stopping times the chance rises to 75.07%. The extra 37.5 percentage points come from the cases where the best was among the first 15.
+
+If inspecting all 40 is free and we can recognize the best perfectly, we can simply wait. In software, saving an idea can be cheap while testing the next one takes time. The [recall experiment](../benchmarks/recall/README.md#why-cheap-recall-changes-the-question) shows how the cost of a trial changes the answer. The percentages above describe the random-order puzzle. They do not predict an agent’s success rate.
+
 ### What can a software team borrow?
 
 You can return to an early idea. Each result can inspire the next. The useful question is how to split a fixed budget between exploring different options and improving promising ones. This is the exploration–exploitation trade-off.
