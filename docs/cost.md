@@ -14,11 +14,11 @@ python3 tools/cost.py reports/research-ID.usage.jsonl --prices prices.local.json
 python3 -m unittest -v tests.test_cost
 ```
 
-For a single build, its directory and its `usage.jsonl` are equivalent. A batch uses `summary.json` and each task's `usage.jsonl`. Select **one batch** at a time. The command scans one level of task folders. For generated research proposals, pass the individual `*.usage.jsonl` file. It looks for the matching `*.json` report.
+For a single build, its directory and its `usage.jsonl` are equivalent. A batch uses `summary.json` and each task's `usage.jsonl`. Select one batch at a time. The command scans one level of task folders. For generated research proposals, pass the individual `*.usage.jsonl` file. It looks for the matching `*.json` report.
 
 ## Supply the rates you actually pay
 
-Copy [examples/prices.json](../examples/prices.json) to `prices.local.json`. The sample prices and model are **fictional**. Replace the model ID and all three numbers for each model using the rates applicable to your account, region, service tier and time of the run. Use USD per million tokens. Repeat the entry for every model you use. Omit `--prices` for token counts only.
+Copy [examples/prices.json](../examples/prices.json) to `prices.local.json`. The sample prices and model are fictional. Replace the model ID and all three numbers for each model using the rates applicable to your account, region, service tier and time of the run. Use USD per million tokens. Repeat the entry for every model you use. Omit `--prices` for token counts only.
 
 ```json
 {
@@ -30,7 +30,7 @@ Copy [examples/prices.json](../examples/prices.json) to `prices.local.json`. The
 
 The resolved model ID takes priority. If its exact rate is absent, the requested model ID is tried. Check `rate_keys` and `fallback_responses` in JSON to confirm this assumption. No prefix matching or guessed rates are used. Prices must be nonnegative JSON numbers with at most 12 decimal places.
 
-A response with 1,000 input tokens, 400 already cached and 200 output tokens costs an estimated **$0.003** at the sample rates. The 400 cached tokens are already included in the 1,000. Charge 600 ordinary input tokens, 400 cached input tokens and 200 output tokens.
+A response with 1,000 input tokens, 400 already cached and 200 output tokens costs an estimated $0.003 at the sample rates. The 400 cached tokens are already included in the 1,000. Charge 600 ordinary input tokens, 400 cached input tokens and 200 output tokens.
 
 ```text
 (600 × 2 + 400 × 0.5 + 200 × 8) / 1,000,000 = 0.003 USD

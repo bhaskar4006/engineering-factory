@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-**Want a separate working folder and a ready client?** [Use one command per project](sessions.md). Follow the steps below to keep your existing working folder instead.
+Want a separate working folder and a ready client? [Use one command per project](sessions.md). Follow the steps below to keep your existing working folder instead.
 
 A session is one chat in the project you want to work on. Describe the result you need and what must keep working. The assistant coordinates the work. You can [try two practice projects](parallel-work.md) first or [use the pattern without skills](pattern.md).
 
@@ -24,13 +24,13 @@ cd engineering-factory
 
 Replace `../orders` in both commands with the path to an existing, trusted project. Replace `claude` with `codex` or `kiro` for those clients.
 
-**Preview** the files. This step changes nothing.
+Preview the files. This step changes nothing.
 
 ```sh
 python3 -IB skills.py ../orders --client claude --goal-only
 ```
 
-Review the paths. If they look right, **install** with other writers paused.
+Review the paths. If they look right, install with other writers paused.
 
 ```sh
 python3 -IB skills.py ../orders --client claude --goal-only --install
@@ -42,13 +42,13 @@ Expect one file for Claude Code or Kiro and two for Codex. Repeating the same in
 
 Reopen your application folder. Use a regular project session with your organization's approved model and access. Select the skill and give it the goal in the same message. Change the example to fit your application.
 
-**Claude Code or Kiro**
+Claude Code or Kiro
 
 ```text
 /factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
-**Codex**
+Codex
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
@@ -99,7 +99,7 @@ For a [Java service example](../examples/java-sqs/README.md), a useful review no
 
 ## Practice the local test in five minutes
 
-Use this exercise only for the trusted bundled example. No Docker or model is needed. From the factory root, make a scratch copy. Run the remaining commands inside that copy. The first test run should find **one** existing case, `test_regular_name`.
+Use this exercise only for the trusted bundled example. No Docker or model is needed. From the factory root, make a scratch copy. Run the remaining commands inside that copy. The first test run should find one existing case, `test_regular_name`.
 
 ```sh
 trial=$(mktemp -d) && cp -R examples/greeter "$trial/" && cd "$trial/greeter"
@@ -123,7 +123,7 @@ PYTEST
 python3 -B -m unittest discover -s tests -v
 ```
 
-Try `name = name.strip() or "Guest"` as the first indented line of `greet` in `src/greeter.py`. Run the tests again. The score stays at two passes. **Padding now fails.** Replace that line with the conditional below, keeping the original return.
+Try `name = name.strip() or "Guest"` as the first indented line of `greet` in `src/greeter.py`. Run the tests again. The score stays at two passes. Padding now fails. Replace that line with the conditional below, keeping the original return.
 
 ```python
 def greet(name: str) -> str:
@@ -141,7 +141,7 @@ Run `python3 -B -m unittest discover -s tests -v` again and check for three name
 
 ## Follow one real branch
 
-Stay in the factory checkout for these two optional Git commands. Set `PROJECT` to your working checkout. On a fresh branch at the agreed starting commit, record the base **before** editing. If work has started, get the reviewed branch point instead. Keep its full SHA with your task.
+Stay in the factory checkout for these two optional Git commands. Set `PROJECT` to your working checkout. On a fresh branch at the agreed starting commit, record the base before editing. If work has started, get the reviewed branch point instead. Keep its full SHA with your task.
 
 ```sh
 PROJECT=/path/to/your/project

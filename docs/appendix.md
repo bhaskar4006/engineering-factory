@@ -1,6 +1,6 @@
 # Appendix · comparisons and acknowledgments
 
-**What was compared directly?** Two local verification paths ran the same ten implementations. The rest of the research included source reviews, selected component tests and public documentation. These results cannot rank coding models, vendor products or full delivery systems.
+What was compared directly? Two local verification paths ran the same ten implementations. The rest of the research included source reviews, selected component tests and public documentation. These results cannot rank coding models, vendor products or full delivery systems.
 
 ## What we ran
 
@@ -36,14 +36,14 @@ The Factory's [contract exercise](contracts.md) borrows the distinction between 
 
 ## Mathematics, statistics and team design
 
-- **Optimal stopping.** Thomas S. Ferguson’s 1989 paper *Who Solved the Secretary Problem?* (Statistical Science 4, pp. 282–289, DOI `10.1214/ss/1177012493`) traces its history. His [free chapter on optimal stopping, section 2.1](https://www.math.ucla.edu/~tom/Stopping/sr2.pdf) derives the 1/e limit. [Compare the exact cutoff with the software heuristic](math.md#when-to-stop-looking). Random arrival, no recall and a fixed number of candidates matter.
-- **Statistical inference.** The [worked example](math.md#how-to-check-a-speedup) derives the [sign-based interval](lab.md) from ordered paired gains. In [Philip B. Stark’s Berkeley notes](https://www.stat.berkeley.edu/~stark/Teach/S240/Notes/ch5.htm), find “Confidence intervals for quantiles from iid observations.” Use `q = 0.5` for the median. The [stored build measurements](../examples/iterations/ci/results.json) support the worked example. A different workload can change the conclusion.
-- **Team practice.** [Stanford’s DreamTeam study and the field studies](research.md#why-measure-the-whole-change) suggest experiments worth trying. A result from short game rounds cannot establish a productivity gain for a permanent software team. Try one process change at a time and measure the outcome.
-- **Review decisions.** The tutorial's 1–3 ratings illustrate an ordinal risk matrix. The [routing exercise](../benchmarks/routing.md) shows why context matters. The [implemented review screen](review.md) uses explicit rules and requires a human decision.
+- Optimal stopping. Thomas S. Ferguson’s 1989 paper *Who Solved the Secretary Problem?* (Statistical Science 4, pp. 282–289, DOI `10.1214/ss/1177012493`) traces its history. His [free chapter on optimal stopping, section 2.1](https://www.math.ucla.edu/~tom/Stopping/sr2.pdf) derives the 1/e limit. [Compare the exact cutoff with the software heuristic](math.md#when-to-stop-looking). Random arrival, no recall and a fixed number of candidates matter.
+- Statistical inference. The [worked example](math.md#how-to-check-a-speedup) derives the [sign-based interval](lab.md) from ordered paired gains. In [Philip B. Stark’s Berkeley notes](https://www.stat.berkeley.edu/~stark/Teach/S240/Notes/ch5.htm), find “Confidence intervals for quantiles from iid observations.” Use `q = 0.5` for the median. The [stored build measurements](../examples/iterations/ci/results.json) support the worked example. A different workload can change the conclusion.
+- Team practice. [Stanford’s DreamTeam study and the field studies](research.md#why-measure-the-whole-change) suggest experiments worth trying. A result from short game rounds cannot establish a productivity gain for a permanent software team. Try one process change at a time and measure the outcome.
+- Review decisions. The tutorial's 1–3 ratings illustrate an ordinal risk matrix. The [routing exercise](../benchmarks/routing.md) shows why context matters. The [implemented review screen](review.md) uses explicit rules and requires a human decision.
 
 ## Why the release revision matters
 
-A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull/702) found head `f95499efe8` merged as `fc5cc3ea21`. The tracker found **No evidence** of a Pages deployment for that merge. [Deployment 3379317096](https://api.github.com/repos/AutoResearch/autora/deployments/3379317096) recorded success for `9282c97fe9` in `github-pages` on November 27, 2025. The same revision showed **Awaiting target** for `production`. These historical observations do not establish what the site serves today or whether that deployment included the PR. The report shows when success was recorded separately from the latest check.
+A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull/702) found head `f95499efe8` merged as `fc5cc3ea21`. The tracker found No evidence of a Pages deployment for that merge. [Deployment 3379317096](https://api.github.com/repos/AutoResearch/autora/deployments/3379317096) recorded success for `9282c97fe9` in `github-pages` on November 27, 2025. The same revision showed Awaiting target for `production`. These historical observations do not establish what the site serves today or whether that deployment included the PR. The report shows when success was recorded separately from the latest check.
 
 [Platform and field studies](research.md) · [Agent design notes](agent-references.md) · [Specification research](spec-research.md) · [Back to the guide](../README.md)
 

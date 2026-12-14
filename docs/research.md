@@ -2,7 +2,7 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-**Start with a small, supervised GitHub workflow.** Keep issue ownership, code review and the final merge in the systems engineers already use. Let an agent attempt a reversible change. Give a second reviewer the acceptance criteria, the actual diff and a way to challenge it. The most valuable investment is usually a fast, trustworthy way to tell whether the result works. Test that premise locally.
+Start with a small, supervised GitHub workflow. Keep issue ownership, code review and the final merge in the systems engineers already use. Let an agent attempt a reversible change. Give a second reviewer the acceptance criteria, the actual diff and a way to challenge it. The most valuable investment is usually a fast, trustworthy way to tell whether the result works. Test that premise locally.
 
 This recommendation draws on primary sources and upstream code inspection. No vendor was benchmarked head to head. The [repository README](../README.md) describes what the included software enforces.
 
@@ -28,12 +28,12 @@ This recommendation draws on primary sources and upstream code inspection. No ve
 
 Run one experiment at a time. The offline [lab](../tools/lab.py) can replay a proposed order of serial checks. Serial replay assumes the checks are independent and retain the same costs. Confirm each promising change in a fresh trial.
 
-For a **separate** trial of factory-assisted development, use this protocol. It needs ticket-level records outside the lab's aggregate input.
+For a separate trial of factory-assisted development, use this protocol. It needs ticket-level records outside the lab's aggregate input.
 
-1. **Preselect work.** Choose one comparable class of low-risk tickets per team. Log every eligible ticket, including failed attempts and manual takeovers. Within each team, pair by scope and component, then randomly allocate one ticket per pair to the existing workflow and one to the factory. Keep the same acceptance standard. Count manual takeovers in their assigned group.
-2. **Collect evidence.** Record elapsed time from ready to accepted, active engineering minutes including reviews and repairs, compute spend, reopens within seven days and a short team-level question about cognitive load. Report unfinished work and observation windows. Treat a handful of pairs as a feasibility check.
-3. **Count net benefit.** For example, saving 40 author minutes while adding 25 review minutes and 20 repair minutes costs five extra minutes before compute. Compare the median paired difference, the range, failure counts and costly outliers. Record any changed conditions. Keep elapsed time and active time separate.
-4. **Set a decision rule in advance.** Expand only if the improvements justify maintenance and spend, quality holds, and reviewers agree. Pause on a safety breach or serious regression. If review grows, lower concurrency. If testing dominates, invest in fixtures. Confirm promising results in another batch. After rollout, track service-level [deployment metrics][dora] separately. PR turnaround is an early signal, while DORA change lead time ends in production.
+1. Preselect work. Choose one comparable class of low-risk tickets per team. Log every eligible ticket, including failed attempts and manual takeovers. Within each team, pair by scope and component, then randomly allocate one ticket per pair to the existing workflow and one to the factory. Keep the same acceptance standard. Count manual takeovers in their assigned group.
+2. Collect evidence. Record elapsed time from ready to accepted, active engineering minutes including reviews and repairs, compute spend, reopens within seven days and a short team-level question about cognitive load. Report unfinished work and observation windows. Treat a handful of pairs as a feasibility check.
+3. Count net benefit. For example, saving 40 author minutes while adding 25 review minutes and 20 repair minutes costs five extra minutes before compute. Compare the median paired difference, the range, failure counts and costly outliers. Record any changed conditions. Keep elapsed time and active time separate.
+4. Set a decision rule in advance. Expand only if the improvements justify maintenance and spend, quality holds, and reviewers agree. Pause on a safety breach or serious regression. If review grows, lower concurrency. If testing dominates, invest in fixtures. Confirm promising results in another batch. After rollout, track service-level [deployment metrics][dora] separately. PR turnaround is an early signal, while DORA change lead time ends in production.
 
 Use a private worksheet with one row per assigned ticket. Keep the pulse question anonymous and separate. Leave an unknown outcome blank until the observation period closes.
 
@@ -43,9 +43,9 @@ team,pair,ticket_alias,assigned_workflow,status,manual_takeover,elapsed_min,auth
 
 ## Three checks before more autonomy
 
-1. **Can a test reject a convincing wrong answer?** Apply the [harness engineering case study][harness] to a small user journey. Run it on known-good code, a deliberate local defect and the repaired version. Keep final scenarios under a different owner. Two calls to the same model can share blind spots, even in separate sessions.
-2. **Can stale evidence approve a changed patch?** Require fresh checks and [dismiss stale approvals][branch] in the destination repository. Separate workspaces help avoid the [upstream checkout desynchronization incident][incident]. A workspace alone is not a security boundary.
-3. **Could a build modify its own judge?** Keep credentials and trusted policy outside the candidate process. Follow [GitHub's Actions security guidance][security] on minimal permissions and untrusted checkouts. Test the stop path and investigate unexplained passes before adding unattended operations.
+1. Can a test reject a convincing wrong answer? Apply the [harness engineering case study][harness] to a small user journey. Run it on known-good code, a deliberate local defect and the repaired version. Keep final scenarios under a different owner. Two calls to the same model can share blind spots, even in separate sessions.
+2. Can stale evidence approve a changed patch? Require fresh checks and [dismiss stale approvals][branch] in the destination repository. Separate workspaces help avoid the [upstream checkout desynchronization incident][incident]. A workspace alone is not a security boundary.
+3. Could a build modify its own judge? Keep credentials and trusted policy outside the candidate process. Follow [GitHub's Actions security guidance][security] on minimal permissions and untrusted checkouts. Test the stop path and investigate unexplained passes before adding unattended operations.
 
 [factory]: https://github.com/coleam00/ai-software-factory/tree/3c696c853f519da20459e91fc52c1112c5d262f8
 [pack]: https://github.com/coleam00/ai-software-factory/blob/3c696c853f519da20459e91fc52c1112c5d262f8/template/factory/pack.json

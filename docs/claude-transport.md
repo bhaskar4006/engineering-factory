@@ -33,7 +33,7 @@ Re-run the plan after every policy change. Replace the sample issue number and u
 python3 factory.py --policy pilot.local.json plan 17
 ```
 
-The following **live** build can incur API charges. Replace the placeholder with the approved digest only after reviewing the plan.
+The following live build can incur API charges. Replace the placeholder with the approved digest only after reviewing the plan.
 
 ```sh
 python3 factory.py --policy pilot.local.json build 17 --approve 'PLAN_SHA256' --out runs/issue-17-claude-01
@@ -52,7 +52,7 @@ Every invocation starts a fresh `claude --bare --restricted -p` process with an 
 
 ## 4. Budget and recover
 
-One successful standard build uses one builder invocation and two independent review invocations. A CLI invocation can make multiple provider requests. Each has a 180-second process timeout, a three-turn limit and a **$2 estimated stop threshold**. A two-issue batch therefore reserves six logical invocations, with six separate thresholds. Claude Code checks a client-side estimate, so costs can pass the threshold. The factory's invocation count and token reports cannot enforce a dollar budget.
+One successful standard build uses one builder invocation and two independent review invocations. A CLI invocation can make multiple provider requests. Each has a 180-second process timeout, a three-turn limit and a $2 estimated stop threshold. A two-issue batch therefore reserves six logical invocations, with six separate thresholds. Claude Code checks a client-side estimate, so costs can pass the threshold. The factory's invocation count and token reports cannot enforce a dollar budget.
 
 `usage.jsonl` records requested and, when unambiguous, resolved model IDs, status and token counts. Input totals include uncached input, cache reads and cache writes when all are reported. The local three-rate cost sheet cannot price cache writes or multiple model IDs in one invocation. Such rows deliberately show incomplete coverage and stay out of the subtotal. A timeout can still incur cost. Check the provider's usage ledger before retrying. Start a fresh attempt after correcting the cause.
 

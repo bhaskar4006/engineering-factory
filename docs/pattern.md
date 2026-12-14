@@ -12,13 +12,13 @@ Try this in your next issue. You can work with a colleague, an AI assistant or b
 
 Ask the smallest question that would change the design. If a shopper taps twice, is the second tap a retry? Decide that first. Then write something a customer, designer and engineer could all check.
 
-> **Goal** · A valid $5 coupon takes a $30 order to $25, including after a retry.
+> Goal · A valid $5 coupon takes a $30 order to $25, including after a retry.
 >
-> **Protect** · Another valid coupon still works. A retry never creates a second credit.
+> Protect · Another valid coupon still works. A retry never creates a second credit.
 >
-> **Decision** · Check and claim the coupon in one write. Disabling the button misses network retries.
+> Decision · Check and claim the coupon in one write. Disabling the button misses network retries.
 >
-> **Evidence** · Reproduce the old failure, exercise simultaneous requests and verify the receipt on the deployed version.
+> Evidence · Reproduce the old failure, exercise simultaneous requests and verify the receipt on the deployed version.
 
 Record who owns the decision. Keep a durable record for changes to money, data, shared contracts or expensive-to-reverse designs. Link the source of truth from the issue. A short note should answer what changed, why, what alternative lost and how to reverse it. Preserve approvals your team needs.
 
@@ -40,9 +40,9 @@ For a second project, leave the first session open and start another. For two jo
 | Several credible designs | Choose a baseline, metric, constraints and budget. Let AI propose alternatives. Measure them using the same evaluator. | Distinct trials, reasons for rejection and one evaluation on fresh cases. |
 | Critical rule | Keep a reviewed rule and a success case outside the proposal. Check the model and the implementation independently. | Assumptions, counterexamples, limits of the result and the release revision. |
 
-For a deliberate full search over cheap options, commit to a budget such as 32 or 37 **distinct** trials. Explore broadly for `ceil(0.37 × budget)`, then try improvements to the strongest options. If cost or safety stops a full search early, record it as incomplete. Count retries separately. [Compare the exact cutoff and the software budget](math.md#when-to-stop-looking).
+For a deliberate full search over cheap options, commit to a budget such as 32 or 37 distinct trials. Explore broadly for `ceil(0.37 × budget)`, then try improvements to the strongest options. If cost or safety stops a full search early, record it as incomplete. Count retries separately. [Compare the exact cutoff and the software budget](math.md#when-to-stop-looking).
 
-**Check the measurement.** Compare old and new results on the same inputs. A median can improve while one customer is worse off. Set a limit on slowdowns before testing. [Try all three examples](math.md#why-a-better-median-can-lose).
+Check the measurement. Compare old and new results on the same inputs. A median can improve while one customer is worse off. Set a limit on slowdowns before testing. [Try all three examples](math.md#why-a-better-median-can-lose).
 
 ## 4. Review through several lenses
 

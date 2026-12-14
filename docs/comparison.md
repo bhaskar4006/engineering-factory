@@ -2,15 +2,15 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-**Both runners stopped all eight planted faults when given the same improved acceptance test.** The test determined which bugs the local runners caught. This exercise cannot rank model quality or orchestration. Consider Archon when coordinating a queue of independently running jobs becomes the bottleneck.
+Both runners stopped all eight planted faults when given the same improved acceptance test. The test determined which bugs the local runners caught. This exercise cannot rank model quality or orchestration. Consider Archon when coordinating a queue of independently running jobs becomes the bottleneck.
 
 ## One contract, ten implementations
 
 The [greeter](../examples/greeter/src/greeter.py) should substitute “Guest” for an empty or entirely whitespace name and preserve every other name exactly. We wrote two correct changes and six faulty ones. Later, a separate reviewer found two additional plausible errors. We replayed all ten implementations against three versions of the check.
 
-- **Unit** used the upstream [ordinary CI runner][ci] with the supplied regression suite. Its one test checks “Ada”.
-- **Unit + probe** used that same runner with the independent acceptance script configured as its additional `static` command. This is a controlled configuration for the comparison. Upstream handles full runtime verification separately.
-- **Pilot** called [factory.verify](../factory.py) on trusted fixtures. It requires regressions to pass on both revisions. The acceptance test must fail on the original code for the expected reason, then succeed on the candidate.
+- Unit used the upstream [ordinary CI runner][ci] with the supplied regression suite. Its one test checks “Ada”.
+- Unit + probe used that same runner with the independent acceptance script configured as its additional `static` command. This is a controlled configuration for the comparison. Upstream handles full runtime verification separately.
+- Pilot called [factory.verify](../factory.py) on trusted fixtures. It requires regressions to pass on both revisions. The acceptance test must fail on the original code for the expected reason, then succeed on the candidate.
 
 Each sequence shows the original check, the Unicode revision and the current preservation check in that order. Passing means only these local checks passed.
 
@@ -26,9 +26,9 @@ Each sequence shows the original check, the Unicode revision and the current pre
 | Recognizes ASCII whitespace and U+2003 only | Pass | Pass → Stop → Stop | Pass → Stop → Stop |
 | Treats “Anonymous” as a missing name | Pass | Pass → Pass → Stop | Pass → Pass → Stop |
 | Treats a single dash as a missing name | Pass | Pass → Pass → Stop | Pass → Pass → Stop |
-| **Faults caught out of eight** | **1** | **5 → 6 → 8** | **5 → 6 → 8** |
+| Faults caught out of eight | 1 | 5 → 6 → 8 | 5 → 6 → 8 |
 
-**Why a passing suite needed another look.** The first eight acceptance inputs missed a nonbreaking space. The [second version](../examples/comparison/unicode-probe.txt) covered every Python whitespace character and eight nonblank inputs. It caught all six original faults. A new reviewer then tried a real display name that looked like a placeholder. Both revised runners missed the two new cases. The [current test](../checks/guest.py) checks common missing-value labels, accented and multicodepoint names and every whitespace character as padding around a nonblank name. The [review screen](review.md) also asks about unsupported new equality branches.
+Why a passing suite needed another look. The first eight acceptance inputs missed a nonbreaking space. The [second version](../examples/comparison/unicode-probe.txt) covered every Python whitespace character and eight nonblank inputs. It caught all six original faults. A new reviewer then tried a real display name that looked like a placeholder. Both revised runners missed the two new cases. The [current test](../checks/guest.py) checks common missing-value labels, accented and multicodepoint names and every whitespace character as padding around a nonblank name. The [review screen](review.md) also asks about unsupported new equality branches.
 
 On Python 3.12.14 the extended replay produced 90 decisions across ten candidates, three runner configurations and three check versions. These are regression examples used to improve the test. Reserve fresh cases to assess generalization.
 

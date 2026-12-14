@@ -1,6 +1,6 @@
 # What to run on a timer
 
-**Start without a scheduler.** No job, hook, credential or background worker is installed. Normal service CI can continue running tests on changed code. Keep a factory retrospective separate from coding and day-to-day delivery.
+Start without a scheduler. No job, hook, credential or background worker is installed. Normal service CI can continue running tests on changed code. Keep a factory retrospective separate from coding and day-to-day delivery.
 
 | Need | Smallest useful cadence | Decision |
 |---|---|---|

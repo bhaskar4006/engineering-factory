@@ -13,9 +13,9 @@ python3 tools/dashboard.py --demo --output reports/queue.html
 
 The demo has two teams, four repositories, eleven pull requests and two blocked issues. No accounts or services are involved.
 
-1. Start with **Needs action**. Six items need attention. Team A has the oldest outstanding review, checkout #91.
-2. Select **Team B**. Two overdue reviews and a blocked issue remain. A reviewer can pick up ledger #77 while the lead checks who can decide the refund policy in #78.
-3. Switch to **All items** to find drafts and approvals. Ask which draft needs a design decision before assigning another build.
+1. Start with Needs action. Six items need attention. Team A has the oldest outstanding review, checkout #91.
+2. Select Team B. Two overdue reviews and a blocked issue remain. A reviewer can pick up ledger #77 while the lead checks who can decide the refund policy in #78.
+3. Switch to All items to find drafts and approvals. Ask which draft needs a design decision before assigning another build.
 4. Explain what changes in this meeting. A good answer includes a decision owner, a next step, and a check-in time. Raw counts alone tell you little about engineering effectiveness.
 
 The filters affect the worklist only. Cards and bars retain the complete team context. With JavaScript disabled the page shows all items. Synthetic entries have no links.

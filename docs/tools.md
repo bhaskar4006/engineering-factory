@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions) · [Python commands](../tools/README.md)
 
-**Start with [one goal per session](day-one.md).** Give the project an outcome, any constraints and the behavior to protect. The assistant selects the work from your wording. You can also [use the pattern without skills](pattern.md).
+Start with [one goal per session](day-one.md). Give the project an outcome, any constraints and the behavior to protect. The assistant selects the work from your wording. You can also [use the pattern without skills](pattern.md).
 
 | Example request after `factory-goal` | Workflow | What comes back |
 |---|---|---|

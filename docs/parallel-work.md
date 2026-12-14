@@ -2,7 +2,16 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-**A session is a conversation with your coding assistant in a project folder.** Give it one goal. It coordinates the work inside that conversation. While it runs, you can give a different project its own goal in a second session.
+Start one conversation in each project folder. Give each conversation a single goal. You can work in parallel at two levels.
+
+- Inside one project, the coordinator can ask a researcher to compare ideas while a tester looks for a counterexample. They report back to the same conversation. Keep one writer responsible for the change.
+- Across projects, start a second session in its own folder or [worktree](worktrees.md). The first can keep working while you describe the next goal.
+
+<p align="center">
+  <a href="tutorial.md#open-the-instructions"><img src="images/eight-skills.png" width="440" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
+</p>
+
+Use the [eight skills](tutorial.md#open-the-instructions) as needed. You can start with the coordinator alone. If your assistant cannot delegate, ask it to report which checks it performed itself.
 
 ## Try it with two projects
 
@@ -51,8 +60,8 @@ Look for the actual workers used and any gaps. Some hosts perform the assignment
 
 [Create a worktree and launch one session](sessions.md) per project. To keep your current folders, [install just the coordinator](day-one.md). Keep deployment credentials, private records and withheld tests outside the workspace the assistant can see. Keep a single writer per change.
 
-- **Different projects.** Use separate folders and sessions. Leave a short note in each session with the outcome, evidence and next decision.
-- **Same repository.** For independent changes, use [Git worktrees](worktrees.md) to isolate branches. If two changes need the same files or a shared decision, [order the work](release.md). [Herdr](herdr.md) can open a reviewed terminal layout if useful.
-- **After a push.** Start a [read-only delivery watch](pipeline.md#watch-one-real-change) when needed. Each observed push has a separate history. Check the deployed revision and [customer outcome](canary.md). The watch stops at its limit or when its process stops. A saved report is one observation.
+- Different projects. Use separate folders and sessions. Leave a short note in each session with the outcome, evidence and next decision.
+- Same repository. For independent changes, use [Git worktrees](worktrees.md) to isolate branches. If two changes need the same files or a shared decision, [order the work](release.md). [Herdr](herdr.md) can open a reviewed terminal layout if useful.
+- After a push. Start a [read-only delivery watch](pipeline.md#watch-one-real-change) when needed. Each observed push has a separate history. Check the deployed revision and [customer outcome](canary.md). The watch stops at its limit or when its process stops. A saved report is one observation.
 
 [All workflows](tools.md) · [Use the pattern without skills](pattern.md) · [Back to the start](../README.md)

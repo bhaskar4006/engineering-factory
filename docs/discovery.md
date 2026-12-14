@@ -1,6 +1,6 @@
 # Draft a catalog from local Git commits
 
-Use `tools/discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. **A developer must review the draft before using it for change impact.** Matching package names can miss a real dependency or suggest one that resolves to a different package.
+Use `tools/discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. A developer must review the draft before using it for change impact. Matching package names can miss a real dependency or suggest one that resolves to a different package.
 
 The scanner reads npm, Python project and Go module declarations. It counts Maven, Gradle (including Kotlin), CDK and SAM settings files as gaps. For Java or AWS, [select a handler, test or configuration](portable.md) and confirm dependencies with the service owner. You can also [describe packages by hand](catalog.md).
 
@@ -31,8 +31,8 @@ python3 -B tools/discover.py \
 
 Pass one `--repo` per checkout. For a monorepo use a single input. The output must be a new directory under an existing private parent outside the input checkouts and Git metadata. The CLI creates the directory with mode 0700 and files with mode 0600. Keep the outputs in approved storage. They include repository identities, revisions, package names, paths and dependency candidates.
 
-- **catalog.json** uses the [catalog schema](catalog.md). The hierarchy starts with an `unclassified` domain and system. Every owner is `unassigned`. Package IDs combine a readable name and a hash of repository identity and root. Keep reviewed IDs stable if you rename or move code.
-- **review.json** lists unsupported manifests, skipped counts, potential ownership files, package aliases, proposed edge evidence, unresolved counts, duplicate names, warnings and cycles. It omits raw manifest contents, dependency URLs and checkout locations. GitHub identities come from the command line. The CLI makes no remote identity check.
+- catalog.json uses the [catalog schema](catalog.md). The hierarchy starts with an `unclassified` domain and system. Every owner is `unassigned`. Package IDs combine a readable name and a hash of repository identity and root. Keep reviewed IDs stable if you rename or move code.
+- review.json lists unsupported manifests, skipped counts, potential ownership files, package aliases, proposed edge evidence, unresolved counts, duplicate names, warnings and cycles. It omits raw manifest contents, dependency URLs and checkout locations. GitHub identities come from the command line. The CLI makes no remote identity check.
 
 Exit 0 means a draft was written. Exit 1 means no supported named package was found, so only a review file is written. Exit 2 indicates an input, Git, limit or filesystem error. Disregard partial output after an error. Use a new destination for every attempt. Keep it outside all registered worktrees of the input repositories, including peer branches.
 
@@ -52,7 +52,7 @@ The scanner checks Python `optional-dependencies` and npm `devDependencies`, `pe
 
 Only the review file changes. No candidate from these sections enters `depends_on` or changes the map, release order or review rules. A missing match is inconclusive. See [the package comparison](../benchmarks/package-maps.md) for two real examples.
 
-For a large draft, use the `package` ID from `tools/catalog.py locate` on **the same draft**. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
+For a large draft, use the `package` ID from `tools/catalog.py locate` on the same draft. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
 
 ```sh
 PACKAGE=pkg-example-service-0000000000  # Replace with the ID from your draft

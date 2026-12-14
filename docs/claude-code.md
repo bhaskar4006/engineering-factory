@@ -4,7 +4,7 @@
 
 For the example, start `claude` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing Claude Code login. Normal model usage and data policies apply.
 
-**Type `/` in Claude Code chat.** Select the command and add your goal.
+Type `/` in Claude Code chat. Select the command and add your goal.
 
 ```text
 /factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.
@@ -53,7 +53,7 @@ The following examples require [prepared Factory inputs](cli-lab.md).
 
 Only a person can request `/factory-review`. It cannot approve code. In [risk routing](review.md), `AUTHOR_ELIGIBLE` leaves the decision to a human under policy, `PEER_REVIEW` needs an independent person and `BLOCK` means investigate.
 
-**Manual retrospective.** [Choose one issue](retrospective.md) monthly, or weekly in a short trial. Nothing runs on save or commit.
+Manual retrospective. [Choose one issue](retrospective.md) monthly, or weekly in a short trial. Nothing runs on save or commit.
 
 ## Verify discovery and limits
 

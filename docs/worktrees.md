@@ -1,10 +1,10 @@
 # One local Git worktree per task
 
-**One goal in a separate project?** [Start a project session](sessions.md) to prepare a dedicated worktree with its coordinator. It reserves the whole checkout using a single `writes` entry of `"."` and an empty `reads` list. That marker conflicts with every other declared scope in this Git repository. It is a coordination record. It does not grant access or enforce filesystem isolation.
+One goal in a separate project? [Start a project session](sessions.md) to prepare a dedicated worktree with its coordinator. It reserves the whole checkout using a single `writes` entry of `"."` and an empty `reads` list. That marker conflicts with every other declared scope in this Git repository. It is a coordination record. It does not grant access or enforce filesystem isolation.
 
 Use two worktrees when a developer can make progress on independent changes. Each worktree has its own branch, working files and index. You can leave unfinished edits in one tab while running a check in the other. Keep each task small enough to review separately. If the queue is backed up, review an existing change first.
 
-**Git worktrees share the object database, refs, repository configuration and usually hooks. They do not provide security isolation.** Use a trusted, fully cloned local repository on Linux or macOS, a recent Git with `worktree list --porcelain -z`, and Python 3.11 or newer. Check local filters and shell startup behavior before using a repository. Keep untrusted generated code inside the [isolated verifier](runbook.md).
+Git worktrees share the object database, refs, repository configuration and usually hooks. They do not provide security isolation. Use a trusted, fully cloned local repository on Linux or macOS, a recent Git with `worktree list --porcelain -z`, and Python 3.11 or newer. Check local filters and shell startup behavior before using a repository. Keep untrusted generated code inside the [isolated verifier](runbook.md).
 
 ## 1. Review the plan
 
@@ -23,7 +23,7 @@ The preview reads Git without creating branches or folders for the tasks. It nam
 | Queue export | `factory/csv-export` | `../engineering-factory.worktrees/csv-export` |
 | Cost test | `factory/cost-rounding` | `../engineering-factory.worktrees/cost-rounding` |
 
-Review the purpose, file scopes, destination paths and `base_sha`. Check that the local base already has the commits you intend to use. **Uncommitted changes stay in the original checkout.** This tool performs no fetch, pull, push, model invocation or scheduling. Its Git commands disable hooks and Git transport protocols. A normal command in your new tab can use the repository's configured hooks and other integrations.
+Review the purpose, file scopes, destination paths and `base_sha`. Check that the local base already has the commits you intend to use. Uncommitted changes stay in the original checkout. This tool performs no fetch, pull, push, model invocation or scheduling. Its Git commands disable hooks and Git transport protocols. A normal command in your new tab can use the repository's configured hooks and other integrations.
 
 ## 2. Create the local branches and files
 
@@ -62,7 +62,7 @@ Copy the example to `worktrees.local.json`. Supply a local branch name as `base`
 
 ### Coordinate with another developer
 
-Two previews can both show a file as available. **Only creation records the task.** The creator rechecks active declarations across manifests in the same local Git repository. Suppose a teammate creates `quote-wire` to edit `quote.go` after you previewed `update-client`. A stale create request that reads or writes `quote.go` now stops. Two tasks can still read an unchanged contract. A different clone, ordinary Git worktree or undeclared edit is outside this check. Compare plans directly with the other developer.
+Two previews can both show a file as available. Only creation records the task. The creator rechecks active declarations across manifests in the same local Git repository. Suppose a teammate creates `quote-wire` to edit `quote.go` after you previewed `update-client`. A stale create request that reads or writes `quote.go` now stops. Two tasks can still read an unchanged contract. A different clone, ordinary Git worktree or undeclared edit is outside this check. Compare plans directly with the other developer.
 
 Creation takes a brief advisory lock on the existing common Git directory. If another creator is running, let it finish and check status again. The lock needs a local filesystem with directory locking support. It does not block ordinary Git commands. Each new task stores its declaration and starting revision in an owner-only `factory-scope-v1.json` file beside that worktree's Git index. Keep purpose text and paths free of secrets. Nothing is added to tracked source or shared with a remote.
 
@@ -70,13 +70,13 @@ To investigate a conflict, run `git worktree list --porcelain`. From a task work
 
 ## Compare plans across clones
 
-Use this only when several people are preparing changes in the **same repository** and might share an input or output. Agree on the repository and base revisions first. Compare the short input manifests people already use for planning. Keep them in approved private storage. A generated status report contains machine-specific paths and is the wrong input.
+Use this only when several people are preparing changes in the same repository and might share an input or output. Agree on the repository and base revisions first. Compare the short input manifests people already use for planning. Keep them in approved private storage. A generated status report contains machine-specific paths and is the wrong input.
 
 ```sh
 python3 tools/worktrees.py compare examples/worktrees.json examples/worktrees-peer.json
 ```
 
-This example exits **1** on purpose. Of four tasks, `1/csv-export` plans to write `tools/dashboard.py` while `2/queue-research` reads it. The numbers identify the manifests in command order. Agree which revision the research measures. Run it against the original revision first if a baseline matters. The other two tasks can continue to read `tools/cost.py` together.
+This example exits 1 on purpose. Of four tasks, `1/csv-export` plans to write `tools/dashboard.py` while `2/queue-research` reads it. The numbers identify the manifests in command order. Agree which revision the research measures. Run it against the original revision first if a baseline matters. The other two tasks can continue to read `tools/cost.py` together.
 
 | Exit | Interpretation |
 |---|---|

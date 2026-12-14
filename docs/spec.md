@@ -1,6 +1,6 @@
 # When a change crosses a package boundary
 
-**Skip this workflow for a straightforward fix within a known contract.** A short issue, one counterexample, normal tests and the project's review rules usually suffice. If your team already uses a [Kiro Spec](kiro.md), keep the decision there. If two engineers disagree about the expected outcome, ask the first question that changes the implementation. Stop asking when the answer and the test are clear.
+Skip this workflow for a straightforward fix within a known contract. A short issue, one counterexample, normal tests and the project's review rules usually suffice. If your team already uses a [Kiro Spec](kiro.md), keep the decision there. If two engineers disagree about the expected outcome, ask the first question that changes the implementation. Stop asking when the answer and the test are clear.
 
 | Situation | Smallest useful next step |
 |---|---|
@@ -21,8 +21,8 @@ python3 tools/spec.py demo --out reports/ticket
 The demo asks one question, checks the [worked answers](../examples/spec/greeter.json) and creates a new folder. The catalog has two direct consumers, `receipt-view` and `welcome-api`, plus two indirect ones. Trace them in the [system map](architecture.md).
 
 - `decision.json` records the result and fingerprints. `DISCUSS` returns exit 1 and withholds context. `READY_FOR_PLAN` means the structure is complete. It cannot authenticate a human, verify a repository or establish that any test passed.
-- `context.json` contains selected package and revision, contract and test references, dependency distances, role boundaries, a short design and **two** examples. It leaves out ownership fields, discussion notes and unselected examples. Treat all strings as private until inspected. Even package names or an example input can be sensitive.
-- For an optional explanation, inspect the packet and its entire path yourself first. Invoke `$factory-map reports/ticket` or `/factory-map reports/ticket` from a trusted checkout. These commands read only the approved packet. The map's own **Agent context** export includes additional metadata such as team names and is a separate artifact.
+- `context.json` contains selected package and revision, contract and test references, dependency distances, role boundaries, a short design and two examples. It leaves out ownership fields, discussion notes and unselected examples. Treat all strings as private until inspected. Even package names or an example input can be sensitive.
+- For an optional explanation, inspect the packet and its entire path yourself first. Invoke `$factory-map reports/ticket` or `/factory-map reports/ticket` from a trusted checkout. These commands read only the approved packet. The map's own Agent context export includes additional metadata such as team names and is a separate artifact.
 
 ## A human handoff in any language
 
@@ -34,7 +34,7 @@ python3 tools/spec.py check examples/spec/welcome-handoff.json \
   --catalog examples/catalog/catalog.json --out reports/welcome
 ```
 
-Read the two output files. **READY_FOR_HANDOFF** means the people implementing the change have a scoped description and examples to check. The structure check runs no application code. A person must still verify the current checkout, the direct consumer and the actual results. In this example an older checkout client must display the same English response, and a Spanish client must see the translated message. Test the unsupported locale too. Only two selected examples travel in the optional context file.
+Read the two output files. READY_FOR_HANDOFF means the people implementing the change have a scoped description and examples to check. The structure check runs no application code. A person must still verify the current checkout, the direct consumer and the actual results. In this example an older checkout client must display the same English response, and a Spanish client must see the translated message. Test the unsupported locale too. Only two selected examples travel in the optional context file.
 
 Run the [Go and TypeScript exercise](../examples/welcome/README.md) to see why the third example matters. A plausible change passes both selected examples while breaking the fallback for another language.
 
@@ -64,7 +64,7 @@ Edit the answers locally. Ask one question per round, or use `--all` to see ever
 
 1. Record an observed problem, a metric with baseline, target and window, a cheaper alternative and a recovery threshold.
 2. Mark compatibility as `internal` or `backward-compatible` only after checking callers. Add a concrete check for each direct caller. A changed public contract may need an old and new client in the same staging test.
-3. Set `preserved_case` and `changed_case` to different **zero-based** example indices. Record open decisions. Resolve them and confirm the design with an independent reviewer. If the design file changed, prepare a fresh template and reconcile the differences. Never paste a new hash over an old decision.
+3. Set `preserved_case` and `changed_case` to different zero-based example indices. Record open decisions. Resolve them and confirm the design with an independent reviewer. If the design file changed, prepare a fresh template and reconcile the differences. Never paste a new hash over an old decision.
 4. Set `reviewed_by` to the consenting reviewer in the approved design. Keep the actual review record in the team's trusted system. Use a fresh output directory.
 
 ```sh
@@ -76,7 +76,7 @@ The bounded lane stops on affected dependency cycles, over 12 packages in either
 
 ## Carry a reviewed Python decision to a draft
 
-These optional steps use the **private**, provider-backed [runbook](runbook.md). Each is a separate human decision. For ordinary development the preceding step is enough. The local packet is never automatically sent to a model. The normal scoped issue, design brief, public examples and source remain subject to provider review.
+These optional steps use the private, provider-backed [runbook](runbook.md). Each is a separate human decision. For ordinary development the preceding step is enough. The local packet is never automatically sent to a model. The normal scoped issue, design brief, public examples and source remain subject to provider review.
 
 ```sh
 python3 tools/agent.py plan design.local.json --policy pilot.local.json \

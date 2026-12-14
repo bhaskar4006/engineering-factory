@@ -1,6 +1,6 @@
 # Measure progress toward autonomy
 
-Run `python3 tools/readiness.py examples/trials.csv`. In four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. One pair required rescue. The median pair saved 25%, while the total effort fell by 15.5%. The result is **HOLD**. These are sample figures. They establish no cash saving or expected gain for your service.
+Run `python3 tools/readiness.py examples/trials.csv`. In four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. One pair required rescue. The median pair saved 25%, while the total effort fell by 15.5%. The result is HOLD. These are sample figures. They establish no cash saving or expected gain for your service.
 
 Supply the original assignments to check coverage. The synthetic list below matches all four IDs. It cannot remove the rescue or make four pairs sufficient.
 
@@ -25,7 +25,7 @@ Run both to see what the guardrail does with the same synthetic observations. In
 | $23 | $23 | AT_LIMIT | HOLD. No further paid work fits within this cap. |
 | $23 | $20 | OVER by $3 | STOP. Investigate the overrun even if some records are missing. |
 
-Without the original roster, with mismatched IDs or while follow-up is unfinished, a lower subtotal is **UNCONFIRMED**. Check missing invoices and unrecorded attempts separately. The tool cannot detect a charge omitted from a completed row. With no cap the `budget` field is null. A valid report exits successfully for any decision, so read `decision` and `reasons`.
+Without the original roster, with mismatched IDs or while follow-up is unfinished, a lower subtotal is UNCONFIRMED. Check missing invoices and unrecorded attempts separately. The tool cannot detect a charge omitted from a completed row. With no cap the `budget` field is null. A valid report exits successfully for any decision, so read `decision` and `reasons`.
 
 The optional check is retrospective. It cannot stop running jobs or approve more spending. Set provider and runner limits separately. Use the exact decimal strings under `budget` for comparison. The ordinary numeric fields are for display. Supply up to 18 decimal places, at most one billion minutes or dollars per field per row, and at most $10¹⁵ for a whole trial. The smallest positive duration is 0.000000001 minutes.
 
@@ -35,7 +35,7 @@ In a synthetic check we compared 2,400 trials of 60 pairs with an independent ca
 
 Choose one service, reversible workflow, model and harness revision. Before starting, agree on scope, acceptance tests, follow-up time, cost cap, effort target, review limit, safety ceiling, independent verifier and stop conditions. Match similar work within the service by size, familiarity and risk. Randomize which ticket in each pair receives assistance when appropriate. Keep release mix, support duty and interruptions in view. Preserve existing human approvals.
 
-**Freeze the assignment list before results arrive.** Use regular files up to 8 MB each. Enter normal decimal minutes and USD per change. Use an access-controlled UTF-8 file with one opaque, unique pair ID per line. Omit headers and blank lines. The list should come from the original allocation. A list reconstructed from completed jobs hides selection bias. Keep it separate from the outcome file. Use a fresh list per workflow revision. Both files stay outside source control and agent context.
+Freeze the assignment list before results arrive. Use regular files up to 8 MB each. Enter normal decimal minutes and USD per change. Use an access-controlled UTF-8 file with one opaque, unique pair ID per line. Omit headers and blank lines. The list should come from the original allocation. A list reconstructed from completed jobs hides selection bias. Keep it separate from the outcome file. Use a fresh list per workflow revision. Both files stay outside source control and agent context.
 
 Copy the [CSV schema](../examples/trials.csv) into private storage. It has not changed. Enter one row per original pair with the same ID. Assign IDs to ticket pairs, never to people, prompts, attempts or repeated runs. Repeated runs can test reproducibility but cannot increase the number of independent changes. Include all attempts, fallback effort, failures and cost once in the original pair. Preserve any safety event.
 
@@ -50,11 +50,11 @@ python3 tools/readiness.py /private/trials.csv --assigned /private/pairs.txt \
 
 ## Interpret the result
 
-**STOP** for a safety event, escaped defect, more than 10% growth in review minutes, no reduction in recorded total staff minutes or recorded costs above the supplied cap. Stop immediately for a real incident, budget breach or material service regression regardless of the report.
+STOP for a safety event, escaped defect, more than 10% growth in review minutes, no reduction in recorded total staff minutes or recorded costs above the supplied cap. Stop immediately for a real incident, budget breach or material service regression regardless of the report.
 
-**HOLD** when assignments cannot be verified, outcomes are immature, rescue or abandonment occurred, the sample is too small, safety evidence is insufficient or either effort measure misses the target. An existing CSV still runs without `--assigned`. It can describe the recorded rows and identify stops. Supply the pre-existing assignment list before expanding. If no original allocation survives, use the data for learning and preregister a fresh trial.
+HOLD when assignments cannot be verified, outcomes are immature, rescue or abandonment occurred, the sample is too small, safety evidence is insufficient or either effort measure misses the target. An existing CSV still runs without `--assigned`. It can describe the recorded rows and identify stops. Supply the pre-existing assignment list before expanding. If no original allocation survives, use the data for learning and preregister a fresh trial.
 
-**DISCUSS** permits a conversation about one further supervised step. The tool cannot establish comparable work, independent assignments, accurate source data or authority to change a workflow. Confirm costs, customer outcomes and review burden with the service owner.
+DISCUSS permits a conversation about one further supervised step. The tool cannot establish comparable work, independent assignments, accurate source data or authority to change a workflow. Confirm costs, customer outcomes and review burden with the service owner.
 
 - `pairs` counts recorded rows. Compare it with `assigned_pairs`, `missing_pairs` and `unexpected_pairs`. Equal totals alone can hide a swapped ID. Missing coverage fields are unknown. Repeated IDs are rejected. A trusted list is necessary to detect reruns given new aliases.
 - `accepted_without_rescue`, `rescued` and `abandoned` partition recorded pairs. `immature`, `unsafe` and `escaped` can overlap them. Raw effort and spend remain visible. Missing or unexpected IDs, immature outcomes, abandonment or safety failures withhold released hours, median reduction, total reduction and ratio. Without a list, complete rows describe only the recorded sample.

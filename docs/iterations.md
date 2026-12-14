@@ -1,10 +1,10 @@
 # How many ideas should you try?
 
-**Pick the budget before the search.** For a routine fix, start with a failing test. For a choice between designs, decide how many genuinely different options are worth the time. Reserve fresh cases for the winner.
+Pick the budget before the search. For a routine fix, start with a failing test. For a choice between designs, decide how many genuinely different options are worth the time. Reserve fresh cases for the winner.
 
-The **secretary problem** asks how to hire the best candidate in a random sequence when every decision is final. A classic strategy uses roughly the first 37% to learn what good looks like, then chooses the first person better than everyone seen so far. Engineering Factory rounds that fraction of the planned options up to set a minimum for exploration. Software lets you keep an early winner. The rule is a starting point, with no guarantee of an optimal result.
+The secretary problem asks how to hire the best candidate in a random sequence when every decision is final. A classic strategy uses roughly the first 37% to learn what good looks like, then chooses the first person better than everyone seen so far. Engineering Factory rounds that fraction of the planned options up to set a minimum for exploration. Software lets you keep an early winner. The rule is a starting point, with no guarantee of an optimal result.
 
-This is the difference between **optimal stopping** in the hiring puzzle and the **exploration–exploitation trade-off** in a search you can revisit. [See the exact probabilities](math.md#when-to-stop-looking). A software budget of 37 is a deliberate choice. No theorem requires that number of attempts.
+This is the difference between optimal stopping in the hiring puzzle and the exploration–exploitation trade-off in a search you can revisit. [See the exact probabilities](math.md#when-to-stop-looking). A software budget of 37 is a deliberate choice. No theorem requires that number of attempts.
 
 ## Plan an experiment in any project
 
@@ -23,17 +23,17 @@ This prints a plan. Start with the current behavior, a success measure, a limit 
 | 37 | 14 | 23 |
 | 40 | 15 | 25 |
 
-For example, compare four ways to group a slow test suite. Keep the same workers, tests and inputs. Count each distinct assignment you measured once. Exclude the current assignment and retries. Keep the best result that passes every check, including an early one. If you hit a limit before the minimum, stop and report **inconclusive**. Check any winner once on fresh examples.
+For example, compare four ways to group a slow test suite. Keep the same workers, tests and inputs. Count each distinct assignment you measured once. Exclude the current assignment and retries. Keep the best result that passes every check, including an early one. If you hit a limit before the minimum, stop and report inconclusive. Check any winner once on fresh examples.
 
 ### Record your own results
 
-Choose **Compare your own experiments** on the page from `python3 start.py`. The worksheet accepts measurements from any stack. Run the checks in your own environment first.
+Choose Compare your own experiments on the page from `python3 start.py`. The worksheet accepts measurements from any stack. Run the checks in your own environment first.
 
-**Opening it from GitHub?** The [worksheet file](../examples/research/worksheet.html) shows source code on GitHub. Choose **Download raw file**, save it as `worksheet.html` and open it in a browser. If you already have the repository, open `examples/research/worksheet.html` directly. No server or account is needed.
+Opening it from GitHub? The [worksheet file](../examples/research/worksheet.html) shows source code on GitHub. Choose Download raw file, save it as `worksheet.html` and open it in a browser. If you already have the repository, open `examples/research/worksheet.html` directly. No server or account is needed.
 
-1. Choose **Try sample data**. Four measurements cover only three options. The fastest one skipped a required check.
-2. Record **Smaller batches** at **215** with all checks passed. The fourth option meets the minimum. Choose it for a fresh test.
-3. On new inputs, enter **310** for the current version and **221** for the new one. Mark the checks passed. Read the note, then try a failed check in a separate run.
+1. Choose Try sample data. Four measurements cover only three options. The fastest one skipped a required check.
+2. Record Smaller batches at 215 with all checks passed. The fourth option meets the minimum. Choose it for a fresh test.
+3. On new inputs, enter 310 for the current version and 221 for the new one. Mark the checks passed. Read the note, then try a failed check in a separate run.
 
 For your own experiment, set the metric, required behavior, current result, target and budget before entering measurements. Pick a higher target for throughput or a lower one for latency. Use the same option name for a retry. The worksheet uses the least favorable measurement and excludes an option if any required check failed. Ties favor the first entry.
 
@@ -47,7 +47,7 @@ python3 tools/iterate.py train reports/trial --budget 10
 
 This measures different ways to schedule the same checks on simulated builds. Use a new folder for each run. Choose a budget from 2 to 40. The runner gives more weight to exploring new assignments for the first four of ten trials. It then focuses on promising choices. A swap of equivalent worker labels leaves the same groups, so it counts only once. The runner records the rule, history and selected policy before final testing.
 
-**Want to spend fewer trials?** Add `--stop-on-record` before starting. Only a new qualifying record **after** the minimum can stop the search early. Otherwise it uses the full budget. For the ten-trial simulation, round 4 qualifies, then round 9 improves on it. The early stop saves one trial. The [Python builder](agent.md) has its own limit of one to three patch attempts.
+Want to spend fewer trials? Add `--stop-on-record` before starting. Only a new qualifying record after the minimum can stop the search early. Otherwise it uses the full budget. For the ten-trial simulation, round 4 qualifies, then round 9 improves on it. The early stop saves one trial. The [Python builder](agent.md) has its own limit of one to three patch attempts.
 
 Run `python3 tools/iterate.py demo --budget 10` for the full simulation, including fresh checks. For real build history, use [separate windows](#reproduce-with-private-ci-data). No command here changes your pipeline.
 
@@ -72,7 +72,7 @@ This is an algorithmic search over simulated test assignments. It uses no model 
 
 ## Compare with the secretary problem
 
-On the page from `python3 start.py` choose **Try the secretary problem**. Slide the budget from 40 to 10. The exact cutoff for ten candidates is three. The factory rounds the approximate fraction up to four. Compare the next record with the best option still available at the end.
+On the page from `python3 start.py` choose Try the secretary problem. Slide the budget from 40 to 10. The exact cutoff for ten candidates is three. The factory rounds the approximate fraction up to four. Compare the next record with the best option still available at the end.
 
 | Recorded trials available | Observe first | Take the next qualifying record | Remember the best qualifying result |
 |---|---:|---|---|
@@ -97,7 +97,7 @@ Choose a replay budget from 1 to the number of trials recorded. Set `--observe` 
 
 ## Is stopping early worth it?
 
-In [40 paired simulations](../benchmarks/exploration.csv), stopping on the first qualifying record after 15 saved a median of **19 out of 40 trials**. Both strategies chose the same schedule in 20 pairs. Each passed the fresh checks in 39 pairs, with different failures. The full search did better on median time in 10 pairs, early stopping in 10, and the other 20 tied.
+In [40 paired simulations](../benchmarks/exploration.csv), stopping on the first qualifying record after 15 saved a median of 19 out of 40 trials. Both strategies chose the same schedule in 20 pairs. Each passed the fresh checks in 39 pairs, with different failures. The full search did better on median time in 10 pairs, early stopping in 10, and the other 20 tied.
 
 Choose the stop rule up front. Keep the full search when trials are cheap. When they are expensive, consider the early stop and still reserve the fresh check. The experiment measures simulated schedules. Your costs and results can differ.
 
@@ -110,13 +110,13 @@ Run `python3 -m benchmarks.exploration` from the project root. The [script](../b
 
 ## What happened with our own tests?
 
-We also tried ten schedules using timings from this project's actual tests. The best training result saved only **0.26%** at the median in a two-worker model. Our target was 3%. We kept the original schedule.
+We also tried ten schedules using timings from this project's actual tests. The best training result saved only 0.26% at the median in a two-worker model. Our target was 3%. We kept the original schedule.
 
 Run `python3 -m benchmarks.replay_exploration` to [replay the measurements](../benchmarks/verification/README.md#when-ten-alternatives-fell-short). The 54 test runs were real. The split across workers was modeled. This comparison cannot establish a live build speedup.
 
 ## What the experiment taught us
 
-**Decision — keep the current scheduler as the default.** A fitted correction merits a shadow test where earlier duration estimates consistently omit startup. Check whether the measurement process or runners have changed first. In the simulated abrupt-change case, yesterday’s good correction made the next window 5.08% slower at the median.
+Decision — keep the current scheduler as the default. A fitted correction merits a shadow test where earlier duration estimates consistently omit startup. Check whether the measurement process or runners have changed first. In the simulated abrupt-change case, yesterday’s good correction made the next window 5.08% slower at the median.
 
 This is a reproducible offline experiment on one CI scheduling problem. Each trial executed a distinct scheduling policy on 40 generated build schedules. The evaluator replayed observed durations from the fixtures. No actual CI jobs, model calls, team measurements or production deployments were involved.
 
@@ -129,7 +129,7 @@ The demo creates a new local report directory. The checked-in artifacts preserve
 
 ## Experiment 1 — improve a working baseline
 
-The [first scheduling benchmark](experiments.md) had selected `refine`, which balances the longest jobs first and tries pair exchanges. The new experiment asks what happens when the estimates omit a per-check startup cost. It compares **every trial with refine**, including all checks on the same workers.
+The [first scheduling benchmark](experiments.md) had selected `refine`, which balances the longest jobs first and tries pair exchanges. The new experiment asks what happens when the estimates omit a per-check startup cost. It compares every trial with refine, including all checks on the same workers.
 
 ![Four improvements across forty training trials](../examples/iterations/trajectory.png)
 
@@ -165,7 +165,7 @@ The initial SHA-256 commitment covered the selected policy, trial history, accep
 | Replace estimates with actual durations | −5.08% | The correction double-counts startup. Reject. |
 | Add independent timing jitter of up to 40% | +5.52% | The worst build slowed by 11.06%. Reject. |
 
-**Try the [sensitivity analysis](math.md#how-to-check-a-speedup).** Switch the assumption, then inspect the slowest build. The median gain and the worst result answer different questions.
+Try the [sensitivity analysis](math.md#how-to-check-a-speedup). Switch the assumption, then inspect the slowest build. The median gain and the worst result answer different questions.
 
 The last three checks diagnose fragility. They reuse the first final window. They provide no independent replications. The recorded median intervals use the [lab’s sign-based calculation](lab.md), subject to the same assumptions.
 
@@ -184,7 +184,7 @@ Apply the fitted policy only if there are at least 20 prior builds and all four 
 
 [Calibration decisions](../examples/iterations/ci/calibration/gate.json) · [Second evaluation](../examples/iterations/ci/calibration/gate-results.json)
 
-**Operational consequence.** History alone cannot detect a new timing convention. The separate preview command uses refine if the operator indicates changed or unknown conditions, or if the recorded evaluation failed. This check was added after the experiment. The table preserves the original loss. Remeasure after a runner, instrumentation, cache or workload change. Run the first live comparison in parallel with existing CI, preserving the usual review and rollback path.
+Operational consequence. History alone cannot detect a new timing convention. The separate preview command uses refine if the operator indicates changed or unknown conditions, or if the recorded evaluation failed. This check was added after the experiment. The table preserves the original loss. Remeasure after a runner, instrumentation, cache or workload change. Run the first live comparison in parallel with existing CI, preserving the usual review and rollback path.
 
 ## Reproduce with private CI data
 

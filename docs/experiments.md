@@ -1,6 +1,6 @@
 # Automatic research for a CI bottleneck
 
-**Question.** Can we get the same independent checks back sooner with the same number of workers? Try this when one long shard keeps everyone waiting. If the tests run serially, start with the [check-order lab](lab.md).
+Question. Can we get the same independent checks back sooner with the same number of workers? Try this when one long shard keeps everyone waiting. If the tests run serially, start with the [check-order lab](lab.md).
 
 For a larger search, [set an exploration budget](iterations.md). That runner explores a minimum number of distinct alternatives before focusing on promising ones. The quick comparison below always scores all five schedules.
 
@@ -12,7 +12,7 @@ python3 tools/research.py plan refine examples/research/next.json
 python3 -m unittest tests.test_research
 ```
 
-The first command scores five scheduling functions against fourteen synthetic builds, locks the best qualifying function, then evaluates only that function on twelve later examples. The bundled case selects `refine`. It shows a **23.6% median modeled reduction** on the held-out examples. The `snake` proposal fails because one training build gets 11.8% slower and its typical improvement misses the goal. These figures describe generated fixtures. They do not predict results in your CI system.
+The first command scores five scheduling functions against fourteen synthetic builds, locks the best qualifying function, then evaluates only that function on twelve later examples. The bundled case selects `refine`. It shows a 23.6% median modeled reduction on the held-out examples. The `snake` proposal fails because one training build gets 11.8% slower and its typical improvement misses the goal. These figures describe generated fixtures. They do not predict results in your CI system.
 
 The second command previews which worker gets each check in a future build. For the bundled forecast it emits `[2, 2, 2, 0, 1, 1, 2, 1, 0]`. The first three checks go to worker 2. Every input position has exactly one worker. IDs start at zero. The preview accepts only built-in policies. No command starts CI, replaces a gate or promotes code.
 
@@ -38,7 +38,7 @@ Use [train.json](../examples/research/train.json) and [holdout.json](../examples
 }
 ```
 
-Use consistent test ordering within each record. `estimate_ms` must have been available **before** that build, for example a rolling median of earlier observations. `actual_ms` records the observed durations. `baseline` is the assignment the team actually used. The sample baseline finishes when worker 1 completes 1,300 + 870 = 2,170 ms of work. A candidate assigning tests to `[0, 0, 1, 1]` would finish in max(1,490, 1,270) = 1,490 ms under the model.
+Use consistent test ordering within each record. `estimate_ms` must have been available before that build, for example a rolling median of earlier observations. `actual_ms` records the observed durations. `baseline` is the assignment the team actually used. The sample baseline finishes when worker 1 completes 1,300 + 870 = 2,170 ms of work. A candidate assigning tests to `[0, 0, 1, 1]` would finish in max(1,490, 1,270) = 1,490 ms under the model.
 
 Use 2–16 workers, 2–96 jobs per build and positive integer milliseconds up to 86,400,000. Every worker must receive work. Each JSON window is capped at 256 KiB. The future [preview file](../examples/research/next.json) contains just `workers` and `estimate_ms`. Avoid giving different runs identical estimate and actual arrays. Exact repeats are rejected to catch accidental copies. The tool cannot verify chronology, runner equivalence or the provenance of estimates.
 
@@ -69,7 +69,7 @@ python3 tools/research.py tune examples/research/train.json examples/research/ho
 
 Keep candidate source as plain text outside Python import and test discovery paths. The [example](../examples/research/proposal.txt) changes how ties are resolved. Custom source executes only inside the factory's restricted Docker runner with networking disabled, no host mounts, a read-only root filesystem and bounded temporary storage. The driver sets a three-second process CPU limit. Each Docker run has a 45-second limit, 256 MiB memory limit and a 64 KiB combined output limit. Use a dedicated runner for untrusted work. A container shares the host kernel.
 
-**Optional paid generation.** Only with organizational approval for the data and provider, set an authorized `OPENAI_API_KEY` and add `--generate 1` to a `tune` invocation. The default model is `gpt-5-mini`. `--model` selects another compatible model. The request sends the problem statement, target and prior aggregate training results, including policy names, pass status and rounded median gain. Source, per-build records and held-out results stay out of the prompt. The second proposal, if requested, also sees the first proposal’s aggregate results.
+Optional paid generation. Only with organizational approval for the data and provider, set an authorized `OPENAI_API_KEY` and add `--generate 1` to a `tune` invocation. The default model is `gpt-5-mini`. `--model` selects another compatible model. The request sends the problem statement, target and prior aggregate training results, including policy names, pass status and rounded median gain. Source, per-build records and held-out results stay out of the prompt. The second proposal, if requested, also sees the first proposal’s aggregate results.
 
 The total custom proposal budget is two, including local and generated functions. A direct OpenAI proposal uses one request capped at 8,000 output tokens. A [Claude Code proposal](claude-transport.md) uses one invocation, which can make several billable requests. Set a provider spending limit separately. The runner checks image availability before paid generation. Each external function is limited to 8,192 UTF-8 bytes. It runs twice per evaluation window in fresh containers with reversed input order on the second pass. Invalid assignments, inconsistent responses or runner errors abort the experiment. There is no fallback to executing an external function on the host.
 

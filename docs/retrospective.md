@@ -1,6 +1,6 @@
 # A manual retrospective for recurring friction
 
-At the end of a month, choose **one** small change worth testing. If the evidence is thin, keep the current workflow. This local tool uses only the counts you supply. It never reads chat history, scans a repository, starts an agent, runs a command, schedules a job or edits a rule or skill.
+At the end of a month, choose one small change worth testing. If the evidence is thin, keep the current workflow. This local tool uses only the counts you supply. It never reads chat history, scans a repository, starts an agent, runs a command, schedules a job or edits a rule or skill.
 
 ```bash
 python3 tools/retro.py demo
@@ -17,7 +17,7 @@ python3 tools/retro.py template > reports/observations.local.json
 python3 tools/retro.py run reports/observations.local.json
 ```
 
-Default is the last **completed UTC calendar month**. For a specified month add `--month 2024-02` to both commands. For an occasional weekly review, use `--week 2020-W53` on both. ISO weeks run Monday through Sunday and can span calendar years. Use a fresh input filename each time. The CLI rejects open and future periods.
+Default is the last completed UTC calendar month. For a specified month add `--month 2024-02` to both commands. For an occasional weekly review, use `--week 2020-W53` on both. ISO weeks run Monday through Sunday and can span calendar years. Use a fresh input filename each time. The CLI rejects open and future periods.
 
 Count completed changes in one comparable workflow. For each problem, count affected changes once and the distinct dates on which they occurred. A change can have multiple problems. The template lists five categories. Omit unused categories or leave their counts at zero. See [monthly](../examples/retro/month.json) and [weekly](../examples/retro/week.json) examples.
 
@@ -27,11 +27,11 @@ With at least ten changes, a problem qualifies if it affected three or more chan
 
 ## 2. Challenge the proposal on new cases
 
-If no changes were affected, including when you pass an untouched template, `run` prints **PREVIEW • KEEP**. It writes nothing and leaves the period available. You can safely fill in the counts and run again.
+If no changes were affected, including when you pass an untouched template, `run` prints PREVIEW • KEEP. It writes nothing and leaves the period available. You can safely fill in the counts and run again.
 
 Once you report an affected change, the command writes `selection.json` under `reports/retro/PERIOD/`. Set `--out DIR` to choose another private root. A recorded KEEP result ends the review. A PROPOSE result also creates `holdout.template.json` with the selection digest. Copy the template, preserve the digest and fill in the results of an independent manual comparison.
 
-Choose at least twelve previously unused examples before trying the proposed change. Evaluate **both** approaches on each example with identical acceptance checks. Alternate order or use independent reviewers to reduce learning effects. Change only the proposed step. Stop immediately if quality or safety suffers.
+Choose at least twelve previously unused examples before trying the proposed change. Evaluate both approaches on each example with identical acceptance checks. Alternate order or use independent reviewers to reduce learning effects. Change only the proposed step. Stop immediately if quality or safety suffers.
 
 | Field | What to record |
 | --- | --- |
@@ -43,7 +43,7 @@ Choose at least twelve previously unused examples before trying the proposed cha
 | `baseline_minutes`, `trial_minutes` | Total active minutes for each method, including verification and repair |
 | `fresh_cases`, `same_checks` | Set both to true only if verified by a person |
 
-The report and CLI show the total pair count and four mutually exclusive outcomes. **Persistent** means the problem occurred under both approaches. **Unaffected** is the remainder after subtracting fixed, introduced and persistent cases. Other regressions can overlap these groups. The tool can check the counts and digest. It cannot verify case independence or human attestations.
+The report and CLI show the total pair count and four mutually exclusive outcomes. Persistent means the problem occurred under both approaches. Unaffected is the remainder after subtracting fixed, introduced and persistent cases. Other regressions can overlap these groups. The tool can check the counts and digest. It cannot verify case independence or human attestations.
 
 ```bash
 # Complete synthetic rehearsal in a fresh output folder.
@@ -55,11 +55,11 @@ Replace the two paths for a real evaluation. The tool writes `evaluation.json` b
 
 ## 3. Make the decision
 
-Inspect each **introduced** case, even if the net count fell. Six fixes and three introductions across twelve pairs leave one quarter of the cases newly affected. A single serious harm warrants stopping and restoring the previous workflow, even when the result says DISCUSS. Record any separate regression in `other_regressions`. Keep individual examples out of the aggregate file.
+Inspect each introduced case, even if the net count fell. Six fixes and three introductions across twelve pairs leave one quarter of the cases newly affected. A single serious harm warrants stopping and restoring the previous workflow, even when the result says DISCUSS. Record any separate regression in `other_regressions`. Keep individual examples out of the aggregate file.
 
-- **ROLLBACK** if the target problem worsens, another regression occurs, or total active effort grows by more than 10%. End the trial and restore the original step.
-- **KEEP** if fewer than twelve pairs were examined or the improvement falls short of three fewer affected cases and a 25% relative reduction.
-- **DISCUSS** when both improvement thresholds and all guardrails pass. Have a peer inspect the examples, consider confounders and choose whether to pursue a separate reviewed change.
+- ROLLBACK if the target problem worsens, another regression occurs, or total active effort grows by more than 10%. End the trial and restore the original step.
+- KEEP if fewer than twelve pairs were examined or the improvement falls short of three fewer affected cases and a 25% relative reduction.
+- DISCUSS when both improvement thresholds and all guardrails pass. Have a peer inspect the examples, consider confounders and choose whether to pursue a separate reviewed change.
 
 These are practical defaults for a small experiment. They cannot establish causality. Exit code 0 means a result was produced, including KEEP and ROLLBACK. Invalid inputs and repeats return 2. Regular UTF-8 JSON files up to 16 KiB are supported.
 

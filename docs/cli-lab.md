@@ -48,9 +48,9 @@ For a stand-alone rehearsal without Docker, run `python3 factory.py demo --out r
 ## Private Python pilot
 
 1. Follow the [runbook](runbook.md). Use only an approved private workspace, one existing Python module under `src`, a deterministic function and a fresh run ID. Keep withheld checks in a separate verification environment.
-2. Reserve `runs/task-01/` and preserve relative paths under `runs/task-01/baseline/`. Prepare `pilot.local.json` and a separately reviewed `design.local.json` in the root. Ask for a **Factory Python pilot** when requesting a draft with the design skill. A general human handoff cannot be passed to the writer.
+2. Reserve `runs/task-01/` and preserve relative paths under `runs/task-01/baseline/`. Prepare `pilot.local.json` and a separately reviewed `design.local.json` in the root. Ask for a Factory Python pilot when requesting a draft with the design skill. A general human handoff cannot be passed to the writer.
 3. Confirm a distinct owner and reviewer, compatibility, rollback, model permissions, link-free reviewed inputs, one writer and absent output paths. Only then enter `/factory-build private task-01 reviewed` or `$factory-build private task-01 reviewed`. The last word is a declaration. It cannot authenticate a reviewer.
-4. Inspect the proposal. In Kiro, manually save the approved text as a **new file** under `runs/task-01/candidate/` at the exact editable path from the policy. For example, with working directory `service` and entrypoint `src.orders.submit`, the editable file `service/src/orders.py` goes in `runs/task-01/candidate/service/src/orders.py`. Stop if the destination exists. In all clients verify separately in the trusted environment.
+4. Inspect the proposal. In Kiro, manually save the approved text as a new file under `runs/task-01/candidate/` at the exact editable path from the policy. For example, with working directory `service` and entrypoint `src.orders.submit`, the editable file `service/src/orders.py` goes in `runs/task-01/candidate/service/src/orders.py`. Stop if the destination exists. In all clients verify separately in the trusted environment.
 
 ```sh
 python3 factory.py --policy pilot.local.json check runs/task-01/baseline runs/task-01/candidate --design design.local.json --out runs/task-01/evidence

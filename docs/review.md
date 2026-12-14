@@ -1,6 +1,6 @@
 # Who should review this change?
 
-**Use this optional screen when a person needs a routing decision.** A human supplies the assessment and decides what happens next. Run it once from the trusted factory checkout. There is no hook, background process, model call, remote lookup or automatic approval. The screen never publishes, merges, edits repository rules or reviews the factory itself.
+Use this optional screen when a person needs a routing decision. A human supplies the assessment and decides what happens next. Run it once from the trusted factory checkout. There is no hook, background process, model call, remote lookup or automatic approval. The screen never publishes, merges, edits repository rules or reviews the factory itself.
 
 ```sh
 python3 tools/review.py demo
@@ -39,9 +39,9 @@ python3 factory.py check . "$trial/candidate" --design examples/design.json \
   --out "$trial/evidence"
 ```
 
-Save the printed **Run SHA-256** directly from the trusted runner. The baseline passes the named and padded cases, numbered 0 and 3. The candidate must pass all four. Separate regression and withheld acceptance checks run against both versions.
+Save the printed Run SHA-256 directly from the trusted runner. The baseline passes the named and padded cases, numbered 0 and 3. The candidate must pass all four. Separate regression and withheld acceptance checks run against both versions.
 
-In a real project, **an independent maintainer** reviews the design, call sites, data, input bounds, tests, policy and rollback first. They control the scope file outside the author's writable worktree. Only they should opt in with `--pure-local`, and only where existing team rules allow a human author decision. Omitting the flag defaults to a peer. For the rehearsal, play that role with the sample configuration.
+In a real project, an independent maintainer reviews the design, call sites, data, input bounds, tests, policy and rollback first. They control the scope file outside the author's writable worktree. Only they should opt in with `--pure-local`, and only where existing team rules allow a human author decision. Omitting the flag defaults to a peer. For the rehearsal, play that role with the sample configuration.
 
 ```sh
 python3 tools/review.py policy --pilot pilot.json --design examples/design.json \
@@ -51,7 +51,7 @@ python3 tools/review.py template "$trial/evidence" --policy "$trial/scope.local.
   --out "$trial/assessment.local.json"
 ```
 
-The maintainer supplies **Scope SHA-256** separately. Keep both fingerprints from their original trusted sources. Copying values from an assessment or untrusted folder defeats the provenance check. These are factory JSON digests. A digest detects changed content but cannot authenticate the person, machine or original run.
+The maintainer supplies Scope SHA-256 separately. Keep both fingerprints from their original trusted sources. Copying values from an assessment or untrusted folder defeats the provenance check. These are factory JSON digests. A digest detects changed content but cannot authenticate the person, machine or original run.
 
 Open `$trial/assessment.local.json` in a local editor. Change only `answers`. For this exact rehearsal, compare your reasoning with the [sample answers](../examples/review/answers.json). Use your own evidence for any other change.
 
@@ -64,7 +64,7 @@ Open `$trial/assessment.local.json` in a local editor. Change only `answers`. Fo
 | `risk` | What happens if the output is wrong? Choose `display-only`, `decision`, `service`, `sensitive` or `unknown`. Check every known caller. |
 | `ci` and `ci_evidence` | Before a PR use `pre-pr` and an empty string. Otherwise choose `passed`, `failed` or `unknown`. For `passed`, record the 40-character lowercase commit SHA followed by a space and `run 1234`, `build 1234` or `job 1234` with the actual ID. Check that revision and its results yourself. |
 
-**A pure function can choose the wrong recipient, currency or access level.** Use `display-only` only for reversible presentation text with verified callers, no sensitive data and no material consequence if incorrect. A graphic that influences an operator's decision still counts as `decision`. A shared or latency-sensitive caller counts as `service`. If the effect or caller is unclear, use `unknown`. Earlier `pure-local` answers remain readable and now require a person to examine actual use. The maintainer's separate `--pure-local` flag still covers scope.
+A pure function can choose the wrong recipient, currency or access level. Use `display-only` only for reversible presentation text with verified callers, no sensitive data and no material consequence if incorrect. A graphic that influences an operator's decision still counts as `decision`. A shared or latency-sensitive caller counts as `service`. If the effect or caller is unclear, use `unknown`. Earlier `pure-local` answers remain readable and now require a person to examine actual use. The maintainer's separate `--pure-local` flag still covers scope.
 
 Use one specific sentence per text field. A placeholder, duplicate rationale, missing bound or unsupported claim needs a peer. The screen recognizes only two explicit bounds, each `O(1)` or `O(n)`, for time and space. It cannot establish that a written argument is true.
 
@@ -86,7 +86,7 @@ Replace the two quoted values with the trusted fingerprints. Omit either flag to
 
 ## Why a small change can qualify
 
-The maintainer must confirm a reversible, approved design with distinct owners and an isolated function operating on bounded, ordinary scalar values. The screen examines **both complete modules**. The default ceilings are one editable Python file, 20 added plus removed lines, 60 lines per module, 160 characters per line, branch complexity 4, nesting 2 and evidence age 24 hours. The policy can lower the change, complexity, nesting and age limits. Complexity starts at one and counts decisions and short-circuit operators. It measures branching, separate from the written time and space analysis.
+The maintainer must confirm a reversible, approved design with distinct owners and an isolated function operating on bounded, ordinary scalar values. The screen examines both complete modules. The default ceilings are one editable Python file, 20 added plus removed lines, 60 lines per module, 160 characters per line, branch complexity 4, nesting 2 and evidence age 24 hours. The policy can lower the change, complexity, nesting and age limits. Complexity starts at one and counts decisions and short-circuit operators. It measures branching, separate from the written time and space analysis.
 
 The narrow syntax accepts a single typed function, a stable signature, simple scalar expressions, limited string formatting and methods such as `strip` and `isspace`. Every return must have a provable matching type. Unsupported syntax, imports, external effects, concurrency, changed interfaces and sensitive terms trigger peer review. The checker binds selected source, exact diff, design, policy, evidence and assessment. It requires Docker regression and acceptance results with exits 0, 1, 0, 0 in that order. The baseline acceptance failure must be the expected one. The trusted runner checks markers. This screen checks recorded exits and digests.
 

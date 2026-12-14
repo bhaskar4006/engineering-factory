@@ -4,11 +4,11 @@
 
 To set up your coding assistant in a project, [start with the installer](../INSTALL.md). This page describes the optional Python exercise.
 
-Use this agent on a **small, deterministic Python function** where several concrete inputs and outputs describe the change. It combines an approved design, a bounded implementation loop, a fixed test the builder never sees, and two fresh reviews. Run the simpler [single attempt](runbook.md) when the change cannot be expressed as function examples. Use the [research runner](experiments.md) to optimize timing after correctness is established.
+Use this agent on a small, deterministic Python function where several concrete inputs and outputs describe the change. It combines an approved design, a bounded implementation loop, a fixed test the builder never sees, and two fresh reviews. Run the simpler [single attempt](runbook.md) when the change cannot be expressed as function examples. Use the [research runner](experiments.md) to optimize timing after correctness is established.
 
 ## Rehearse the loop
 
-**One attempt means no retry.** Two attempts allow one retry. Three allow two. Give a new attempt feedback on the visible examples and keep the last improvement. Stop on repeated code, an exhausted budget or a failed final check. The [40-schedule experiment](iterations.md) is a separate research tool.
+One attempt means no retry. Two attempts allow one retry. Three allow two. Give a new attempt feedback on the visible examples and keep the last improvement. Stop on repeated code, an exhausted budget or a failed final check. The [40-schedule experiment](iterations.md) is a separate research tool.
 
 ```sh
 python3 tools/agent.py demo

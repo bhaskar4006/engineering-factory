@@ -2,7 +2,7 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-**Start with one consequential question, an example that would fail today and an example that must keep working.** Keep a living specification for shared behavior. Add a plan across repositories only when the change crosses an ownership, compatibility or release boundary. These are design recommendations drawn from the linked sources. The factory can use the practices without installing the tools.
+Start with one consequential question, an example that would fail today and an example that must keep working. Keep a living specification for shared behavior. Add a plan across repositories only when the change crosses an ownership, compatibility or release boundary. These are design recommendations drawn from the linked sources. The factory can use the practices without installing the tools.
 
 ## Interview for decisions
 
@@ -10,7 +10,7 @@ Matt Pocock’s [grill-me][matt-grill-me] now delegates to [grilling][matt-grill
 
 Use the dependency order and limit the batch. Have the engineer check facts against permitted sources before the interview. A text-only interviewer should flag missing evidence. Ask one blocker first, or up to three independent questions, then wait. Give a reversible recommendation, the alternative and the observation that would change the choice. Record explicit decisions separately from suggestions. When time runs out, unresolved compatibility, safety or rollback questions stay open.
 
-**Example**. Should a blank display name produce a fallback only when rendered, or also change stored data? Recommend a display-only fallback to preserve existing records and simplify rollback. If the requirement is consistent output across multiple clients, identify which layer owns formatting before choosing where to implement it.
+Example. Should a blank display name produce a fallback only when rendered, or also change stored data? Recommend a display-only fallback to preserve existing records and simplify rollback. If the requirement is consistent output across multiple clients, identify which layer owns formatting before choosing where to implement it.
 
 | After the owner decides | Example acceptance evidence |
 |---|---|
@@ -45,13 +45,13 @@ Start with a reviewed index pointing to service-owned descriptors. A repository 
 
 This follows the [Backstage system model][backstage_model], [relations][backstage_rel] and [descriptor format][backstage_fields]. A parent Location can point to child descriptors. For a bigger catalog, allow only [trusted sources][backstage_security], resolve reviewed revisions, restrict paths and give each agent only the approved subset. An inaccessible dependency is unknown. Never infer that a missing entry means no consumers. GitHub’s [CODEOWNERS][codeowners] accepts either owner on the same rule. Where both teams must approve, verify distinct required approvals on the current revision separately.
 
-**Migration example**. Introduce an optional response field while serving existing clients. Verify old and new consumers against that provider. Release readers that tolerate absence, observe adoption, then schedule removal of the old field separately. Delay removal until old clients have retired and rollback remains safe. [Pact’s version matrix][pact_deploy] can check recorded compatibility with a target environment when deployment records and verification results are current. Staging still needs to exercise the end-to-end journey.
+Migration example. Introduce an optional response field while serving existing clients. Verify old and new consumers against that provider. Release readers that tolerate absence, observe adoption, then schedule removal of the old field separately. Delay removal until old clients have retired and rollback remains safe. [Pact’s version matrix][pact_deploy] can check recorded compatibility with a target environment when deployment records and verification results are current. Staging still needs to exercise the end-to-end journey.
 
 ## When to add infrastructure
 
-- **One repository or a small group** can use local files. [Spec Kit monorepo members][kit-mono] have independent projects and numbering. Qualify IDs with the owning component. For shared plans, [OpenSpec Stores][openspec-multi] are beta. Its [Worksets][openspec-worksets] open folders together and broaden context. The inspected version disables Claude Code and Codex terminal openers.
-- **Many independently changing systems** benefit from searchable ownership, reverse dependency queries and stale descriptor alerts. Introduce Backstage when those lookups justify operating a catalog. Generate a [C4 landscape][c4_land] for navigation, then [context and container views][c4] where engineers need detail. Keep diagrams derived from the same model.
-- **Builds requiring coordinated checkouts** can pin commits with [Git submodules][gitmodules] or compose nested [Android Repo manifests][repo_manifest]. Use a catalog alone for discovery. Checking out everything expands the material available to a coding agent.
+- One repository or a small group can use local files. [Spec Kit monorepo members][kit-mono] have independent projects and numbering. Qualify IDs with the owning component. For shared plans, [OpenSpec Stores][openspec-multi] are beta. Its [Worksets][openspec-worksets] open folders together and broaden context. The inspected version disables Claude Code and Codex terminal openers.
+- Many independently changing systems benefit from searchable ownership, reverse dependency queries and stale descriptor alerts. Introduce Backstage when those lookups justify operating a catalog. Generate a [C4 landscape][c4_land] for navigation, then [context and container views][c4] where engineers need detail. Keep diagrams derived from the same model.
+- Builds requiring coordinated checkouts can pin commits with [Git submodules][gitmodules] or compose nested [Android Repo manifests][repo_manifest]. Use a catalog alone for discovery. Checking out everything expands the material available to a coding agent.
 
 Pilot on comparable changes. Record clarification time, requirement-driven rework, escaped incompatibilities and reviewer minutes per accepted change. Compare by risk class against the previous workflow. Keep added steps where they catch failures or reduce rework enough to justify the review cost.
 

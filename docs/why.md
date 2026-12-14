@@ -1,6 +1,6 @@
 # What this factory adds
 
-**Follow the evidence from the first question to the released change.** Use [the pattern](pattern.md) even if you skip every skill. You can keep your existing coding tool, build process and review rules.
+Follow the evidence from the first question to the released change. Use [the pattern](pattern.md) even if you skip every skill. You can keep your existing coding tool, build process and review rules.
 
 | Easy mistake | How to spot it here |
 |---|---|
@@ -14,9 +14,9 @@
 
 ## What changed our minds
 
-- **A better test mattered more than a different runner.** Both verification paths missed the same plausible mistakes, then rejected all eight planted defects with the improved check.
-- **A faster schedule can lose on new data.** A promising change from the [40-trial experiment](iterations.md) made results worse under another workload. We kept the default.
-- **Parallelism costs resources.** [52 paired runs](../benchmarks/verification/README.md) on an earlier test suite saved about 40% elapsed time with about 11% more CPU. Measure the effect on your own queue and bill.
+- A better test mattered more than a different runner. Both verification paths missed the same plausible mistakes, then rejected all eight planted defects with the improved check.
+- A faster schedule can lose on new data. A promising change from the [40-trial experiment](iterations.md) made results worse under another workload. We kept the default.
+- Parallelism costs resources. [52 paired runs](../benchmarks/verification/README.md) on an earlier test suite saved about 40% elapsed time with about 11% more CPU. Measure the effect on your own queue and bill.
 
 Start with a reversible change. Ask a peer for a convincing wrong answer, then see if your test catches it. Measure review and repair time alongside elapsed time and escaped failures. Drop optional steps that consistently change no decision.
 

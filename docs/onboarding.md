@@ -1,6 +1,6 @@
 # A first lab for two engineers
 
-**Goal** — prove that a proposed change can be wrong even when the existing suite passes. Allow 20 minutes. Take turns as author and reviewer. Use only synthetic inputs.
+Goal — prove that a proposed change can be wrong even when the existing suite passes. Allow 20 minutes. Take turns as author and reviewer. Use only synthetic inputs.
 
 For a shorter session, start with the [five-minute local test](day-one.md#practice-the-local-test-in-five-minutes). The demo below uses its own fixture and leaves your project untouched.
 
@@ -37,7 +37,7 @@ python3 factory.py check . "$trial/candidate" --design examples/design.json --ou
 cat "$trial/evidence/change.diff"
 ```
 
-The command reads **only the editable paths** from the candidate and uses tests from the baseline. It neither validates other files nor copies them into the result. Inspect the full diff in your own project. A local check cannot be used to authorize a factory draft. Repeat with a wrong display value and a new output path. A failure must prevent approval.
+The command reads only the editable paths from the candidate and uses tests from the baseline. It neither validates other files nor copies them into the result. Inspect the full diff in your own project. A local check cannot be used to authorize a factory draft. Repeat with a wrong display value and a new output path. A failure must prevent approval.
 
 If you have two free cores and room for two 256 MiB containers plus overhead, you can add `--jobs 2` to `factory.py check`. See [the paired measurements](../benchmarks/README.md) before choosing. The default uses one worker.
 

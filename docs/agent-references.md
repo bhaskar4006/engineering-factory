@@ -2,7 +2,7 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-**Combine a short design review, a fresh builder and an independently owned acceptance check.** Use a separate, fixed-budget experiment when several implementations satisfy the contract and you can objectively compare them. Save the cost of an experiment when there is one straightforward fix.
+Combine a short design review, a fresh builder and an independently owned acceptance check. Use a separate, fixed-budget experiment when several implementations satisfy the contract and you can objectively compare them. Save the cost of an experiment when there is one straightforward fix.
 
 The five projects below solve different parts of the problem. We inspected their published instructions and source code at the linked revisions. This comparison makes no claim about relative speed or success rates. None is a required dependency of the pilot.
 
@@ -20,11 +20,11 @@ The five projects below solve different parts of the problem. We inspected their
 
 The following are suggested responsibilities. The [runbook](runbook.md) and [parallel guide](parallel.md) describe the executable checks and manual steps.
 
-1. **A domain owner defines success.** For a bounded change, state one user-visible result, a behavior that must survive and a rollback. For a feature spanning teams, document the public contract, how old and new versions coexist and which owner can stop rollout. Settle expensive-to-reverse decisions before dispatch. The upstream [rollout checklist][rollout] is a useful prompt.
-2. **A technical lead assigns the smallest independent slice.** Name exact files, dependencies, tests and an owner. If two changes share a contract, stabilize it first. Parallelize only when neither task changes an input the other needs.
-3. **A builder proposes, a runner measures.** Keep policy, prices, acceptance scenarios and publication credentials outside the builder's editable inputs. Require evidence of the original failure, a passing candidate and preserved behavior. Keep a failed attempt visible in the record.
-4. **Reviewers challenge different risks.** Give one reviewer the behavioral contract and another the operating concerns, including compatibility and rollback. Separate contexts can still share model blind spots. A human reviews the diff and an owner exercises the complete release in staging.
-5. **A lead chooses whether to invest further.** If most rejected candidates misunderstood the goal, improve the design brief. If reviewers catch behavior the checks missed, extend the harness. If several correct candidates are slow, run a [measured experiment](experiments.md). Include failures, human rework and [usage cost](cost.md) in the decision.
+1. A domain owner defines success. For a bounded change, state one user-visible result, a behavior that must survive and a rollback. For a feature spanning teams, document the public contract, how old and new versions coexist and which owner can stop rollout. Settle expensive-to-reverse decisions before dispatch. The upstream [rollout checklist][rollout] is a useful prompt.
+2. A technical lead assigns the smallest independent slice. Name exact files, dependencies, tests and an owner. If two changes share a contract, stabilize it first. Parallelize only when neither task changes an input the other needs.
+3. A builder proposes, a runner measures. Keep policy, prices, acceptance scenarios and publication credentials outside the builder's editable inputs. Require evidence of the original failure, a passing candidate and preserved behavior. Keep a failed attempt visible in the record.
+4. Reviewers challenge different risks. Give one reviewer the behavioral contract and another the operating concerns, including compatibility and rollback. Separate contexts can still share model blind spots. A human reviews the diff and an owner exercises the complete release in staging.
+5. A lead chooses whether to invest further. If most rejected candidates misunderstood the goal, improve the design brief. If reviewers catch behavior the checks missed, extend the harness. If several correct candidates are slow, run a [measured experiment](experiments.md). Include failures, human rework and [usage cost](cost.md) in the decision.
 
 ### A concrete example
 

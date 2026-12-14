@@ -1,6 +1,6 @@
 # Find failures earlier in serial CI
 
-**Would moving a cheap check earlier surface mistakes sooner?** Replay three orderings against complete build logs. The local CLI runs once, displays a proposed order and exits without editing CI. It uses the Python standard library and no network.
+Would moving a cheap check earlier surface mistakes sooner? Replay three orderings against complete build logs. The local CLI runs once, displays a proposed order and exits without editing CI. It uses the Python standard library and no network.
 
 ```bash
 python3 tools/lab.py demo
@@ -8,7 +8,7 @@ python3 tools/lab.py order examples/lab/checks.csv --json
 python3 -m unittest tests.test_lab
 ```
 
-The bundled [CSV](../examples/lab/checks.csv) is **synthetic**. Among eleven failed builds in the final window, moving contract checks first cuts the average modeled time to first failure from 72.45 to 11.36 seconds. Green builds take the same total time. Treat this as an example of interpreting the output.
+The bundled [CSV](../examples/lab/checks.csv) is synthetic. Among eleven failed builds in the final window, moving contract checks first cuts the average modeled time to first failure from 72.45 to 11.36 seconds. Green builds take the same total time. Treat this as an example of interpreting the output.
 
 ## Run a local experiment
 
@@ -21,7 +21,7 @@ python3 tools/lab.py order reports/archive-checks.csv --json > reports/order.jso
 
 `measure` creates 60 ZIP release fixtures in memory and times three real checks against each. Every second fixture has an incorrect release tag, every fifth has a bad schema, and every seventeenth has a truncated payload. All 180 checks run. Durations vary with CPU load. The injected fault frequencies make this a test of the method.
 
-For a useful decision, export your **independent serial checks** in [this format](../examples/lab/checks.csv). One row records one completed check. Keep the same checks in baseline order for every build, including failed builds. Use increasing integer build IDs, simple check labels, positive elapsed seconds and `pass` or `fail`. Define a representative time window in advance. Use complete traces, including green builds. A fail-fast pipeline needs a temporary observation window that continues through every check. Never infer an unrun result.
+For a useful decision, export your independent serial checks in [this format](../examples/lab/checks.csv). One row records one completed check. Keep the same checks in baseline order for every build, including failed builds. Use increasing integer build IDs, simple check labels, positive elapsed seconds and `pass` or `fail`. Define a representative time window in advance. Use complete traces, including green builds. A fail-fast pipeline needs a temporary observation window that continues through every check. Never infer an unrun result.
 
 The experiment has a fixed budget of three orderings.
 
@@ -29,11 +29,11 @@ The experiment has a fixed budget of three orderings.
 2. Pick the order with the lowest summed time to first failure on failed builds in training. Retain the current order on a tie. Freeze the choice.
 3. Replay the chosen order on the latest 40% exactly once. Record the paired reduction, mean and p90 time to first failure. At least ten failed builds must appear in each partition. A worse or unchanged mean blocks a recommendation.
 
-The model changes the order only. Green builds take the same total time under replay. It assumes runtimes and outcomes are independent of order. Parallel jobs, caches, setup dependencies, state reuse, flakes, authorization gates and ordered release checks can break that assumption. Keep those outside this experiment. Never reorder a required sequence such as first reproducing a defect, then verifying a fix. If the result merits discussion, try the order in a separate local lane, run every required gate and measure the actual impact on a **new** window. Repeatedly tuning against the same holdout overstates the evidence.
+The model changes the order only. Green builds take the same total time under replay. It assumes runtimes and outcomes are independent of order. Parallel jobs, caches, setup dependencies, state reuse, flakes, authorization gates and ordered release checks can break that assumption. Keep those outside this experiment. Never reorder a required sequence such as first reproducing a defect, then verifying a fix. If the result merits discussion, try the order in a separate local lane, run every required gate and measure the actual impact on a new window. Repeatedly tuning against the same holdout overstates the evidence.
 
 ## Interpret the decision
 
-**Does a reduction from 15 to 12 milliseconds qualify?** It meets the 20% cutoff exactly. Durations accept up to 18 decimal places. Replay uses exact fractions to compare candidate orderings and the guardrails. It converts results to ordinary numbers for display.
+Does a reduction from 15 to 12 milliseconds qualify? It meets the 20% cutoff exactly. Durations accept up to 18 decimal places. Replay uses exact fractions to compare candidate orderings and the guardrails. It converts results to ordinary numbers for display.
 
 | Result | Developer action |
 | --- | --- |

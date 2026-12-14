@@ -2,9 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Install in one project](../INSTALL.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-**Which repo should an assistant read first?** For a single application, start there. For the Factory itself, [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
+Which repo should an assistant read first? For a single application, start there. For the Factory itself, [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
 
-When a feature spans services, give the assistant a second kind of map. A **meta-repository** holds a small index of what each service owns and what depends on it. The code, contracts and tests stay with their teams. You can keep this index in an existing private engineering repository.
+When a feature spans services, give the assistant a second kind of map. A meta-repository holds a small index of what each service owns and what depends on it. The code, contracts and tests stay with their teams. You can keep this index in an existing private engineering repository.
 
 ## Try the map before creating one
 
@@ -16,9 +16,9 @@ python3 -IB tools/catalog.py locate examples/catalog/catalog.json example/checko
 python3 -IB tools/catalog.py impact examples/catalog/catalog.json greeter
 ```
 
-1. **Check** reads the [sample index](../examples/catalog/catalog.json). It describes two domains, four systems, four repositories and ten packages.
-2. **Locate** finds the closest package root for the file. Here that’s [greeter](../examples/catalog/commerce/checkout.json), owned by `team-welcome`.
-3. **Impact** gives the same package view when you already know the name. Look for the two direct consumers, `receipt-view` and `welcome-api`.
+1. Check reads the [sample index](../examples/catalog/catalog.json). It describes two domains, four systems, four repositories and ten packages.
+2. Locate finds the closest package root for the file. Here that’s [greeter](../examples/catalog/commerce/checkout.json), owned by `team-welcome`.
+3. Impact gives the same package view when you already know the name. Look for the two direct consumers, `receipt-view` and `welcome-api`.
 
 ```text
            ┌─→ receipt-view ─┐
@@ -69,4 +69,4 @@ unless the user explicitly includes them. Follow each project's own instructions
 
 [Discovery](discovery.md) can draft parts of the map from selected npm, Python and Go manifests. For Java, AWS and event-driven systems, record missing boundaries with the owners. Queue consumers, configuration and generated clients often need a human check.
 
-**Keep context small.** Give each investigation the relevant package, decision and test. When an edit is authorized, use [one worktree per change](sessions.md). Keep your internal map private. The public Factory contains only sample data.
+Keep context small. Give each investigation the relevant package, decision and test. When an edit is authorized, use [one worktree per change](sessions.md). Keep your internal map private. The public Factory contains only sample data.

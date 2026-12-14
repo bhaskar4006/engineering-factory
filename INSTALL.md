@@ -2,7 +2,7 @@
 
 [First lesson](docs/tutorial.md) · [What gets installed](docs/portable.md) · [All skills and agents](docs/tutorial.md#open-the-instructions) · [Several repositories](docs/meta-repo.md)
 
-Open **your application** in Codex, Claude Code or Kiro. Paste this into its regular chat. Use the regular Kiro agent.
+Open your application in Codex, Claude Code or Kiro. Paste this into its regular chat. Use the regular Kiro agent.
 
 ```text
 Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md.
@@ -15,11 +15,11 @@ An assistant with permission to read the source, run Python and write to your pr
 
 ## Instructions for the assistant
 
-1. **Identify the target.** Use the application folder the person selected. Respect its existing instructions and permissions. If the target or assistant is ambiguous, ask which one. A request to explain or preview stops before writing.
-2. **Choose a trusted source.** Use a separate, clean Factory checkout and its [installer](skills.py). Use the project’s approved revision when supplied. Review the installer and selected files before running them. Record the exact source revision. Never execute a script straight from a URL.
-3. **Preview and inspect.** Expect only the coordinator files listed below. Check the resolved `project` and `client` in the JSON. Stop on a mismatch or conflict. Keep other writers out of these paths during setup.
-4. **Install and verify.** When the person has requested installation, add just the missing files. Run the read-only check against the same checkout and selection. Keep all existing project files, settings, hooks and permissions. Leave Git staging and commits to the project owner.
-5. **Report.** Give the revision, client, target, added files and check result. Say which client steps still need testing. Show the first prompt and stop. The user chooses when to run it.
+1. Identify the target. Use the application folder the person selected. Respect its existing instructions and permissions. If the target or assistant is ambiguous, ask which one. A request to explain or preview stops before writing.
+2. Choose a trusted source. Use a separate, clean Factory checkout and its [installer](skills.py). Use the project’s approved revision when supplied. Review the installer and selected files before running them. Record the exact source revision. Never execute a script straight from a URL.
+3. Preview and inspect. Expect only the coordinator files listed below. Check the resolved `project` and `client` in the JSON. Stop on a mismatch or conflict. Keep other writers out of these paths during setup.
+4. Install and verify. When the person has requested installation, add just the missing files. Run the read-only check against the same checkout and selection. Keep all existing project files, settings, hooks and permissions. Leave Git staging and commits to the project owner.
+5. Report. Give the revision, client, target, added files and check result. Say which client steps still need testing. Show the first prompt and stop. The user chooses when to run it.
 
 ## Try the commands yourself
 
@@ -57,7 +57,7 @@ Verify the selection with a read-only check.
 python3 -IB "$FACTORY/skills.py" "$PROJECT" --client "$CLIENT" --goal-only --check --json
 ```
 
-**What counts as success?** The check exits with code 0, `status` is `ready` and `missing` is empty. That verifies the files on disk. Reopen the application in your assistant and confirm that the command appears. In Codex, try this read-only first assignment. In Claude Code or Kiro, change the initial `$` to `/`.
+What counts as success? The check exits with code 0, `status` is `ready` and `missing` is empty. That verifies the files on disk. Reopen the application in your assistant and confirm that the command appears. In Codex, try this read-only first assignment. In Claude Code or Kiro, change the initial `$` to `/`.
 
 ```text
 $factory-goal Find where a customer request enters this project. Trace one path to a test. Explain one failure case and what you could not verify. No edits.
@@ -77,10 +77,10 @@ With `--json` each valid setup call prints one object. `schema` is `1`. Check th
 
 ## When you want more
 
-- **Planning only.** The default selection installs `factory-grill`, `factory-research` and `factory-design`. Use `--with-goal` to add the coordinator to that selection.
-- **Propose code in chat.** Replace `--goal-only` with `--with-goal --with-build` on all three calls for five portable skills. The portable builder makes suggestions in chat. [Inspect its permissions](docs/project-build.md).
-- **Different clients.** `--client all` selects all three supported clients for the same skill selection. Use it only on request. [See the exact file counts](docs/portable.md).
-- **All eight skills.** Run `factory-map`, `factory-review` and `factory-monitor` in the [full Factory checkout](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps) on approved reports. They rely on the Factory’s data formats.
-- **Another harness.** [Use a plain prompt](docs/tutorial.md#use-any-other-harness). For an isolated Git worktree use [the launcher](docs/sessions.md). For shared systems, start with [the project map](docs/meta-repo.md).
+- Planning only. The default selection installs `factory-grill`, `factory-research` and `factory-design`. Use `--with-goal` to add the coordinator to that selection.
+- Propose code in chat. Replace `--goal-only` with `--with-goal --with-build` on all three calls for five portable skills. The portable builder makes suggestions in chat. [Inspect its permissions](docs/project-build.md).
+- Different clients. `--client all` selects all three supported clients for the same skill selection. Use it only on request. [See the exact file counts](docs/portable.md).
+- All eight skills. Run `factory-map`, `factory-review` and `factory-monitor` in the [full Factory checkout](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps) on approved reports. They rely on the Factory’s data formats.
+- Another harness. [Use a plain prompt](docs/tutorial.md#use-any-other-harness). For an isolated Git worktree use [the launcher](docs/sessions.md). For shared systems, start with [the project map](docs/meta-repo.md).
 
 The installer never upgrades a different local file. For a later check, use the same trusted source revision. Keep setup separate from implementation and from any review decision.

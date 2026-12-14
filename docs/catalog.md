@@ -1,6 +1,6 @@
 # Find the owner and consumers of a change
 
-Start with **one reviewed index of team-owned package metadata**. Keep code, contracts and tests in their owning repositories. Split the index into domain files when teams need to review their own changes. A separate repository for each level of the org chart would create a chain of updates every time the organization changes.
+Start with one reviewed index of team-owned package metadata. Keep code, contracts and tests in their owning repositories. Split the index into domain files when teams need to review their own changes. A separate repository for each level of the org chart would create a chain of updates every time the organization changes.
 
 The hierarchy answers who owns a package and where it lives. The dependency graph answers who could be affected. Release order belongs in a [separate plan](release.md). The [design comparison](spec-research.md) covers alternatives for larger organizations, coordinated checkouts and shared specifications.
 
@@ -64,11 +64,11 @@ Start with a private, self-contained JSON file. If you already have package mani
 
 The one-package example triggers a warning because the catalog has no evidence of internal links. A warning is a request to verify coverage. An empty consumer list only describes the edges supplied by the operator.
 
-- **Hierarchy.** Use distinct lowercase IDs within each level. Begin with a letter and use up to 64 letters, digits and hyphens. Each system belongs to one domain. Each repository has one primary system and one full, nonzero 40-character lowercase commit SHA. A system may span repositories. Use one primary classification for a shared repository and capture other relationships with package dependencies.
-- **Ownership.** Use a team name or `organization/team`. Use `unassigned` to flag an unresolved owner in a draft. A catalog entry confers no access and records no actual approval.
-- **Scope.** A package ID is unique across the index. Use one package per repository and root, consolidating a polyglot root when necessary. Set `root` to `.` for a repository-wide default. Nested packages take precedence on whole path segments. For example, `web/checkout` wins over `.` for `web/checkout/form.js`. Repository lookups ignore case. Paths are case-sensitive.
-- **Paths.** Use exact POSIX-style relative paths. Paths allow up to 240 characters and 20 components. Avoid hidden components, glob syntax and parent traversal. Optional `contract` and `test` values name repository-relative files, including when they live outside the package. They are never executed. Missing fields trigger warnings. Route shared contracts explicitly when they span package boundaries.
-- **Graph.** If A imports, calls or otherwise depends on B, list B in A's `depends_on`. Edges connect catalog package IDs. Model an external dependency only when its component is represented in this catalog. Confirm versions, runtime behavior and deployment state separately.
+- Hierarchy. Use distinct lowercase IDs within each level. Begin with a letter and use up to 64 letters, digits and hyphens. Each system belongs to one domain. Each repository has one primary system and one full, nonzero 40-character lowercase commit SHA. A system may span repositories. Use one primary classification for a shared repository and capture other relationships with package dependencies.
+- Ownership. Use a team name or `organization/team`. Use `unassigned` to flag an unresolved owner in a draft. A catalog entry confers no access and records no actual approval.
+- Scope. A package ID is unique across the index. Use one package per repository and root, consolidating a polyglot root when necessary. Set `root` to `.` for a repository-wide default. Nested packages take precedence on whole path segments. For example, `web/checkout` wins over `.` for `web/checkout/form.js`. Repository lookups ignore case. Paths are case-sensitive.
+- Paths. Use exact POSIX-style relative paths. Paths allow up to 240 characters and 20 components. Avoid hidden components, glob syntax and parent traversal. Optional `contract` and `test` values name repository-relative files, including when they live outside the package. They are never executed. Missing fields trigger warnings. Route shared contracts explicitly when they span package boundaries.
+- Graph. If A imports, calls or otherwise depends on B, list B in A's `depends_on`. Edges connect catalog package IDs. Model an external dependency only when its component is represented in this catalog. Confirm versions, runtime behavior and deployment state separately.
 
 ## Split metadata among teams
 

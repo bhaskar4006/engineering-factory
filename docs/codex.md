@@ -4,7 +4,7 @@
 
 For the example, start `codex` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing account. Normal model usage and data policies apply.
 
-**Type `$` in Codex chat, outside the terminal shell.** Pick the skill name and add your goal in the same message. A plain question does not explicitly select a skill.
+Type `$` in Codex chat, outside the terminal shell. Pick the skill name and add your goal in the same message. A plain question does not explicitly select a skill.
 
 ```text
 $factory-goal Fix checkout so a retry applies a coupon only once. Keep other coupons working. Add and run local tests.

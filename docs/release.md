@@ -19,7 +19,7 @@ The [example](../examples/release.json) has two waves.
 | 1 | B | `walkthrough` | A human can document the current named-user journey in parallel. |
 | 2 | B | `staging-check` | It needs the fallback from A and edits the same file as the walkthrough. |
 
-Wave numbers describe possible concurrency. The planner opens selected issues together, including future work, and leaves them unlabelled. A wave does not grant permission to start development. Check that every predecessor closed as **completed** and a reviewer is available before approving an issue. The two documentation tasks remain human-owned under the sample policy.
+Wave numbers describe possible concurrency. The planner opens selected issues together, including future work, and leaves them unlabelled. A wave does not grant permission to start development. Check that every predecessor closed as completed and a reviewer is available before approving an issue. The two documentation tasks remain human-owned under the sample policy.
 
 ## Publish one pilot issue
 

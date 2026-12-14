@@ -2,9 +2,9 @@
 
 [All guides](README.md) · [Choose a workflow](tools.md) · [Jump to every skill and agent](#open-the-instructions)
 
-**Your goal is a \$25 receipt.** A shopper applies a \$5 coupon to a \$30 order. The reply gets lost. The shopper tries again. Can your assistant find the mistake, fix it and show that the shop still accepts valid coupons?
+Your goal is a \$25 receipt. A shopper applies a \$5 coupon to a \$30 order. The reply gets lost. The shopper tries again. Can your assistant find the mistake, fix it and show that the shop still accepts valid coupons?
 
-A **terminal** is where you run commands. A **harness** is the app that connects AI to your tools. A **skill** is a set of reusable instructions. An **agent** is an assistant that can take an assignment. You only need one chat to begin.
+A terminal is where you run commands. A harness is the app that connects AI to your tools. A skill is a set of reusable instructions. An agent is an assistant that can take an assignment. You only need one chat to begin.
 
 ## 1. Set up your terminal
 
@@ -19,7 +19,7 @@ Inside the new workspace, check `pwd` and move to a folder where you keep projec
 
 Use Git, Python 3.11+ and one coding assistant you have permission to use. The practice checkout needs Node.js 20+. Your application can use another stack. A new assistant session can use model credits.
 
-**Terminal** · If you have a fresh Factory clone, go into it and skip the first two lines. Substitute `claude` or `kiro` for `codex` if needed.
+Terminal · If you have a fresh Factory clone, go into it and skip the first two lines. Substitute `claude` or `kiro` for `codex` if needed.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
@@ -27,7 +27,7 @@ cd engineering-factory
 python3 -B practice.py --client codex
 ```
 
-The program prints two temporary paths and two chat prompts. It does not open your assistant. Start with **Checkout**. Keep the Factory checkout for the optional lessons.
+The program prints two temporary paths and two chat prompts. It does not open your assistant. Start with Checkout. Keep the Factory checkout for the optional lessons.
 
 ## 2. Give the coordinator one goal
 
@@ -39,7 +39,7 @@ Open the printed `checkout` folder as a project in the client you selected. Revi
 | [Claude Code](claude-code.md) | `claude` | `/factory-goal` |
 | [Kiro](kiro.md) | `kiro-cli --v3` or Kiro IDE, regular agent | `/factory-goal` |
 
-**Chat** · Use this example in Codex. For Claude Code or Kiro, replace the first dollar sign with a slash. Leave the prices alone.
+Chat · Use this example in Codex. For Claude Code or Kiro, replace the first dollar sign with a slash. Leave the prices alone.
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
@@ -47,19 +47,19 @@ $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying
 
 The coordinator gives two read-only investigators separate questions when supported. One traces the calculation. The other finds a counterexample. If it works alone it should tell you. Only the coordinator makes edits, and only when asked.
 
-![Parallel research. One agent traces the behavior and another looks for a counterexample. The coordinator tests the change.](images/research-in-parallel.png)
+[See how the two investigations fit together](images/research-in-parallel.png) or [try a second project in parallel](parallel-work.md).
 
-**Check the answer.** The original [tests](../examples/sessions/checkout/coupon.test.mjs) cover a first discount and another coupon that reaches the zero floor. They miss the retry. Look for a new test that fails with \$20, then passes with \$25 and one copy of the coupon ID. Run `node coupon.test.mjs` inside the temporary checkout to check the result yourself. The original cases should still pass.
+Check the answer. The original [tests](../examples/sessions/checkout/coupon.test.mjs) cover a first discount and another coupon that reaches the zero floor. They miss the retry. Look for a new test that fails with \$20, then passes with \$25 and one copy of the coupon ID. Run `node coupon.test.mjs` inside the temporary checkout to check the result yourself. The original cases should still pass.
 
 The exercise passes the updated cart to the second call. Two simultaneous database requests are a [different lesson](contracts.md). No test here moves money.
 
-**Want to work on something else while this runs?** In Herdr press **Ctrl+B**, release, then **c**. Open the printed `orders` folder in a new chat and paste its investigation prompt. One project can produce a tested change while the other returns findings without edits. Use [declared file scopes](worktrees.md) if two changes share a repository.
+Want to work on something else while this runs? In Herdr press Ctrl+B, release, then c. Open the printed `orders` folder in a new chat and paste its investigation prompt. One project can produce a tested change while the other returns findings without edits. Use [declared file scopes](worktrees.md) if two changes share a repository.
 
 ## 3. Ask the question that changes the design
 
-You can stop after the coordinator lesson. To learn the optional skills, open the **original engineering-factory folder** in the assistant. The practice folders contain only `factory-goal`. All eight commands live in the full clone.
+You can stop after the coordinator lesson. To learn the optional skills, open the original engineering-factory folder in the assistant. The practice folders contain only `factory-goal`. All eight commands live in the full clone.
 
-The optional examples below use **Claude Code or Kiro chat**. For Codex replace the leading `/` with `$`. Each is an independent request. A skill does not start the next one.
+The optional examples below use Claude Code or Kiro chat. For Codex replace the leading `/` with `$`. Each is an independent request. A skill does not start the next one.
 
 ```text
 /factory-grill Shoppers sometimes tap Apply twice. Which coupon rule should we agree on before coding?
@@ -69,11 +69,15 @@ A good next question is “Once per order or once per customer?” Our answer is
 
 ## 4. Choose a specialist only when it helps
 
+<p align="center">
+  <a href="#open-the-instructions"><img src="images/eight-skills.png" width="440" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
+</p>
+
 Pick one question. The practice files are small enough to inspect first. For commands that read files, review the exact inputs and their paths, exclude links and private material, and use an approved client. Run terminal examples in the full Factory folder. Each output directory should be new.
 
 ### Map
 
-**Who else depends on this change?** Try a sample ticket. An operator prepares a small packet in the terminal.
+Who else depends on this change? Try a sample ticket. An operator prepares a small packet in the terminal.
 
 ```sh
 python3 tools/spec.py demo --out reports/ticket
@@ -89,7 +93,7 @@ Look for affected packages, contracts and a missing piece of evidence. A package
 
 ### Research
 
-**Which idea could fail?** Switch to the Java queue example. Inspect [the handler](../examples/java-sqs/RetryLab.java) and [queue configuration](../examples/java-sqs/template.yaml) before sharing them.
+Which idea could fail? Switch to the Java queue example. Inspect [the handler](../examples/java-sqs/RetryLab.java) and [queue configuration](../examples/java-sqs/template.yaml) before sharing them.
 
 ```text
 /factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Can retrying only failed orders lose order B? Suggest a way to test it.
@@ -99,7 +103,7 @@ Look for the setting that tells the queue to respect a list of failed records. S
 
 ### Design
 
-**How small can the change be?** Give the assistant the decision and limits in your own words.
+How small can the change be? Give the assistant the decision and limits in your own words.
 
 ```text
 /factory-design A $5 coupon on a $30 cart must leave $25 after a retry. Preserve other coupon IDs and the JavaScript API. Propose a test and a way to undo the change.
@@ -109,7 +113,7 @@ Look for a check on the coupon ID, a retry test and a rollback. This command wor
 
 ### Build
 
-**What would the edit look like?** Return to the original sample files, inspect them, then request a proposal.
+What would the edit look like? Return to the original sample files, inspect them, then request a proposal.
 
 ```text
 /factory-build files examples/sessions/checkout/coupon.mjs examples/sessions/checkout/coupon.test.mjs -- Apply a coupon ID once per cart. Preserve distinct coupons and a zero minimum total. Show the retry test.
@@ -119,7 +123,7 @@ This form returns a proposal in chat. [Use it with your own language](project-bu
 
 ### Review
 
-**Would a passing result hide a mistake?** This separate exercise uses a small greeting function. The person operating a trusted clone runs local tests with a simulated builder and reviewers.
+Would a passing result hide a mistake? This separate exercise uses a small greeting function. The person operating a trusted clone runs local tests with a simulated builder and reviewers.
 
 ```sh
 python3 factory.py demo --out runs/hello-demo
@@ -135,7 +139,7 @@ Ask what happens to a valid name with spaces. Look for a counterexample and gaps
 
 ### Monitor
 
-**Did the intended revision reach production?** First generate a simulated report.
+Did the intended revision reach production? First generate a simulated report.
 
 ```sh
 python3 tools/pipeline.py --demo --out reports/tour
@@ -163,9 +167,9 @@ Look for the merge revision, target environment and time of observation. This sk
 
 ## 6. Bring the pattern to your project
 
-**Already in your project?** [Ask the assistant to install and verify the coordinator](../INSTALL.md). For a feature across projects, [give the assistant a map](meta-repo.md).
+Already in your project? [Ask the assistant to install and verify the coordinator](../INSTALL.md). For a feature across projects, [give the assistant a map](meta-repo.md).
 
-**Prefer an isolated workspace?** From the Factory folder, replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
+Prefer an isolated workspace? From the Factory folder, replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
 
 ```sh
 python3 -IB session.py ../shop --client codex
@@ -196,9 +200,9 @@ A skill describes the job. A role describes who can do it and with which tools. 
 | [factory-review](#review) | [Codex](../.agents/skills/factory-review/SKILL.md) · [policy](../.agents/skills/factory-review/agents/openai.yaml) | [Claude](../.claude/skills/factory-review/SKILL.md) | [Kiro](../.kiro/skills/factory-review/SKILL.md) | [factory-evidence-reviewer](../.claude/agents/factory-evidence-reviewer.md) |
 | [factory-monitor](#monitor) | [Codex](../.agents/skills/factory-monitor/SKILL.md) · [policy](../.agents/skills/factory-monitor/agents/openai.yaml) | [Claude](../.claude/skills/factory-monitor/SKILL.md) | [Kiro](../.kiro/skills/factory-monitor/SKILL.md) | [factory-evidence-reviewer](../.claude/agents/factory-evidence-reviewer.md) |
 
-**Kiro** · Use the regular agent for the coordinator and the complete skill set. The optional [factory-guide](../.kiro/agents/factory-guide.json) is limited to grill, research and design. In the full checkout, `kiro-cli --v3 --agent factory-guide` selects that guide. It cannot build or delegate.
+Kiro · Use the regular agent for the coordinator and the complete skill set. The optional [factory-guide](../.kiro/agents/factory-guide.json) is limited to grill, research and design. In the full checkout, `kiro-cli --v3 --agent factory-guide` selects that guide. It cannot build or delegate.
 
-**Codex** · The [project instructions](../AGENTS.md) describe the main session and standalone commands. **Claude Code** uses [project instructions](../CLAUDE.md) and the role selected by the standalone skill. These settings describe the intended behavior. Verify what your client reports before relying on it.
+Codex · The [project instructions](../AGENTS.md) describe the main session and standalone commands. Claude Code uses [project instructions](../CLAUDE.md) and the role selected by the standalone skill. These settings describe the intended behavior. Verify what your client reports before relying on it.
 
 ### Optional skills for your own project
 

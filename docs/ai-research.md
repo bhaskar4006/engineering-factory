@@ -24,13 +24,13 @@ Try the [statistics exercise](math.md#how-to-check-a-speedup). Then [choose a bu
 
 Start in the Factory project. Review the [Java example](../examples/java-sqs/RetryLab.java) and [queue setting](../examples/java-sqs/template.yaml) before sharing them with your assistant. Choose one prompt in chat.
 
-**Claude Code or Kiro**
+Claude Code or Kiro
 
 ```text
 /factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Reduce retry work without losing or duplicating any order.
 ```
 
-**Codex**
+Codex
 
 ```text
 $factory-research files examples/java-sqs/RetryLab.java examples/java-sqs/template.yaml -- Reduce retry work without losing or duplicating any order.
@@ -58,4 +58,4 @@ python3 tools/research.py demo
 
 The runner compares five scheduling rules on 14 simulated builds. It selects one qualifying rule, then checks it on 12 fresh builds. No AI or account is required. The runner leaves the pipeline unchanged.
 
-With [your own build history](experiments.md), use two nonoverlapping groups of 8–40 builds each. The runner can also test **up to two extra proposals total**, shared between local and AI-generated rules. With approved paid generation and Docker, a second AI proposal can use the first proposal’s aggregate scores. If no idea qualifies, the runner leaves the fresh group untouched. A failed final check keeps the current approach. A successful check starts a discussion.
+With [your own build history](experiments.md), use two nonoverlapping groups of 8–40 builds each. The runner can also test up to two extra proposals total, shared between local and AI-generated rules. With approved paid generation and Docker, a second AI proposal can use the first proposal’s aggregate scores. If no idea qualifies, the runner leaves the fresh group untouched. A failed final check keeps the current approach. A successful check starts a discussion.

@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a **read-only observer**. It builds a local HTML report. The offline demo runs on one thread. It needs no model, server, webhook or repository installation.
+Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a read-only observer. It builds a local HTML report. The offline demo runs on one thread. It needs no model, server, webhook or repository installation.
 
 ## Try the delivery board
 
@@ -12,16 +12,16 @@ From the Engineering Factory root, on Linux or macOS with Python 3.11 or later, 
 python3 tools/pipeline.py --demo --out reports/tour
 ```
 
-Open **reports/tour/index.html** in a browser. Or download and open [the ready-made example](../examples/pipeline/demo.html) locally.
+Open reports/tour/index.html in a browser. Or download and open [the ready-made example](../examples/pipeline/demo.html) locally.
 
-1. Search for `#219`. Open the failed revision in a separate tab. In the first tab pick the earlier revision. Explain why a newer head makes the earlier one **Superseded**.
-2. Clear the search and choose **Deployed**. PR 218 starts at `fc281cdfc` and deploys `ab8926efa`. The report shows separate evidence for each revision. A squash merge often changes the SHA.
-3. Clear the filter. Look at **Waiting**. The staging deployment succeeded. The production gate still needs its owner. A successful build alone gives no evidence of deployment.
-4. Compare **No evidence** with **Failed**. The first needs a source or correlation check. The second has an observed failure to investigate. The example uses synthetic records throughout.
+1. Search for `#219`. Open the failed revision in a separate tab. In the first tab pick the earlier revision. Explain why a newer head makes the earlier one Superseded.
+2. Clear the search and choose Deployed. PR 218 starts at `fc281cdfc` and deploys `ab8926efa`. The report shows separate evidence for each revision. A squash merge often changes the SHA.
+3. Clear the filter. Look at Waiting. The staging deployment succeeded. The production gate still needs its owner. A successful build alone gives no evidence of deployment.
+4. Compare No evidence with Failed. The first needs a source or correlation check. The second has an observed failure to investigate. The example uses synthetic records throughout.
 
-**Keep the right push in view.** Select a card to pin its workstream in the URL fragment. Search by PR, branch, title, SHA, push ID or exact workstream key. Two pushes of the same SHA can have different outcomes. For example, `Push 8106` finds the current export workstream. The search text stays out of the address.
+Keep the right push in view. Select a card to pin its workstream in the URL fragment. Search by PR, branch, title, SHA, push ID or exact workstream key. Two pushes of the same SHA can have different outcomes. For example, `Push 8106` finds the current export workstream. The search text stays out of the address.
 
-When a watch refresh changes the selected push’s status, the details stay on that push even if the list filter now excludes it. Use **Show in list** to clear the filters. If the push ages out, the page shows a missing selection. **Show latest** clears it. Deliberately editing a filter that excludes the selected row releases its pin. To keep following one push, keep it in a separate tab and filter in the first tab.
+When a watch refresh changes the selected push’s status, the details stay on that push even if the list filter now excludes it. Use Show in list to clear the filters. If the push ages out, the page shows a missing selection. Show latest clears it. Deliberately editing a filter that excludes the selected row releases its pin. To keep following one push, keep it in a separate tab and filter in the first tab.
 
 If a managed browser blocks downloaded HTML, use an approved local viewer. For the synthetic example alone, you can run `python3 -m http.server 8000 --bind 127.0.0.1 --directory examples/pipeline`, visit `http://127.0.0.1:8000/demo.html` and stop the server with Ctrl+C when finished. Keep live and private reports out of that directory.
 
@@ -41,13 +41,13 @@ python3 tools/pipeline.py --repo OWNER/REPO --pr 42 --target production \
   --out reports/pr-42 --watch 90 --cycles 20
 ```
 
-The first observation runs immediately. Subsequent rounds start after a 90-second pause following the previous round. The HTML reloads while the watcher is active. **Open in separate tab** pins a specific revision, including its push identity where known. The old tab stays on the old revision if the PR gets another commit. Open the new head from the main board. Stop with Ctrl+C. Check the printed time before acting. A saved report can outlive its process.
+The first observation runs immediately. Subsequent rounds start after a 90-second pause following the previous round. The HTML reloads while the watcher is active. Open in separate tab pins a specific revision, including its push identity where known. The old tab stays on the old revision if the PR gets another commit. Open the new head from the main board. Stop with Ctrl+C. Check the printed time before acting. A saved report can outlive its process.
 
 A normal `factory.py draft` prints the resulting PR URL and corresponding tracker command. It does not start the watcher. For an interactive [Claude Code](claude-code.md) explanation, run `/factory-monitor reports/pr-42` on an approved saved snapshot. The skill reads one report. The Python command does the monitoring.
 
 ### When the queue works but the deployment is unverified
 
-An identity can read pull requests and checks while lacking access to deployment history. Select the **Incomplete** card and inspect its warnings. On an explicit GitHub integration or token denial, the report names the affected read permission. For example, a `Deployments` warning covers both the deployment list and status history. A rate limit can also return 403, so an unexplained 403 alone does not trigger that advice.
+An identity can read pull requests and checks while lacking access to deployment history. Select the Incomplete card and inspect its warnings. On an explicit GitHub integration or token denial, the report names the affected read permission. For example, a `Deployments` warning covers both the deployment list and status history. A rate limit can also return 403, so an unexplained 403 alone does not trigger that advice.
 
 Confirm which approved identity is active with `gh auth status`. Use an identity that already has the required read access for that repository, or ask the release owner for the exact revision's [trusted export](#other-pipelines-and-durable-push-records) and inspect it separately in offline mode. A supplemental feed does not erase a failed GitHub read. Keep the result unresolved until the source can be checked. A repository with no deployment process can simply use its normal tests and skip the watch.
 
@@ -80,12 +80,12 @@ A typical poll reads the PR and four sources per SHA, plus environment status ca
 
 ## What the evidence means
 
-- **Identity.** The [repository events feed](https://docs.github.com/en/rest/activity/events#list-repository-events) can lag and expose only a recent window. The observer examines up to 300 events, ignores branch deletions and also checks the current tip. An event covers the last commit of a push. A tip fallback uses commit time and is labeled separately. A PR selector uses PR update or merge time. Pin an intermediate commit with `--sha`. For a complete ledger, keep durable records at the source and use the receipt route below.
-- **Lineage.** A unique same-repo PR with the exact head SHA can be associated automatically. Several possible PRs are ambiguous. Select one explicitly. A real merged PR switches to its reported merge SHA for release evidence. The pre-merge data stays visible. Closed, superseded and unmerged heads cannot earn a deployed verdict. A later cherry-pick, release build from another SHA, artifact promotion or cross-repository deployment requires separate trace evidence. The observer never guesses from a matching title.
-- **Checks.** The observer reads [workflow runs](https://docs.github.com/en/rest/actions/workflow-runs), checks and legacy commit statuses. Scheduled workflows are excluded. Reruns keep their attempt number. A failing, cancelled or pending job can keep the overall change from being clear even if a specific environment shows success. Missing checks and missing permissions have distinct displays.
-- **Deployments.** The newest deployment ID for each environment and the newest status ID for that deployment determine the observation. Only a successful matching target counts. GitHub deployments must represent a durable deploy task. A restart, transient preview, superseded release or pre-merge record is insufficient. A production name with an explicit non-production flag requires investigation. Check the [deployment records](https://docs.github.com/en/rest/deployments/deployments) when target names differ.
-- **Scope.** Green records show what the provider reported for that revision at the observation time. They cannot prove current traffic, application health, required review, complete pipeline coverage, artifact identity or rollback readiness. Check the deployed artifact, exercise the user journey and compare health with the service owner's thresholds. Record the recovery action and owner.
-- **Limits.** Capped or inconsistent API responses, failed reads and ambiguous evidence produce warnings. Up to three 100-row pages per CI or deployment source, 12 environments and fewer than 100 statuses per deployment are supported. Only the last 40 observed transitions are kept per workstream. Brief changes between polls may be invisible.
+- Identity. The [repository events feed](https://docs.github.com/en/rest/activity/events#list-repository-events) can lag and expose only a recent window. The observer examines up to 300 events, ignores branch deletions and also checks the current tip. An event covers the last commit of a push. A tip fallback uses commit time and is labeled separately. A PR selector uses PR update or merge time. Pin an intermediate commit with `--sha`. For a complete ledger, keep durable records at the source and use the receipt route below.
+- Lineage. A unique same-repo PR with the exact head SHA can be associated automatically. Several possible PRs are ambiguous. Select one explicitly. A real merged PR switches to its reported merge SHA for release evidence. The pre-merge data stays visible. Closed, superseded and unmerged heads cannot earn a deployed verdict. A later cherry-pick, release build from another SHA, artifact promotion or cross-repository deployment requires separate trace evidence. The observer never guesses from a matching title.
+- Checks. The observer reads [workflow runs](https://docs.github.com/en/rest/actions/workflow-runs), checks and legacy commit statuses. Scheduled workflows are excluded. Reruns keep their attempt number. A failing, cancelled or pending job can keep the overall change from being clear even if a specific environment shows success. Missing checks and missing permissions have distinct displays.
+- Deployments. The newest deployment ID for each environment and the newest status ID for that deployment determine the observation. Only a successful matching target counts. GitHub deployments must represent a durable deploy task. A restart, transient preview, superseded release or pre-merge record is insufficient. A production name with an explicit non-production flag requires investigation. Check the [deployment records](https://docs.github.com/en/rest/deployments/deployments) when target names differ.
+- Scope. Green records show what the provider reported for that revision at the observation time. They cannot prove current traffic, application health, required review, complete pipeline coverage, artifact identity or rollback readiness. Check the deployed artifact, exercise the user journey and compare health with the service owner's thresholds. Record the recovery action and owner.
+- Limits. Capped or inconsistent API responses, failed reads and ambiguous evidence produce warnings. Up to three 100-row pages per CI or deployment source, 12 environments and fewer than 100 statuses per deployment are supported. Only the last 40 observed transitions are kept per workstream. Brief changes between polls may be invisible.
 
 ## When the deployed commit differs from the source
 
@@ -95,8 +95,8 @@ In a [real deployment example](appendix.md#why-the-release-revision-matters), th
 
 For your own release, compare two records in the existing release system.
 
-1. **Build record.** Verify the approved builder and workflow, repository, exact checkout revision, run and attempt. For a merged PR, check the release SHA. Identify the output component and immutable digest in its [build provenance](https://slsa.dev/spec/v1.2/build-provenance). Use the service owner’s approved verifier. If the project publishes [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), the [official verification command](https://cli.github.com/manual/gh_attestation_verify) supports repository, signer workflow and source digest constraints. Check the local CLI version and policy first.
-2. **Rollout record.** Confirm the actual destination, component, deployment ID, success time and digest of the artifact installed there. Compare like with like. A mutable tag is insufficient. A [multi-platform image index and its platform-specific image](https://docs.docker.com/dhi/explore/security-concepts/digests/) have different digests. Verify the corresponding manifest entry before making a connection.
+1. Build record. Verify the approved builder and workflow, repository, exact checkout revision, run and attempt. For a merged PR, check the release SHA. Identify the output component and immutable digest in its [build provenance](https://slsa.dev/spec/v1.2/build-provenance). Use the service owner’s approved verifier. If the project publishes [GitHub artifact attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations), the [official verification command](https://cli.github.com/manual/gh_attestation_verify) supports repository, signer workflow and source digest constraints. Check the local CLI version and policy first.
+2. Rollout record. Confirm the actual destination, component, deployment ID, success time and digest of the artifact installed there. Compare like with like. A mutable tag is insufficient. A [multi-platform image index and its platform-specific image](https://docs.docker.com/dhi/explore/security-concepts/digests/) have different digests. Verify the corresponding manifest entry before making a connection.
 
 If a record is missing, ask the release owner for it. Never manufacture a source deployment using a destination timestamp or use the Git revision of a deployment configuration as an image digest. Keep health evidence on the revision and component the telemetry actually measured. The tracker cannot authenticate attestations or infer artifact lineage.
 
@@ -119,17 +119,17 @@ It should show a gate waiting on `1111111111` and deployment success on `2222222
 
 Use UTC ISO 8601 timestamps or explicit offsets. Keep one repository per file and the full lowercase SHA. Use a stable check name per provider. States are `pending`, `running`, `waiting`, `success`, `failure`, `cancelled`, `skipped`, `inactive` or `unknown`. Use positive integer attempts smaller than 2⁵³. Highest attempt wins, then the newest time. Conflicting duplicate states at the same attempt and time stop the import. Every offline receipt must follow its own push, even when a later attempt supersedes it. Use a regular file without a symbolic link. Write a complete temporary file and rename it into place. Rotate at 5 MB or 100 offline pushes.
 
-For a live GitHub PR whose external CI is missing from GitHub, use `--repo OWNER/REPO --pr 42 --feed reports/ci.local.jsonl`. Supply CI or deployment lines only, without `push_id`. Bind post-merge evidence to the actual release SHA. Keep the supplement scoped to monitored commits. Unmatched receipts raise a warning. Two sources claiming the same target result in **Incomplete**. Pick one authoritative target feed.
+For a live GitHub PR whose external CI is missing from GitHub, use `--repo OWNER/REPO --pr 42 --feed reports/ci.local.jsonl`. Supply CI or deployment lines only, without `push_id`. Bind post-merge evidence to the actual release SHA. Keep the supplement scoped to monitored commits. Unmatched receipts raise a warning. Two sources claiming the same target result in Incomplete. Pick one authoritative target feed.
 
 ### Identify the source of a success
 
-**GitHub + receipts** means the current report combines GitHub results and imported events. Look beside the target success time for **GitHub deployment** or **Exported receipt**. A check from an external CI system can accompany a deployment reported directly by GitHub. The individual rows label receipt attempts separately from GitHub IDs. Inspect the actual rollout in the named system. The source label does not authenticate a file.
+GitHub + receipts means the current report combines GitHub results and imported events. Look beside the target success time for GitHub deployment or Exported receipt. A check from an external CI system can accompany a deployment reported directly by GitHub. The individual rows label receipt attempts separately from GitHub IDs. Inspect the actual rollout in the named system. The source label does not authenticate a file.
 
 ## Retain only what you need
 
 `state.json` holds the current workstreams and recent transitions. The standalone `index.html` embeds all changes, including titles, branches and GitHub metadata. The search box and filters are visual aids. Treat both files as private. The lock prevents simultaneous refreshes of the same report. Preserve an earlier snapshot separately before rotating or changing selections.
 
-Exit 0 means the final observation completed without collection or completeness errors. A reported **Failed** change can still have exit 0. Inspect the recorded status. Exit 1 indicates a collection problem or invalid run. Never wire this command directly to merge or production approval.
+Exit 0 means the final observation completed without collection or completeness errors. A reported Failed change can still have exit 0. Inspect the recorded status. Exit 1 indicates a collection problem or invalid run. Never wire this command directly to merge or production approval.
 
 ## After a successful deployment
 

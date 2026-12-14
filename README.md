@@ -1,22 +1,20 @@
-# Engineering Factory
-
-**Give your AI assistant one goal. Let it explore ideas, test the change and show you the evidence.**
-
-[**Start here**](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Skills and agents](docs/tutorial.md#open-the-instructions)
-
 <p align="center">
-  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="520" alt="What if AI tested its own ideas? One goal goes to a coordinator. A researcher and a tester investigate in parallel and bring back one result."></a>
+  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="880" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
 </p>
+
+Give your coding assistant one goal. Let it explore alternatives, look for a test that could prove an idea wrong and show you what happened. You decide when it can edit and what ships.
+
+[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Skills and agents](docs/tutorial.md#open-the-instructions)
 
 ## Choose your setup
 
-The workflow works with **any coding harness**. A harness is the app or command line that gives an AI model access to your project and tools. Engineering Factory ships skills for [Codex](docs/codex.md), [Claude Code](docs/claude-code.md) and [Kiro](docs/kiro.md). With another assistant, [use the same prompts without installing skills](docs/tutorial.md#use-any-other-harness).
+A coding harness connects AI to your project and tools. You can use this workflow with any harness. Engineering Factory ships skills for [Codex](docs/codex.md), [Claude Code](docs/claude-code.md) and [Kiro](docs/kiro.md). With another assistant, [use the same prompts without installing skills](docs/tutorial.md#use-any-other-harness).
 
-[**Herdr**](docs/herdr.md) is the preferred terminal for working on several projects. One tab per project is enough. You can use your existing terminal or editor too.
+[Herdr](docs/herdr.md) is the preferred terminal for working on several projects. Use one session per project. You can use your existing terminal or editor too.
 
 ## Ask your agent to set it up
 
-Open **your application** in Codex, Claude Code or Kiro. Paste this in a regular chat.
+Open your application in Codex, Claude Code or Kiro. Paste this in a regular chat.
 
 ```text
 Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md.
@@ -28,6 +26,18 @@ Leave my code and settings alone. Show me the first prompt.
 With local command and write access, the assistant can add the project files and check them. Reopen the project to try `$factory-goal` in Codex or `/factory-goal` in Claude Code or Kiro. Setup runs no goal on its own.
 
 [Installation and verification](INSTALL.md) · [Reading map for agents](llms.txt) · [Map several repositories](docs/meta-repo.md)
+
+## One goal, eight skills
+
+Start with the coordinator. Where the harness supports parallel agents, one investigates options while another looks for a case that would break them. The coordinator brings the evidence together and makes an edit only if you asked for one. If it works alone, it should say so.
+
+<p align="center">
+  <a href="docs/tutorial.md#open-the-instructions"><img src="docs/images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
+</p>
+
+The full checkout includes the coordinator and seven skills you can call separately. Choose the one that answers your question. A coordinator-only install is enough to start.
+
+[Try two projects in parallel](docs/parallel-work.md) · [Choose a skill](docs/tools.md#seven-optional-standalone-skills) · [Open the diagram](docs/images/eight-skills.png)
 
 ## Try it in two minutes
 
@@ -41,13 +51,13 @@ python3 -B practice.py --client codex
 
 Replace `codex` with `claude` or `kiro` for your client. The command creates two disposable folders and prints a prompt for each. No model call runs during setup.
 
-Open the printed **checkout** folder in your assistant. Send this in **chat**. In Claude Code or regular Kiro, change the first `$` to `/`.
+Open the printed checkout folder in your assistant. Send this in chat. In Claude Code or regular Kiro, change the first `$` to `/`.
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
-**What to look for.** Two existing tests pass even with the bug. A new test should catch the second discount, then pass after the fix. Ask to see the failure, the change and the rerun. [Walk through the exercise](docs/tutorial.md#2-give-the-coordinator-one-goal).
+Two existing tests pass even with the bug. A new test should catch the second discount, then pass after the fix. Ask to see the failure, the change and the rerun. [Walk through the exercise](docs/tutorial.md#2-give-the-coordinator-one-goal).
 
 ## Take it to a real project
 
@@ -59,7 +69,7 @@ $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying
 | Review | What would make this unsafe to release? | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). People decide what ships. |
 | Observe | Did the change help customers? | [Track each push through deployment](docs/pipeline.md) while the monitor runs, then [check the customer journey](docs/canary.md). |
 
-**Next project?** [Launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md). To try all eight skills, open the [full Factory checkout](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps). [Find every skill and agent](docs/tutorial.md#open-the-instructions).
+For a second project, [launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md).
 
 ## Where to find things
 

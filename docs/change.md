@@ -1,6 +1,6 @@
 # Prepare a peer review from two commits
 
-Use this optional command when a reviewer needs to know **what changed, who might call it and what to check first**. It works with any language. Start from the trusted factory checkout. It runs local Git reads and asks up to three questions. The ordinary review, tests and release process stay in place.
+Use this optional command when a reviewer needs to know what changed, who might call it and what to check first. It works with any language. Start from the trusted factory checkout. It runs local Git reads and asks up to three questions. The ordinary review, tests and release process stay in place.
 
 ## Start with Git alone
 
@@ -19,9 +19,9 @@ python3 -B tools/change.py --repo "$CHECKOUT" --base "$BASE_SHA"
 
 Use `--head "$HEAD_SHA"` to pin a specific tip. Use full 40-digit SHA-1 commit IDs. Only the literal `HEAD` can stand in for the tip. The command resolves it locally and checks that it stayed put. Detached HEAD and linked worktrees work too. The output excludes staged, unstaged and untracked files.
 
-For a **last-commit-only** comparison, use the first parent of the latest commit (`HEAD^1`) as the base. A two-commit change might modify a Go service and fixture first, then a TypeScript test. Comparing only the last commit would show one path and miss the other two.
+For a last-commit-only comparison, use the first parent of the latest commit (`HEAD^1`) as the base. A two-commit change might modify a Go service and fixture first, then a TypeScript test. Comparing only the last commit would show one path and miss the other two.
 
-**Check the two printed commits against the intended change.** A valid ancestor may be old. If the target advanced independently, using its latest tip as the base could misreport target-only changes as deletions. The command stops on divergence or missing ancestry. Compare from a verified common ancestor for historical review, then check integration with the current target separately. Repeat after a rebase, squash, new head or change of target.
+Check the two printed commits against the intended change. A valid ancestor may be old. If the target advanced independently, using its latest tip as the base could misreport target-only changes as deletions. The command stops on divergence or missing ancestry. Compare from a verified common ancestor for historical review, then check integration with the current target separately. Repeat after a rebase, squash, new head or change of target.
 
 Add `--details` to see escaped paths, old and new Git modes and, with a catalog, package IDs, owners and caller repositories. Moves appear as a deletion and an addition so both paths receive attention. Symlinks and submodule pointers are reported without following their targets. Path-based hints about access, deployment, agent instructions, dependencies and data need human interpretation. Read the full diff and review affected callers even when no hint appears.
 

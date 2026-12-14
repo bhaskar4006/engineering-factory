@@ -1,12 +1,12 @@
 # Check a deployed service once
 
-**Did customers see a material change during this window?** A successful deployment only establishes what the provider reported. This optional Python 3.11+ check compares one trusted export for a candidate and a concurrent control. Run it by hand. It makes no calls, starts no monitor and cannot approve, promote, roll back or alter a release.
+Did customers see a material change during this window? A successful deployment only establishes what the provider reported. This optional Python 3.11+ check compares one trusted export for a candidate and a concurrent control. Run it by hand. It makes no calls, starts no monitor and cannot approve, promote, roll back or alter a release.
 
 ```sh
 python3 tools/canary.py demo
 ```
 
-The synthetic [pipeline](pipeline.md) shows PR 218 deployed to production as deployment 33. The journey passes, and 11 of 10,000 candidate requests fail versus 90 of 90,000 control requests. The error rates are within the example limits. **p99 rises from 260 ms to 430 ms**, exceeding both the 350 ms ceiling and the allowed 80 ms increase. The result is `CONCERN`. Inspect slow requests and endpoint mix with the service owner. This example uses the fixture clock and makes no claim about a live service.
+The synthetic [pipeline](pipeline.md) shows PR 218 deployed to production as deployment 33. The journey passes, and 11 of 10,000 candidate requests fail versus 90 of 90,000 control requests. The error rates are within the example limits. p99 rises from 260 ms to 430 ms, exceeding both the 350 ms ceiling and the allowed 80 ms increase. The result is `CONCERN`. Inspect slow requests and endpoint mix with the service owner. This example uses the fixture clock and makes no claim about a live service.
 
 | Observation | Meaning | Check exit |
 |---|---|---|
@@ -15,7 +15,7 @@ The synthetic [pipeline](pipeline.md) shows PR 218 deployed to production as dep
 | `CONCERN` | Investigate a failed candidate journey or an observed limit breach. Control degradation can also indicate a shared service problem. | 1 |
 | `WITHIN_POLICY` | All required indicators met the frozen limits for this one interval. | 0 |
 
-Malformed input, uncertain deployment identity or an unwritable receipt returns 2. The demo returns 0 when the exercise completes. **No exit code authorizes an action.**
+Malformed input, uncertain deployment identity or an unwritable receipt returns 2. The demo returns 0 when the exercise completes. No exit code authorizes an action.
 
 ## Use a trusted local export
 
@@ -38,12 +38,12 @@ python3 tools/canary.py check --state reports/pr-42/state.json \
 
 ## Measurement contract
 
-- **Timing.** Use timestamps with a timezone. Start at deployment success plus `warmup_seconds` (0–86,400). Measure both arms over exactly `window_seconds` (1–86,400). Include the start and exclude the end. Export at or after the end. At the end plus `max_age_seconds` (1–86,400), results expire. A new snapshot or a later export cannot extend that deadline.
-- **Attribution.** Pin the deployment and distinct full control SHA. Scope the versioned `measurement` ID to one service and one agreed query definition. Supply both runtime SHAs. Record the candidate journey name, release, time and outcome (`passed`, `failed` or `unknown`). A valid failed journey remains a concern even if a metric is missing.
-- **Coverage and mix.** Set each arm's `complete` only for full coverage of the shared interval. Set `comparable` only after confirming comparable assignment, geography, endpoints, clients and load. The observed candidate share must fall within the planned split plus or minus its tolerance. Both use basis points, so 1,000 ± 100 means 9% through 11%. Neither endpoint can be zero or 100%.
-- **Samples.** Count every eligible request once under the same retry and timeout rules. Include failed requests and timeouts in errors. Require integer counts and the same latency population as the request denominator. Each arm must meet `min_requests` (at least 100). One observation in the upper 1% is a structural minimum. At 1,000 samples the upper 1% still contains only about ten observations. Choose a defensible minimum for the risks involved.
-- **Comparisons.** Supply finite, nonnegative p95 and p99 milliseconds with p95 ≤ p99 and up to six decimal places. Compute each quantile over the complete distribution or compatible merged histograms. Never average percentiles. Use integer policy limits in milliseconds and errors per million requests. Absolute ceilings apply to both arms. Compare candidate minus control only for comparable samples. A value exactly at its limit is allowed. Zero control errors require no special ratio.
-- **Gaps.** A fresh, attributable absolute breach still warrants investigation when the opposite arm is incomplete. Missing data alone never establishes success or failure. Stale or mismatched windows cannot support current claims. A favorable result describes these observations only. It does not establish statistical equivalence.
+- Timing. Use timestamps with a timezone. Start at deployment success plus `warmup_seconds` (0–86,400). Measure both arms over exactly `window_seconds` (1–86,400). Include the start and exclude the end. Export at or after the end. At the end plus `max_age_seconds` (1–86,400), results expire. A new snapshot or a later export cannot extend that deadline.
+- Attribution. Pin the deployment and distinct full control SHA. Scope the versioned `measurement` ID to one service and one agreed query definition. Supply both runtime SHAs. Record the candidate journey name, release, time and outcome (`passed`, `failed` or `unknown`). A valid failed journey remains a concern even if a metric is missing.
+- Coverage and mix. Set each arm's `complete` only for full coverage of the shared interval. Set `comparable` only after confirming comparable assignment, geography, endpoints, clients and load. The observed candidate share must fall within the planned split plus or minus its tolerance. Both use basis points, so 1,000 ± 100 means 9% through 11%. Neither endpoint can be zero or 100%.
+- Samples. Count every eligible request once under the same retry and timeout rules. Include failed requests and timeouts in errors. Require integer counts and the same latency population as the request denominator. Each arm must meet `min_requests` (at least 100). One observation in the upper 1% is a structural minimum. At 1,000 samples the upper 1% still contains only about ten observations. Choose a defensible minimum for the risks involved.
+- Comparisons. Supply finite, nonnegative p95 and p99 milliseconds with p95 ≤ p99 and up to six decimal places. Compute each quantile over the complete distribution or compatible merged histograms. Never average percentiles. Use integer policy limits in milliseconds and errors per million requests. Absolute ceilings apply to both arms. Compare candidate minus control only for comparable samples. A value exactly at its limit is allowed. Zero control errors require no special ratio.
+- Gaps. A fresh, attributable absolute breach still warrants investigation when the opposite arm is incomplete. Missing data alone never establishes success or failure. Stale or mismatched windows cannot support current claims. A favorable result describes these observations only. It does not establish statistical equivalence.
 
 ## Optional private receipt
 

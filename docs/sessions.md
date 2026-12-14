@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Give your assistant a goal in the project where it belongs. A **worktree** is a separate working folder and branch backed by the same Git repository. A **session** is the conversation in that folder. The two research assignments happen inside the session.
+Give your assistant a goal in the project where it belongs. A worktree is a separate working folder and branch backed by the same Git repository. A session is the conversation in that folder. The two research assignments happen inside the session.
 
 ## Open a project
 
@@ -26,7 +26,7 @@ Replace `../shop` with your checkout. Choose one client you already have install
 
 Omit `--open` to preview the local branch, commit and path. The launcher checks the pinned commit for conflicting setup files before it reserves the project. A different skill, an extra file inside the selected skill or an existing Claude command with the same name can stop the preview. `--prepare` creates the worktree without starting a client. `--open` creates it and starts one interactive client. The launcher's Git steps stay local. The client uses your existing permissions, billing and model settings.
 
-**Send one message.** In the new Codex chat, for example, enter
+Send one message. In the new Codex chat, for example, enter
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
@@ -36,7 +36,7 @@ The coordinator chooses research, planning, implementation or assessment of a sa
 
 ## Open another project while the first runs
 
-Leave the shop client open. In a new terminal at the Factory folder, point the same command at a **different** repository. You can use the same client twice.
+Leave the shop client open. In a new terminal at the Factory folder, point the same command at a different repository. You can use the same client twice.
 
 ```sh
 python3 -IB session.py ../shipping --client claude --open
@@ -48,7 +48,7 @@ python3 -IB session.py ../shipping --client claude --open
 
 Return to the first project for its diff and test results. The second should have findings and no application changes. An approval prompt may pause either session. Closing the client can stop its work. No server, permanent background agent or scheduled hook is installed.
 
-**Optional direct start.** In Codex or Claude Code, append `--goal 'Investigate slow receipt generation. No edits.'` to `--open`. The launcher prefixes the skill and passes one literal argument to the client. This can immediately send text to a model and incur charges. Command arguments can appear in shell history and process lists. For sensitive work, keep sensitive data out of the prompt and enter the goal in the approved chat. Kiro takes goals in chat.
+Optional direct start. In Codex or Claude Code, append `--goal 'Investigate slow receipt generation. No edits.'` to `--open`. The launcher prefixes the skill and passes one literal argument to the client. This can immediately send text to a model and incur charges. Command arguments can appear in shell history and process lists. For sensitive work, keep sensitive data out of the prompt and enter the goal in the approved chat. Kiro takes goals in chat.
 
 ## Two tasks in the same repository
 

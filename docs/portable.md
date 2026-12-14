@@ -14,9 +14,9 @@ A successful check means the files match. Reopen the target project to check tha
 
 ## What gets copied
 
-Run the installer from a trusted Factory checkout. First omit `--install` to see the file list. Replace `../orders` with an **existing application directory** and keep it stable during setup.
+Run the installer from a trusted Factory checkout. First omit `--install` to see the file list. Replace `../orders` with an existing application directory and keep it stable during setup.
 
-**One goal per session.** [Install just the coordinator](day-one.md) using `--goal-only`. It adds a single instruction file in Claude Code or Kiro, two files in Codex and four with `--client all`. This also works alongside older planning skills. To install the coordinator and the three planning skills together, use `--with-goal` instead. Add `--with-build` as well for a separate chat-only proposal skill. Neither option starts a session.
+One goal per session. [Install just the coordinator](day-one.md) using `--goal-only`. It adds a single instruction file in Claude Code or Kiro, two files in Codex and four with `--client all`. This also works alongside older planning skills. To install the coordinator and the three planning skills together, use `--with-goal` instead. Add `--with-build` as well for a separate chat-only proposal skill. Neither option starts a session.
 
 | Option | Claude Code | Codex | Kiro | All |
 |---|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ Run the installer from a trusted Factory checkout. First omit `--install` to see
 | `--with-goal` | 7 | 8 | 5 | 20 |
 | `--with-goal --with-build` | 9 | 10 | 6 | 25 |
 
-**Default planning install.** Omit all three options for the original three standalone skills.
+Default planning install. Omit all three options for the original three standalone skills.
 
 | Terminal command | Project files added |
 |---|---|
@@ -33,13 +33,13 @@ Run the installer from a trusted Factory checkout. First omit `--install` to see
 | `python3 -IB skills.py ../orders --client kiro --install` | Three `.kiro/skills` folders and the optional `factory-guide` agent |
 | `python3 -IB skills.py ../orders --client all --install` | All 16 files above |
 
-**Optional fourth skill.** Include `--with-build` in both preview and install to add [project proposals](project-build.md). A fresh install then adds 8 files for Claude Code, 8 for Codex, 5 for Kiro or 21 for all clients. The installed builder proposes edits in chat only. It has no Factory run modes. Use the regular Kiro agent for this skill.
+Optional fourth skill. Include `--with-build` in both preview and install to add [project proposals](project-build.md). A fresh install then adds 8 files for Claude Code, 8 for Codex, 5 for Kiro or 21 for all clients. The installed builder proposes edits in chat only. It has no Factory run modes. Use the regular Kiro agent for this skill.
 
 No project build or model call runs during setup. You can use the installed commands in a project without a Factory checkout afterward. No application runtime, test framework or AWS credential is required for the skills themselves.
 
-- **Repeat or update.** Identical files show `SAME`. Compare a conflict with your local copy and merge deliberately. The installer never upgrades existing content. It checks the listed locations, not every plugin or user-level alias.
-- **Share or remove.** Review the diff, keep the [MIT notice](../LICENSE) with redistributed copies and follow the project's own review process. To retire the skills, revert your installation commit or remove only the files you added. Leave unrelated settings and folders intact.
-- **If commands are missing.** Reopen the trusted root where you installed them. Confirm the hidden folders are present, check the selected skill path and respect managed restrictions. A different branch or worktree needs the same reviewed files.
+- Repeat or update. Identical files show `SAME`. Compare a conflict with your local copy and merge deliberately. The installer never upgrades existing content. It checks the listed locations, not every plugin or user-level alias.
+- Share or remove. Review the diff, keep the [MIT notice](../LICENSE) with redistributed copies and follow the project's own review process. To retire the skills, revert your installation commit or remove only the files you added. Leave unrelated settings and folders intact.
+- If commands are missing. Reopen the trusted root where you installed them. Confirm the hidden folders are present, check the selected skill path and respect managed restrictions. A different branch or worktree needs the same reviewed files.
 
 ### Upgrade without losing local changes
 
@@ -57,7 +57,7 @@ Compare the generated files with their counterparts in your project using your e
 
 The goal coordinator can inspect the trusted project, share relevant context with subagents and make local changes for explicit implementation requests. Use a scoped workspace, review host access and keep secrets, private records and reserved tests outside it. Prompts cannot enforce isolation. Subagent calls can cost money.
 
-For standalone `factory-research` the question-only path asks for no tools. For more evidence, select **one to three** small UTF-8 text files that your organization allows this model to read. Check the whole path for links and the content for credentials, customer data, raw logs or withheld tests. Your client can include previous messages, project instructions and other context. Start fresh in an approved workspace. Skill instructions are guidance, not a sandbox.
+For standalone `factory-research` the question-only path asks for no tools. For more evidence, select one to three small UTF-8 text files that your organization allows this model to read. Check the whole path for links and the content for credentials, customer data, raw logs or withheld tests. Your client can include previous messages, project instructions and other context. Start fresh in an approved workspace. Skill instructions are guidance, not a sandbox.
 
 Optional local check from the Factory folder, using the bundled example
 
@@ -86,9 +86,9 @@ By default, [`factory-research`](ai-research.md) develops and challenges one alt
 /factory-research Budget 10 options. How could we cut time to the first failing test while still running every check?
 ```
 
-Expect a plan for at least **4 different approaches**. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate. With a Factory copy, [record the results locally](iterations.md#record-your-own-results).
+Expect a plan for at least 4 different approaches. Run the checks yourself and compare each approach with the same baseline. Count distinct measured alternatives only. Keep retries separate. With a Factory copy, [record the results locally](iterations.md#record-your-own-results).
 
-See [how the factory picks a minimum](iterations.md) for other budgets. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is **inconclusive**.
+See [how the factory picks a minimum](iterations.md) for other budgets. Keep the best working candidate. Pick a winner only if it passes a fresh test. If you can’t reach the minimum or run the fresh check, the result is inconclusive.
 
 ## One light check before a shared pilot
 

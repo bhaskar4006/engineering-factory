@@ -1,18 +1,18 @@
 # Get a proposal for your codebase
 
-**Start with the outcome.** If the right approach is unclear, [ask AI to investigate](ai-research.md). If you know the change, go straight to `factory-build`. It uses the language, style and interfaces of the files you select. You get a proposed edit and test in chat. You decide what to apply.
+Start with the outcome. If the right approach is unclear, [ask AI to investigate](ai-research.md). If you know the change, go straight to `factory-build`. It uses the language, style and interfaces of the files you select. You get a proposed edit and test in chat. You decide what to apply.
 
 ## Try it in the Factory project
 
 Inspect the [Go handler](../examples/welcome/handler.go). The candidate recognizes `es`. A user who types ` ES ` still gets English. Ask for one change to that candidate. Choose the command for your assistant.
 
-**Claude Code or Kiro** in a normal chat
+Claude Code or Kiro in a normal chat
 
 ```text
 /factory-build files examples/welcome/handler.go -- In the candidate only, accept spaces and mixed case for Spanish es. Keep English for other language codes.
 ```
 
-**Codex**
+Codex
 
 ```text
 $factory-build files examples/welcome/handler.go -- In the candidate only, accept spaces and mixed case for Spanish es. Keep English for other language codes.

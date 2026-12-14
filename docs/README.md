@@ -1,8 +1,8 @@
 # Start here
 
-**New to the Factory?** [Follow the first lesson](tutorial.md). You’ll open a practice project, ask why a coupon was applied twice and check the repair. One chat command is enough.
+New to the Factory? [Follow the first lesson](tutorial.md). You’ll open a practice project, ask why a coupon was applied twice and check the repair. One chat command is enough.
 
-**Already in your project?** [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
+Already in your project? [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
 
 [Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
 
@@ -16,9 +16,15 @@
 | 4. Decide | [Check the contract](contracts.md) if a mistake is costly. [Choose the reviewer](review.md). | The evidence meets the project’s rules. |
 | 5. Observe | [Follow a push](pipeline.md) and [test the customer experience](canary.md). | You can identify the deployed revision and show the customer result. |
 
-**Moving to your application?** Choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
+Moving to your application? Choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
 
 ## Find a skill or agent
+
+Start with Goal for a complete task. Use an individual skill for a narrower question. Select the diagram to open the instructions for each assistant.
+
+<p align="center">
+  <a href="tutorial.md#open-the-instructions"><img src="images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
+</p>
 
 [Goal](tutorial.md#2-give-the-coordinator-one-goal) · [Grill](tutorial.md#3-ask-the-question-that-changes-the-design) · [Map](tutorial.md#map) · [Research](tutorial.md#research) · [Design](tutorial.md#design) · [Build](tutorial.md#build) · [Review](tutorial.md#review) · [Monitor](tutorial.md#monitor)
 
@@ -29,7 +35,7 @@
 The rest is a reference. Open a topic when you need it.
 
 <details>
-<summary><strong>Set up your team and run several projects</strong></summary>
+<summary>Set up your team and run several projects</summary>
 
 - [First change in your application](day-one.md) · [Installer and privacy](portable.md) · [Pair exercise](onboarding.md)
 - [Herdr](herdr.md) · [Worktrees](worktrees.md) · [Project sessions](sessions.md) · [Two practice projects](parallel-work.md) · [Working in parallel](10x.md)
@@ -38,7 +44,7 @@ The rest is a reference. Open a topic when you need it.
 </details>
 
 <details>
-<summary><strong>Understand the code and choose a design</strong></summary>
+<summary>Understand the code and choose a design</summary>
 
 - [One decision and its tests](pattern.md) · [Requirements across packages](spec.md) · [Change proposals in your language](project-build.md)
 - [Meta-repository for agents](meta-repo.md) · [Dependency maps](architecture.md) · [Discover packages](discovery.md) · [Owners and consumers](catalog.md)
@@ -47,7 +53,7 @@ The rest is a reference. Open a topic when you need it.
 </details>
 
 <details>
-<summary><strong>Run experiments and check results</strong></summary>
+<summary>Run experiments and check results</summary>
 
 - [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Statistics](math.md)
 - [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
@@ -56,7 +62,7 @@ The rest is a reference. Open a topic when you need it.
 </details>
 
 <details>
-<summary><strong>Operate the Factory and learn from releases</strong></summary>
+<summary>Operate the Factory and learn from releases</summary>
 
 - [Supervised pilot](runbook.md) · [Parallel builds](parallel.md) · [Claude Code headless transport](claude-transport.md)
 - [Delivery tracker](pipeline.md) · [Service checks](canary.md) · [Review waiting time](dashboard.md)
@@ -65,7 +71,7 @@ The rest is a reference. Open a topic when you need it.
 </details>
 
 <details>
-<summary><strong>Design and background</strong></summary>
+<summary>Design and background</summary>
 
 - [Design choices](why.md)
 - [Related systems](research.md) · [Comparison](comparison.md) · [Agent design](agent-references.md) · [Specification research](spec-research.md) · [Acknowledgments](appendix.md)
