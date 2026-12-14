@@ -4,7 +4,7 @@
 
 Give your coding assistant one goal. Let it explore alternatives, look for a test that could prove an idea wrong and show you what happened. You decide when it can edit and what ships.
 
-[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Skills and agents](docs/tutorial.md#open-the-instructions)
+[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
 
 ## Choose your setup
 

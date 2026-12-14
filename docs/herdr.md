@@ -1,6 +1,6 @@
 # Set up Herdr
 
-[Documentation index](README.md) · [Continue the first lesson](tutorial.md#2-give-the-coordinator-one-goal)
+[Documentation index](README.md) · [Continue the first lesson](tutorial.md#2-give-the-coordinator-one-goal) · [Try two projects in parallel](parallel-work.md)
 
 Herdr is the preferred terminal for the Factory. It keeps a separate project visible in each tab. Your coding assistant runs the agents. You can also use your usual terminal.
 

@@ -1,6 +1,8 @@
 # Run independent builds side by side
 
-For interactive sessions, use [one Git worktree per task](worktrees.md) and optionally [Herdr](herdr.md). A batch instead takes approved issue snapshots and prepares local evidence without opening an editor.
+For interactive work, start with [two projects in parallel](parallel-work.md). The [eight-skill diagram](images/eight-skills.png) shows how two agents can investigate one goal. Give each independent change [its own Git worktree](worktrees.md). [Herdr](herdr.md) can keep each project in a separate tab.
+
+For a batch of approved issues, the steps below prepare local changes and test results without opening an editor.
 
 Start with one successful [private pilot](runbook.md) before running a live batch. Once both designs have been independently reviewed, a developer can prepare two unrelated candidates in parallel. If reviews are waiting, finish those before feeding the queue. Keep research on separate, bounded questions and use [the offline lab](lab.md) for historical traces.
 
