@@ -2,7 +2,9 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-Both runners stopped all eight planted faults when given the same improved acceptance test. The test determined which bugs the local runners caught. This exercise cannot rank model quality or orchestration. Consider Archon when coordinating a queue of independently running jobs becomes the bottleneck.
+Two runners had the same blind spot. Once the acceptance test improved, both caught all eight planted faults. In this exercise the useful change was a better description of the outcome.
+
+The comparison measures local verification. It cannot rank model quality or orchestration. Consider Archon when coordinating a queue of independently running jobs becomes the bottleneck.
 
 ## One contract, ten implementations
 

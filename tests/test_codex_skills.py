@@ -135,8 +135,9 @@ class CodexSkills(unittest.TestCase):
         self.assertEqual(re.findall(r"[\w/-]+\.json", design), ["examples/design.json"])
 
     def test_map_monitor_and_research_respect_input_limits(self):
-        for task, files in [("map", ["context.json"]), ("monitor", ["state.json", "summary.json"])]:
-            self.assertEqual(re.findall(r"[\w-]+\.json", definition(task)), files)
+        self.assertEqual(re.findall(r"[\w-]+\.json", definition("map")), ["context.json"])
+        self.assertEqual(set(re.findall(r"[\w-]+\.json", definition("monitor"))),
+                         {"state.json", "summary.json", "health.json"})
         for field in ("revision", "role_map", "dependencies_omitted", "consumers_omitted", "synthetic"):
             self.assertIn(f"`{field}`", definition("map"))
         self.assertIn("Never open a second file", definition("map"))
@@ -146,6 +147,32 @@ class CodexSkills(unittest.TestCase):
             self.assertTrue((ROOT / reference).is_file())
         for word in ("baseline", "holdout", "budget", "stop condition", "rollback"):
             self.assertIn(word, research)
+
+    def test_monitor_receipt_is_explicit_and_consistent_across_clients(self):
+        from tools import canary
+
+        receipt, _ = canary.demo()
+        self.assertTrue(receipt["synthetic"])
+        self.assertEqual((receipt["verdict"], receipt["signals"]), ("CONCERN", ["p99"]))
+        marker = "## Follow one change"
+        common = definition("monitor").split(marker, 1)[1]
+        for client in (".agents", ".claude", ".kiro"):
+            with self.subTest(client=client):
+                doc = (ROOT / client / "skills/factory-monitor/SKILL.md").read_text(encoding="utf-8")
+                self.assertEqual(doc.split(marker, 1)[1], common)
+                pattern, = re.findall(r"\x60(\^.*?\$)\x60", doc)
+                for value in ("reports/tour", "runs/batch-1", "reports/tour/health.json",
+                              "reports/" + "a" * 64 + "/health.json"):
+                    self.assertIsNotNone(re.fullmatch(pattern, value))
+                for bad in ("reports/tour/state.json", "reports/tour/anything.json",
+                            "runs/batch-1/health.json", "reports/tour/healthXjson",
+                            "reports/tour/../health.json", "reports/tour/health.json more",
+                            "reports/tour/health.json\n", "reports/tour/health.json/other",
+                            "reports/" + "a" * 65 + "/health.json"):
+                    self.assertIsNone(re.fullmatch(pattern, bad))
+                for term in ("Never open a second file", "standalone receipt", "synthetic",
+                             receipt["kind"], "window_end", "expires_at", *canary.EXIT):
+                    self.assertIn(term, common)
 
     def test_candidate_has_one_destination_and_no_authority(self):
         task = definition("build")

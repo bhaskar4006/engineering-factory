@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a read-only observer. It builds a local HTML report. The offline demo runs on one thread. It needs no model, server, webhook or repository installation.
+A developer pushes a fix. The tests pass, the pull request merges, and a colleague wants to know whether customers have it yet. The answer lives in the history of a particular revision.
+
+This read-only tracker opens a workstream for each observed push or selected revision. Follow the pull request through merge, identify what the pipeline tested and find the deployment for the intended environment. The local HTML report works offline. The demo needs no server, webhook or model.
 
 ## Try the delivery board
 
@@ -43,7 +45,7 @@ python3 tools/pipeline.py --repo OWNER/REPO --pr 42 --target production \
 
 The first observation runs immediately. Subsequent rounds start after a 90-second pause following the previous round. The HTML reloads while the watcher is active. Open in separate tab pins a specific revision, including its push identity where known. The old tab stays on the old revision if the PR gets another commit. Open the new head from the main board. Stop with Ctrl+C. Check the printed time before acting. A saved report can outlive its process.
 
-A normal `factory.py draft` prints the resulting PR URL and corresponding tracker command. It does not start the watcher. For an interactive [Claude Code](claude-code.md) explanation, run `/factory-monitor reports/pr-42` on an approved saved snapshot. The skill reads one report. The Python command does the monitoring.
+After a normal `factory.py draft`, copy the printed tracker command if you need it. The draft never starts a watcher. While you run a watch, the Python program updates the report. In the full checkout, ask `$factory-monitor reports/pr-42` in Codex or `/factory-monitor reports/pr-42` in Claude Code or regular Kiro for a reading of the saved snapshot. Each request reads one file once.
 
 ### When the queue works but the deployment is unverified
 
@@ -133,7 +135,9 @@ Exit 0 means the final observation completed without collection or completeness 
 
 ## After a successful deployment
 
-Run `python3 tools/canary.py demo` to inspect the next decision for PR 218. The synthetic production rollout succeeded and a customer could still get a receipt. The slowest requests exceeded both latency limits. The [optional service check](canary.md) uses a fixed control and candidate window. It keeps missing observations, concerning results and verified deployment status separate. Nothing runs automatically.
+Return to PR 218. A customer could still get a receipt after the rollout. Some requests now took too long. That distinction is easy to miss if the investigation ends with a successful deployment.
+
+Follow the [two-report walkthrough](tutorial.md#monitor) to see deployment 33 and the later service concern. The [service check](canary.md) compares a fixed interval with a concurrent control. Its optional receipt can be selected explicitly with `factory-monitor`. The tracker never starts a service check, and the skill never controls a rollout.
 
 
 ## Verify the tab behavior

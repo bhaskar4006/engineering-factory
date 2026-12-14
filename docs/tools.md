@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions) · [Python commands](../tools/README.md)
 
-Start with [one goal per session](day-one.md). Give the project an outcome, any constraints and the behavior to protect. The assistant selects the work from your wording. You can also [use the pattern without skills](pattern.md).
+Start with [`factory-goal` in one project](day-one.md). A developer can investigate a retry, agree on the expected receipt, then ask for an implementation in the same chat. The assistant takes its scope from each request. You can also [use the pattern without skills](pattern.md).
 
 | Example request after `factory-goal` | Workflow | What comes back |
 |---|---|---|
@@ -67,7 +67,7 @@ A skill is a set of instructions for your coding assistant. In Claude Code and K
 | Who uses this package? | `factory-map` | A reviewed [context file](spec.md) in `reports/ticket`. |
 | How would this look in the project’s language? | `factory-build` | Use [`files … -- GOAL`](project-build.md) for a proposed change and test in chat. |
 | What did our checks miss? | `factory-review` | In a fresh independent chat, a saved [diff and evidence](cli-lab.md#request-an-independent-critique). Optional, human-requested only. |
-| Did it ship? | `factory-monitor` | A [saved delivery report](pipeline.md). It explains that snapshot once. |
+| Follow a release | `factory-monitor` | Read a [delivery snapshot](pipeline.md), a batch summary or a [service receipt](canary.md#let-factory-monitor-explain-the-window). Choose one per request. |
 
 The [installer](portable.md) copies the first three by default. Choose `--goal-only` for just the coordinator or `--with-goal` to add it to the planning skills. The optional `--with-build` adds chat proposals. The full Factory checkout contains all eight commands. See the [Claude Code](claude-code.md), [Codex](codex.md) and [Kiro](kiro.md) instructions for differences.
 

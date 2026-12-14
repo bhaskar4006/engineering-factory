@@ -1,6 +1,8 @@
 # Appendix · comparisons and acknowledgments
 
-What was compared directly? Two local verification paths ran the same ten implementations. The rest of the research included source reviews, selected component tests and public documentation. These results cannot rank coding models, vendor products or full delivery systems.
+Give AI room to explore and give someone else a trustworthy way to challenge the result. This appendix separates what we measured from the ideas that informed the design.
+
+Two local verification paths ran the same ten implementations. The remaining research included source reviews, selected component tests and public documentation. These results cannot rank coding models, vendor products or complete delivery systems.
 
 ## What we ran
 

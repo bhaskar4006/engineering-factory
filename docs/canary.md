@@ -1,6 +1,8 @@
 # Check a deployed service once
 
-Did customers see a material change during this window? A successful deployment only establishes what the provider reported. This optional Python 3.11+ check compares one trusted export for a candidate and a concurrent control. Run it by hand. It makes no calls, starts no monitor and cannot approve, promote, roll back or alter a release.
+A release can reach production on time and still make a customer wait. Once the [pipeline tracker](pipeline.md) identifies the deployed revision, compare the experience on that version with the version still serving other customers.
+
+This optional Python 3.11+ check compares a trusted local export for those two groups over the same interval. Run it by hand. It makes no network calls and cannot approve, promote, roll back or change a release.
 
 ```sh
 python3 tools/canary.py demo
@@ -16,6 +18,30 @@ The synthetic [pipeline](pipeline.md) shows PR 218 deployed to production as dep
 | `WITHIN_POLICY` | All required indicators met the frozen limits for this one interval. | 0 |
 
 Malformed input, uncertain deployment identity or an unwritable receipt returns 2. The demo returns 0 when the exercise completes. No exit code authorizes an action.
+
+## Let factory-monitor explain the window
+
+Rehearse in the full Factory checkout. The delivery command creates the folder. Use a fresh name throughout if this folder is already in use. The service command writes one new private file and refuses to replace an existing one.
+
+```sh
+python3 tools/pipeline.py --demo --out reports/tour
+python3 tools/canary.py demo --receipt reports/tour/health.json
+```
+
+The two demos use the same synthetic rollout. The second command reconstructs the demo from fixtures. It does not read the first file or check a live service.
+
+Inspect each file before asking your assistant to explain it. Run one chat command at a time.
+
+| Evidence | Codex | Claude Code or regular Kiro |
+|---|---|---|
+| Delivery snapshot | `$factory-monitor reports/tour` | `/factory-monitor reports/tour` |
+| Service receipt | `$factory-monitor reports/tour/health.json` | `/factory-monitor reports/tour/health.json` |
+
+The board includes several changes. Locate deployment 33 for PR 218 in the board, even if the first summary focuses on a blocked change. The service receipt reports `CONCERN` and `p99`. The underlying check shows that 99% of candidate requests finished in 430 ms or less. The limit was 350 ms. A successful deployment and a latency concern can both be true.
+
+The skill reads exactly one file per request. A fresh session may have only the receipt. Match the repository, change key, release, environment, deployment ID, time and simulation status before tying it to another report. The skill cannot reconstruct measurements from signal codes or certify present health.
+
+For a real release, follow the steps below. To use the same skill, choose a new output such as `--receipt reports/pr-42/health.json` in step 5. If you keep multiple windows, choose a separate private report directory per window. Keep each original receipt.
 
 ## Use a trusted local export
 

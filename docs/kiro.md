@@ -2,6 +2,8 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
+A network retry should leave the customer with the same receipt. Give Kiro that goal first and let it trace how the application handles a second request.
+
 For the example, open the disposable [Checkout practice folder](parallel-work.md) in Kiro IDE or Kiro CLI V3. In [your own project](day-one.md), replace the example with your goal. Start a fresh chat with the regular agent. Select the command and add the goal in the same message.
 
 ```text
@@ -61,6 +63,8 @@ Already using Kiro Specs? Keep the existing Spec as the source of truth. A perso
 ## In the full Factory checkout
 
 The regular Kiro agent can also use `/factory-map`, `/factory-monitor`, `/factory-review` and `/factory-build` with the [prepared inputs](tools.md). Use a fresh, independent chat for a human-requested critique. The separate `demo` and `private` exercises return a Python proposal in chat only. Inspect and save it separately before using the [local check](onboarding.md#3-bring-your-own-patch). Keep the planning guide for the three planning skills.
+
+In the full checkout, [follow a simulated rollout](tutorial.md#monitor). Select `/factory-monitor reports/tour` for the delivery report. Separately select `/factory-monitor reports/tour/health.json` for a saved service receipt. Each reads one local file.
 
 ## Check discovery
 

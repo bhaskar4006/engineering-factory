@@ -1,6 +1,8 @@
 # When a change crosses a package boundary
 
-Skip this workflow for a straightforward fix within a known contract. A short issue, one counterexample, normal tests and the project's review rules usually suffice. If your team already uses a [Kiro Spec](kiro.md), keep the decision there. If two engineers disagree about the expected outcome, ask the first question that changes the implementation. Stop asking when the answer and the test are clear.
+Two engineers may agree that a retry should be safe and still disagree about what the second request should return. Decide that behavior together. A single example often settles the design before anyone writes the wrong code.
+
+For a straightforward fix within a known contract, a short issue, a counterexample, normal tests and the project’s review rules usually suffice. If your team already uses a [Kiro Spec](kiro.md), keep the decision there. Add detail only where another person or package depends on it.
 
 | Situation | Smallest useful next step |
 |---|---|

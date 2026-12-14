@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [Choose a workflow](tools.md) · [Jump to every skill and agent](#open-the-instructions)
 
-Your goal is a \$25 receipt. A shopper applies a \$5 coupon to a \$30 order. The reply gets lost. The shopper tries again. Can your assistant find the mistake, fix it and show that the shop still accepts valid coupons?
+A shopper uses a \$5 coupon on a \$30 order. The connection drops, so they try again. They expect a \$25 receipt. Two tests already pass, yet the shop can apply the discount twice.
+
+Start with `factory-goal`. Give the assistant the receipt you expect and leave the design open. You’ll see how a single example can guide the implementation, the review and the checks after release.
 
 A terminal is where you run commands. A harness is the app that connects AI to your tools. A skill is a set of reusable instructions. An agent is an assistant that can take an assignment. You only need one chat to begin.
 
@@ -139,7 +141,9 @@ Ask what happens to a valid name with spaces. Look for a counterexample and gaps
 
 ### Monitor
 
-Did the intended revision reach production? First generate a simulated report.
+A checkout fix has passed its tests. To finish the story, trace the change to production and look at what happened when people tried to get a receipt. This exercise uses the Factory’s synthetic PR 218. Your local practice change stays local.
+
+In the full Factory checkout, create the delivery report. The first command also creates the private output folder.
 
 ```sh
 python3 tools/pipeline.py --demo --out reports/tour
@@ -151,7 +155,23 @@ Open `reports/tour/index.html` locally. Inspect `reports/tour/state.json` before
 /factory-monitor reports/tour
 ```
 
-Look for the merge revision, target environment and time of observation. This skill reads the saved snapshot once. For a real release an operator runs the [read-only watch](pipeline.md), then checks the [customer journey](canary.md). A green build alone does not prove delivery.
+In the report, find PR 218. Its head starts with `fc281cdfc`. After the merge, the revision that reached production starts with `ab8926efa`. Deployment 33 succeeded. That tells you which release arrived. It leaves the customer experience open.
+
+Now run the companion service check. Use a fresh folder name for both commands if `health.json` already exists. The check refuses to overwrite a receipt.
+
+```sh
+python3 tools/canary.py demo --receipt reports/tour/health.json
+```
+
+Inspect the file and ask for a separate reading. In Codex, use `$factory-monitor` in place of the slash command in both examples.
+
+```text
+/factory-monitor reports/tour/health.json
+```
+
+Expect a simulated `CONCERN` with signal `p99`. The slowest requests deserve investigation even though deployment succeeded. The receipt identifies the signal. The [service check output](canary.md#let-factory-monitor-explain-the-window) gives the measurements. A stand-alone reading cannot establish what is happening now.
+
+Each request selects one local file. The skill never opens a sibling report, starts a watch or deploys anything. To follow a real change, a person starts the [read-only tracker](pipeline.md#watch-one-real-change), then checks the [matching service window](canary.md#use-a-trusted-local-export).
 
 ## 5. Test the idea and the test
 
@@ -167,9 +187,9 @@ Look for the merge revision, target environment and time of observation. This sk
 
 ## 6. Bring the pattern to your project
 
-Already in your project? [Ask the assistant to install and verify the coordinator](../INSTALL.md). For a feature across projects, [give the assistant a map](meta-repo.md).
+In your own project, [ask the assistant to install and verify the coordinator](../INSTALL.md). For a feature across projects, [give the assistant a map](meta-repo.md).
 
-Prefer an isolated workspace? From the Factory folder, replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
+For a separate workspace, start in the Factory folder and replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
 
 ```sh
 python3 -IB session.py ../shop --client codex

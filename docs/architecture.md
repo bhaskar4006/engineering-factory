@@ -1,6 +1,8 @@
 # Trace a change across repositories
 
-The system map gives developers and agents a shared view of package owners, upstream dependencies and downstream consumers. It runs offline in one HTML file. Start at a package, identify the teams that could be affected and decide what to verify before editing.
+A small change to a greeting looks local until you discover a second application that uses it. Before choosing a design, follow the package to its callers and decide which behavior each team depends on.
+
+The system map puts owners, upstream dependencies and downstream consumers in one offline HTML file. A developer and a research agent can use it to agree on the scope before anyone edits code.
 
 ## Try a change to the greeting fallback
 

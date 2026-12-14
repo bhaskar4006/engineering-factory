@@ -1,6 +1,8 @@
 # A first lab for two engineers
 
-Goal — prove that a proposed change can be wrong even when the existing suite passes. Allow 20 minutes. Take turns as author and reviewer. Use only synthetic inputs.
+Give two engineers the same passing test report. One plays the author. The other tries to find a case the author missed. A single counterexample can teach both people more about the design than another round of reading.
+
+Allow 20 minutes, swap roles and use only the synthetic inputs below.
 
 For a shorter session, start with the [five-minute local test](day-one.md#practice-the-local-test-in-five-minutes). The demo below uses its own fixture and leaves your project untouched.
 

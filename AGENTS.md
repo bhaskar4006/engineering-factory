@@ -25,7 +25,7 @@ The rules below apply only to these standalone skills. Invoke exactly one only w
 - `$factory-build files PATH [PATH] [PATH] -- GOAL` proposes a change and test in the project's language. Read only one to three explicitly selected, reviewed files. Return the proposal in chat only.
 - For the separate Python exercise, `$factory-build demo hello-01` proposes one new candidate in a fresh run. Private work requires an independently reviewed design and the explicit form `$factory-build private task-01 reviewed`.
 - `$factory-review runs/hello-01/evidence` offers an optional critique in a fresh session independent of the author, only when a person asks for it.
-- `$factory-monitor reports/tour` explains a saved observation once.
+- `$factory-monitor reports/tour` explains one saved delivery snapshot. A separate `$factory-monitor reports/tour/health.json` request reads only the service receipt for the measured interval. Neither starts a watch or approves a release.
 - `$factory-research QUESTION` compares two approaches by default. An explicit budget plans broader exploration. Only the explicit `files PATH -- QUESTION` form may read up to three selected files.
 
 ### Work only within the selected standalone task

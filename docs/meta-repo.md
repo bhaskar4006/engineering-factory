@@ -2,9 +2,11 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Install in one project](../INSTALL.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Which repo should an assistant read first? For a single application, start there. For the Factory itself, [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
+An idea may start in the checkout application and depend on a library owned by another team. Give the assistant a map once you know the change crosses that boundary. For a single application, start in its own repository.
 
-When a feature spans services, give the assistant a second kind of map. A meta-repository holds a small index of what each service owns and what depends on it. The code, contracts and tests stay with their teams. You can keep this index in an existing private engineering repository.
+For the Factory itself, [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
+
+A meta-repository holds a small index of what each service owns and what depends on it. The code, contracts and tests stay with their teams. You can keep this index in an existing private engineering repository.
 
 ## Try the map before creating one
 

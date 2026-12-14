@@ -1,6 +1,8 @@
 # Automatic research for a CI bottleneck
 
-Question. Can we get the same independent checks back sooner with the same number of workers? Try this when one long shard keeps everyone waiting. If the tests run serially, start with the [check-order lab](lab.md).
+The rest of the tests finished minutes ago. One machine is still busy, so everyone waits. That gap gives us a practical experiment. Keep the same workers and checks, change how the checks are divided, and measure the time until the last machine finishes.
+
+When tests run one after another, a different experiment can [surface failures sooner](lab.md).
 
 For a larger search, [set an exploration budget](iterations.md). That runner explores a minimum number of distinct alternatives before focusing on promising ones. The quick comparison below always scores all five schedules.
 

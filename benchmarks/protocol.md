@@ -1,5 +1,7 @@
 # Can local checks finish earlier?
 
+Starting two checks together can save time or leave both competing for the same machine. To find out which happens here, time the same work both ways.
+
 Each paired exercise runs the same trusted Docker example serially and with two workers. No provider, external repository, or CI permissions are needed. Use the reviewed local image from the [onboarding exercise](../docs/onboarding.md). Run only on a machine with two free cores and at least 512 MiB of free memory for the containers plus Docker and system overhead.
 
 ```sh

@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Start one conversation in each project folder. Give each conversation a single goal. You can work in parallel at two levels.
+Start one conversation in each project folder and give it a goal. In one, a developer can investigate a retry. In the other, they can try a separate improvement without losing the first investigation.
+
+There are two ways the work can proceed in parallel.
 
 - Inside one project, the coordinator can ask a researcher to compare ideas while a tester looks for a counterexample. They report back to the same conversation. Keep one writer responsible for the change.
 - Across projects, start a second session in its own folder or [worktree](worktrees.md). The first can keep working while you describe the next goal.

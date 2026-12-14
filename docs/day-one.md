@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Want a separate working folder and a ready client? [Use one command per project](sessions.md). Follow the steps below to keep your existing working folder instead.
+Think of one improvement you have been meaning to try. Give [`factory-goal`](tutorial.md#2-give-the-coordinator-one-goal) the outcome and a behavior to protect. The first decision is how to recognize a good result.
+
+Stay in your current folder for the steps below. To work on two ideas independently, [open a separate folder and session for each](sessions.md).
 
 A session is one chat in the project you want to work on. Describe the result you need and what must keep working. The assistant coordinates the work. You can [try two practice projects](parallel-work.md) first or [use the pattern without skills](pattern.md).
 
@@ -159,6 +161,6 @@ BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$PROJECT" rev-parse --ve
    Check both printed revisions. Only committed changes appear. Comparing just the latest commit can hide an earlier change to the service. A [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. The automated writer covers a constrained Python change.
 
 4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
-5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 tools/canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
+5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. Run `python3 tools/canary.py demo` to see a [successful deployment with slow requests](canary.md). Use the [two-report exercise](tutorial.md#monitor) to inspect both results.
 
 </details>

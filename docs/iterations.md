@@ -1,10 +1,10 @@
 # How many ideas should you try?
 
-Pick the budget before the search. For a routine fix, start with a failing test. For a choice between designs, decide how many genuinely different options are worth the time. Reserve fresh cases for the winner.
+The first idea is often the easiest to explain. That makes it easy to spend the whole afternoon improving it. When the choice of design matters, decide in advance how many distinct alternatives you can afford and set aside fresh cases for the winner. For a routine fix, start with a failing test.
 
-How many tries before a search settles down? No single number guarantees convergence. Ten different ideas explore ten possibilities. Ten timings of one idea tell you how much the measurement varies.
+Ten designs explore ten possibilities. Ten timings of one design help estimate variance. Neither count guarantees convergence.
 
-Imagine interviewing a known number of people in random order. You can rank them without ties, and each decision is final. In a large group, observe about 37% to learn what good looks like. Then choose the first person who beats everyone so far. This is optimal stopping in the classic secretary problem.
+A useful lesson comes from optimal stopping, illustrated by the secretary problem. Imagine a fixed number of interviews in random order. You can rank candidates without ties and every decision is final. In a large group, use roughly the first 37% to learn what good looks like. Then choose the first person who beats everyone you have met.
 
 Software lets you keep an early winner. The Factory borrows the fraction to balance exploration and refinement. It rounds 37% of your planned options up to set a minimum for exploration. [See what converges to 1/e](math.md#how-many-ideas-are-enough). You decide whether 37 attempts are worth the cost.
 

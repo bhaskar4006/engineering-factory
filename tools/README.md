@@ -2,7 +2,7 @@
 
 [Start here](../docs/README.md) · [First lesson](../docs/tutorial.md) · [Tests](../tests/README.md)
 
-Run commands from the repository root. Most people only need the [coordinator](../INSTALL.md). Pick a tool below when you have a specific question.
+Start with the [coordinator](../INSTALL.md) and the outcome you want. Use these commands from the repository root when you need more evidence. For example, a [delivery report](../docs/pipeline.md) tells you which revision arrived. A [service check](../docs/canary.md) tells you how one measured interval went.
 
 ## Try one offline
 

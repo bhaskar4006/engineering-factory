@@ -2,7 +2,9 @@
 
 [Start here](../docs/README.md) · [Command directory](../tools/README.md) · [Tests](../tests/README.md)
 
-Choose a lesson. The first column links to the instructions. For an HTML file on GitHub, download the raw file and open the saved copy in your browser.
+Begin with the [checkout retry](../docs/tutorial.md), then follow the [release and health reports](../docs/tutorial.md#monitor) in the separate synthetic rollout. Together they show why a passing test, a successful deployment and a satisfied customer need different evidence.
+
+The first column links to the instructions. For an HTML example on GitHub, download the raw file and open the saved copy in your browser.
 
 | Lesson | Example |
 |---|---|

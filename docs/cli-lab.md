@@ -18,7 +18,9 @@ Review `reports/ticket/context.json`. Ask `/factory-map reports/ticket` or `$fac
 python3 tools/pipeline.py --demo --out reports/tour
 ```
 
-Review `reports/tour/state.json`. Ask `/factory-monitor reports/tour` or `$factory-monitor reports/tour`. Compare the answer against `reports/tour/index.html`. Why does checking the original commit alone miss a merge? The command reads one snapshot. A [live watch](pipeline.md) requires a separate terminal command and approved read access.
+Review `reports/tour/state.json`. Ask `/factory-monitor reports/tour` or `$factory-monitor reports/tour`. Compare the result with `reports/tour/index.html`. Find the revision that reached production for PR 218. Its merge commit differs from the original push.
+
+Continue with [the service receipt](canary.md#let-factory-monitor-explain-the-window). The same release can pass delivery checks and still leave a customer waiting. A [live watch](pipeline.md) needs a separate terminal command and approved read access.
 
 ## Propose one small change
 

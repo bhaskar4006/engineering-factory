@@ -1,6 +1,8 @@
 # Use Claude Code for headless build and review
 
-A developer who wants to work interactively can use the repository's [Claude Code guide](claude-code.md). This page covers the separate, opt-in API route. Run it from a trusted operator terminal outside an interactive agent session. Never pass a subscription login or an OAuth token to this adapter.
+A team can try its first design in a [Claude Code conversation](claude-code.md). When the same bounded task needs to run through the supervised builder, this separate, optional API route keeps generation and review distinct.
+
+Use a trusted operator terminal outside an interactive agent session. Never pass a subscription login or an OAuth token to this adapter.
 
 ## 1. Prepare an approved environment
 

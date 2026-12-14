@@ -2,9 +2,11 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Describe the outcome and what must keep working. The research skill develops its own idea from the evidence you share, looks for a case that would break it and revises it once if needed. It proposes a test for your codebase. A developer runs the test.
+An engineer sees one test machine sitting idle while another is still busy. The intent is simple. Finish sooner with the same machines and keep every check. Several designs could work, so give the assistant the observation and leave the solution open.
 
-For any stack, start with a question in `/factory-research` (Claude Code or Kiro) or `$factory-research` (Codex). For example, “Six independent checks run in order. How could we finish sooner with two workers and keep all six checks?” With a question alone, the assistant uses only your words.
+The research skill proposes an approach from the evidence you share, looks for a way to break it and revises it once if needed. It suggests a test for your codebase. A developer runs that test. The [automated experiment](#run-a-separate-experiment-automatically) is a separate option for comparing build schedules.
+
+In Claude Code or Kiro, start with `/factory-research`. In Codex use `$factory-research`. Try “Six independent checks run in order. Explore ways to finish sooner on two workers while keeping all six.” With only that prompt, the assistant uses just your words.
 
 ## Go from an idea to evidence
 

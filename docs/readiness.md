@@ -1,6 +1,8 @@
 # Measure progress toward autonomy
 
-Run `python3 tools/readiness.py examples/trials.csv`. In four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. One pair required rescue. The median pair saved 25%, while the total effort fell by 15.5%. The result is HOLD. These are sample figures. They establish no cash saving or expected gain for your service.
+The [2027 vision](why.md#the-2027-vision) gives people more room for discovery. A team can test one part of that ambition today. Start with comparable changes and count every minute a person spends clarifying intent, reviewing proposals and repairing mistakes.
+
+Run `python3 tools/readiness.py examples/trials.csv`. Across four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. The median pair saved 25%, while total effort fell by 15.5%. One pair needed a rescue. The result is HOLD. These sample figures cannot predict savings for your service.
 
 Supply the original assignments to check coverage. The synthetic list below matches all four IDs. It cannot remove the rescue or make four pairs sufficient.
 

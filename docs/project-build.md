@@ -1,6 +1,6 @@
 # Get a proposal for your codebase
 
-Start with the outcome. If the right approach is unclear, [ask AI to investigate](ai-research.md). If you know the change, go straight to `factory-build`. It uses the language, style and interfaces of the files you select. You get a proposed edit and test in chat. You decide what to apply.
+Once you know what should improve, the next step depends on what is still uncertain. If several designs could work, [let AI explore them](ai-research.md). When the change is clear, `factory-build` can propose an edit and a test in the language and style of the files you select. You see both in chat and decide what to apply.
 
 ## Try it in the Factory project
 

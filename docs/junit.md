@@ -1,6 +1,8 @@
 # Did the fix break a passing test?
 
-Two passes out of three can hide a regression. In the [baseline](../examples/junit/base.xml), a greeting preserves a visitor's padding but fails to handle a blank name. One proposed [repair](../examples/junit/regression.xml) fixes blanks and trims valid names. The score stays at two. Comparing individual cases exposes the tradeoff.
+A developer fixes blank names. The test report still says two out of three. The reviewer opens the [original results](../examples/junit/base.xml) and the [new results](../examples/junit/regression.xml) side by side. The blank-name test now passes, but valid names have lost their spacing.
+
+Comparing tests by name reveals both changes. A reviewer can now concentrate on the behavior the greeting should preserve.
 
 ```sh
 python3 tools/junit.py demo

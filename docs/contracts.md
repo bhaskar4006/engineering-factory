@@ -2,11 +2,13 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-A safety property says which situations are forbidden. An invariant is a rule that must hold initially and after every allowed step. Finite-state model checking starts with the initial situation and follows every enabled action until it finds a violation or runs out of new states.
+Two requests reach checkout almost together. Each sees an unused coupon. Each looks safe on its own. Only the order of their reads and writes reveals the second discount.
+
+The promise is that one order can receive this discount at most once. A safety property rules out a forbidden situation. An invariant must hold at the start and after every step. Finite-state model checking follows every allowed action until it finds a counterexample or runs out of new states.
 
 Use it for a consequential retry, competing updates, inventory conservation or an irreversible transition. A copy edit or routine layout change can stay with its usual tests.
 
-A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-must-stay-true-on-a-retry). The checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
+Start by testing one retry. Applying the same request twice should leave the order as it was after the first successful application. That is [idempotence](math.md#what-must-stay-true-on-a-retry). Keep that rule independent of the code that is trying to satisfy it.
 
 ## See the problem in a minute
 

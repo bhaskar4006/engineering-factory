@@ -2,11 +2,13 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-“Can the team finish sooner and still run every test?”
+“Help the team spend less time waiting for tests. Keep every check.”
 
-Give AI that goal and it can suggest a new way to divide the work. Now you have two jobs. Give it room to find a good idea. Make it hard for a bad idea to look good.
+Give [`factory-goal`](tutorial.md#2-give-the-coordinator-one-goal) that intent and several designs may look promising. The harder part is finding out whether an improvement will survive a busy morning, a different machine or a change in how time is recorded.
 
-[How many ideas?](#how-many-ideas-are-enough) · [Which machine finishes last?](#which-machine-finishes-last) · [Did it help?](#did-the-team-really-save-time) · [What could go wrong?](#why-did-the-same-change-make-builds-slower) · [What must stay true?](#what-must-stay-true-on-a-retry) · [Who decides?](#who-should-review-the-change)
+Three decisions shape the experiment. Choose how long to explore. Decide what a useful gain would look like. Agree on a slowdown that would rule a proposal out, even if most people benefit.
+
+[Budget the search](#how-many-ideas-are-enough) · [Try six tests](#which-machine-finishes-last) · [Measure the gain](#did-the-team-really-save-time) · [Change one assumption](#why-did-the-same-change-make-builds-slower) · [Protect a rule](#what-must-stay-true-on-a-retry) · [Choose a reviewer](#who-should-review-the-change)
 
 <a name="when-to-stop-looking"></a>
 
@@ -22,6 +24,10 @@ Three ties tell you what just happened. They cannot tell you what idea eleven wi
 | Can we trust this result? | Repeated measurements on comparable inputs | Decide what improvement would matter. Check the uncertainty and test the finalist on fresh inputs. |
 
 Ten runs of the same design tell you about timing variation. They still count as one design.
+
+Suppose two designs both average 10 seconds. One takes 9, 10 and 11 seconds. The other takes 1, 10 and 19. Their means and medians agree, yet one person waited almost twice as long. Sample variance measures that spread. For these three runs, the sample variances are 1 and 81 seconds squared.
+
+A team might decide in advance that no run in this exercise should take more than 15 seconds. The second design would then fail. Extra runs can help estimate variation. They cannot tell you how long a customer should have to wait. That is a design decision.
 
 ### Where does the 37% rule come from?
 
@@ -144,7 +150,7 @@ Across many samples under these assumptions, about 96 in 100 intervals made this
 
 ## Why did the same change make builds slower?
 
-The new rule assumed every estimate left out startup. What happens if the timer already counts it? The simulation kept the scheduling rule fixed and replayed the same 40 builds under three timing assumptions. This is sensitivity analysis.
+For example, a timer might start when the test begins, after its environment has loaded. Another might start when the machine begins preparing that environment. The same label, “test time”, would then mean two different things. The simulation kept the scheduling rule fixed and replayed the same 40 builds under three timing assumptions. This is sensitivity analysis.
 
 | What did the scheduler know? | Typical build | Worst result | Decision |
 |---|---:|---:|---|

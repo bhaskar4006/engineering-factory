@@ -1,6 +1,8 @@
 # Who should review this change?
 
-Use this optional screen when a person needs a routing decision. A human supplies the assessment and decides what happens next. Run it once from the trusted factory checkout. There is no hook, background process, model call, remote lookup or automatic approval. The screen never publishes, merges, edits repository rules or reviews the factory itself.
+An author can produce several versions of a fix before a colleague has time to read one. If the disagreement is about the intended behavior, resolve it at the [design stage](pattern.md#1-get-the-decision-right). Then send the reviewer the evidence and the decision that still needs judgment.
+
+In this optional screen, a person supplies the assessment and decides what happens next. Run it once from the trusted checkout. It starts no hook, background process, model call or remote lookup. It cannot approve, publish, merge, edit repository rules or review the Factory itself.
 
 ```sh
 python3 tools/review.py demo

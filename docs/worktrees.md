@@ -1,6 +1,8 @@
 # One local Git worktree per task
 
-One goal in a separate project? [Start a project session](sessions.md) to prepare a dedicated worktree with its coordinator. It reserves the whole checkout using a single `writes` entry of `"."` and an empty `reads` list. That marker conflicts with every other declared scope in this Git repository. It is a coordination record. It does not grant access or enforce filesystem isolation.
+A developer with an unfinished experiment can pick up a second change without putting away the first. [Start a project session](sessions.md) for a dedicated Git worktree and its coordinator.
+
+The project session reserves the whole checkout with the single `writes` entry `"."` and an empty `reads` list. That marker conflicts with every other declared scope in this Git repository. It records intent without granting access or enforcing filesystem isolation.
 
 Use two worktrees when a developer can make progress on independent changes. Each worktree has its own branch, working files and index. You can leave unfinished edits in one tab while running a check in the other. Keep each task small enough to review separately. If the queue is backed up, review an existing change first.
 

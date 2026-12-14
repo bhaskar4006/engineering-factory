@@ -2,6 +2,8 @@
 
 [First change](day-one.md) · [Source for the installer](../skills.py)
 
+The first step in a new project can be small. Add `factory-goal`, give it one outcome to investigate and check which files it can see. The specialist commands for delivery and review stay in the full Factory checkout. [See the two-report example](tutorial.md#monitor).
+
 ## Let an agent handle setup
 
 [Copy the setup request](../INSTALL.md) into the project’s regular chat. For project setup with `--client`, `--json` returns a machine-readable report. `--check` compares the selected files to this Factory version without writing. Use the same client and selection as the install.

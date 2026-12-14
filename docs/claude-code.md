@@ -2,6 +2,8 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
+A network retry should leave the customer with the same receipt. Give Claude Code that goal first and let it trace how the application handles a second request.
+
 For the example, start `claude` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing Claude Code login. Normal model usage and data policies apply.
 
 Type `/` in Claude Code chat. Select the command and add your goal.
@@ -49,7 +51,8 @@ The following examples require [prepared Factory inputs](cli-lab.md).
 | `/factory-map reports/ticket` | One approved package summary |
 | `/factory-build demo hello-01` | One new Python candidate in a reserved folder |
 | `/factory-review runs/hello-01/evidence` | Optional critique in a fresh, independent session |
-| `/factory-monitor reports/tour` | One delivery snapshot |
+| `/factory-monitor reports/tour` | Explain the saved delivery snapshot once |
+| `/factory-monitor reports/tour/health.json` | Read the [service receipt](canary.md#let-factory-monitor-explain-the-window) for one interval in a separate request |
 
 Only a person can request `/factory-review`. It cannot approve code. In [risk routing](review.md), `AUTHOR_ELIGIBLE` leaves the decision to a human under policy, `PEER_REVIEW` needs an independent person and `BLOCK` means investigate.
 

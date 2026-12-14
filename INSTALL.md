@@ -2,7 +2,9 @@
 
 [First lesson](docs/tutorial.md) · [What gets installed](docs/portable.md) · [All skills and agents](docs/tutorial.md#open-the-instructions) · [Several repositories](docs/meta-repo.md)
 
-Open your application in Codex, Claude Code or Kiro. Paste this into its regular chat. Use the regular Kiro agent.
+Start with `factory-goal`. It gives a developer one place to describe an outcome, compare possible designs and request a change when the evidence is ready. You can add that single skill to an existing project.
+
+Open your application in Codex, Claude Code or Kiro. Paste this into a regular chat. Use the regular Kiro agent.
 
 ```text
 Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md.

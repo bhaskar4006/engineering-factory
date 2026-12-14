@@ -1,6 +1,8 @@
 # Prepare a peer review from two commits
 
-Use this optional command when a reviewer needs to know what changed, who might call it and what to check first. It works with any language. Start from the trusted factory checkout. It runs local Git reads and asks up to three questions. The ordinary review, tests and release process stay in place.
+A reviewer opens a patch and recognizes the function. The harder part is remembering which services rely on its old behavior. Two commits and a map of callers can turn that uncertainty into a focused review.
+
+From a trusted Factory checkout, this optional command reads local Git history and asks up to three questions. It works with any language. Your usual review, tests and release process stay in place.
 
 ## Start with Git alone
 

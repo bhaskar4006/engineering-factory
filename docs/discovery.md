@@ -1,6 +1,8 @@
 # Draft a catalog from local Git commits
 
-Use `tools/discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. A developer must review the draft before using it for change impact. Matching package names can miss a real dependency or suggest one that resolves to a different package.
+A dependency that everyone on one team knows by heart can be invisible to a new engineer. Give `tools/discover.py` trusted local checkouts and it will draft a map of package roots and direct dependencies.
+
+Have a developer review the map before using it to assess a change. Matching names can miss a real dependency or point to the wrong package.
 
 The scanner reads npm, Python project and Go module declarations. It counts Maven, Gradle (including Kotlin), CDK and SAM settings files as gaps. For Java or AWS, [select a handler, test or configuration](portable.md) and confirm dependencies with the service owner. You can also [describe packages by hand](catalog.md).
 

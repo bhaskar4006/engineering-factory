@@ -1,6 +1,6 @@
 # Which callers would a package map miss?
 
-Suppose you are changing a provider interface. A release map may show the services that depend on the provider while missing a workflow test that uses it only during development. The useful question for that caller is **which check should I run?**
+You are changing a provider interface. A release map leads you to every service that depends on it, yet a workflow test that runs only during development can still break. Finding that test before the change reaches review is the reason for this comparison.
 
 We ran [manifest discovery](../docs/discovery.md) on two public project layouts. All reads used local Git objects. We did not install the packages, run their scripts or infer actual production usage.
 

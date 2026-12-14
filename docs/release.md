@@ -1,6 +1,8 @@
 # Plan a release and open issues
 
-Begin with a user journey you can demonstrate in staging. Write its smallest independently reversible changes in a JSON file. The planner schedules this breakdown, renders reviewable GitHub issues and checks for prior publication. A human decides what belongs in the release.
+Imagine showing the change to a colleague in staging. Start with the action they will take and the result they should see. Work backwards to the smallest changes you can reverse independently.
+
+Record those changes in a JSON file. The planner orders the work, prepares GitHub issues for review and checks for prior publication. A person chooses what belongs in the release.
 
 ## Try the example
 

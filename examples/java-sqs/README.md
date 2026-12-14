@@ -1,6 +1,6 @@
 # Retry one order or all three?
 
-An AWS Lambda function receives **A, B, C** together from a standard Amazon SQS queue. It tries all three orders. Only B fails. Can we do less work and still save each order once?
+An AWS Lambda function receives orders A, B and C from a standard Amazon SQS queue. It tries all three. Only B fails. The design challenge is to retry just enough work to save every order exactly once in this example.
 
 **Try it first.** Open `examples/java-sqs/index.html` in your downloaded copy. Choose **Report B**, then switch partial retries off. Which order is missing?
 

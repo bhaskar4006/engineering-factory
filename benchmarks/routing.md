@@ -1,6 +1,6 @@
 # What a review tool misses
 
-A local string can label a harmless color picker or guide an operator's response to a production incident. Both functions can be pure. The cost of a wrong answer differs.
+One short function chooses the label on a color picker. Another tells an operator how to respond during an incident. Both can be pure functions. The difference that matters to a reviewer is what happens when someone trusts the wrong answer.
 
 **Before choosing the author route, ask what would happen if a person or another program trusted a wrong value.** If the answer is unclear, use `unknown` and ask a peer. Only reversible presentation with verified callers belongs in `display-only`. Never drive approvals, merges or permissions from this tool.
 

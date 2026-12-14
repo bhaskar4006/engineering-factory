@@ -1,6 +1,8 @@
 # Reconcile model usage after a run
 
-Run `tools/cost.py` locally after one build or a [parallel batch](parallel.md). The command reads local files and makes no network requests. It needs Python 3.11+ and no API key. Keep logs private. They contain model identifiers, response status and token counts. A build failure may still incur charges.
+A rejected proposal may teach the team something valuable. It can also appear on the bill. Count failed attempts alongside the one that worked when you assess the cost of discovery.
+
+Run `tools/cost.py` locally after one build or a [parallel batch](parallel.md). It uses Python 3.11+ and local files, with no network calls or API key. Keep the logs private. They contain model identifiers, response status and token counts.
 
 ## Read the report
 

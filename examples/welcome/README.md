@@ -1,6 +1,6 @@
 # Will the old client still work?
 
-A visitor can now request a Spanish welcome. The product owner wants the original English fallback for every other language. A tempting change translates whenever the request contains **any** language. The two cases given to the implementer pass. A third case exposes the regression.
+A visitor asks for a welcome in Spanish. It works. A colleague requests another language and gets Spanish too, even though the agreed fallback is English. The first two examples passed. A third exposed what the design had missed.
 
 | Request to `GET /welcome` | Expected message | Baseline | Any language triggers Spanish | Only `es` triggers Spanish |
 |---|---|---|---|---|

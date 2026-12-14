@@ -1,6 +1,8 @@
 # Run the review handoff
 
-At the start of each staffed window, the duty reviewer takes the oldest overdue pull request. The lead identifies one decision that would unblock delivery. The author whose changes are ready requests a new review. This is a point-in-time inventory for allocating attention.
+A growing review queue can hide two very different delays. A change may need a reader, or two teams may still disagree about the design. A second reviewer can help with the first. The second needs a decision from the right owner.
+
+At the start of each staffed window, the duty reviewer takes the oldest overdue pull request. The lead identifies a decision that would unblock delivery. An author who has addressed feedback requests a new review. Treat the board as a snapshot for allocating attention.
 
 ## Five-minute rehearsal
 

@@ -1,6 +1,6 @@
 # When a correct fix breaks three tests
 
-In a local exercise we saved the path of a passing 3/3 test report. A focused rerun wrote 2/2 to the same destination. Both paths then pointed to the new file. An older version of this repository's JUnit comparison returned **PRESERVED**. Repeating the full run exposed a regression in the omitted case.
+The first run passed three tests. A developer reran two of them and saved the new report in the same place. Both paths now pointed to the second run. An earlier version of this repository’s JUnit comparison returned `PRESERVED`. When we repeated the full run, the missing third test failed.
 
 We reproduced this with the [TypeScript example](../../examples/welcome/README.md) and made a [small change](https://github.com/bhaskar4006/engineering-factory/commit/f114a5440e9e734c6c0dce013f4e33592f079b9d). The comparator now checks the files it actually opened. Two names for the same file are invalid. Two separate reports may legitimately have the same bytes.
 

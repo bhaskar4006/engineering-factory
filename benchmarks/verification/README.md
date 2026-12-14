@@ -1,5 +1,7 @@
 # How we chose a faster way to verify the factory
 
+Waiting for every check to finish gave the team a goal for the Factory itself. Shorten the wait, preserve the same checks and measure what the extra parallelism costs. The results below explain why the faster mode remains a choice.
+
 For the whole factory suite on a trusted checkout with two spare CPU cores, try the optional command below. For a single-file edit, run its focused tests first.
 
 ```sh

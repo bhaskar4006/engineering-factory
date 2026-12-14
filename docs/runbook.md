@@ -1,6 +1,8 @@
 # Operate a private pilot
 
-Decide first who owns the outcome. Choose an engineer, a different reviewer and a release owner. Keep one active issue. Make the first exercise synthetic. Hold production credentials, personal data, access-control changes, infrastructure, schema migrations, payment logic and irreversible operations outside this pilot.
+A useful pilot lets a team watch one idea become a tested change and see where a person still needs to step in. Choose an engineer, a different reviewer and a release owner. Keep one issue active and make the first exercise synthetic.
+
+Keep production credentials, personal data, access-control changes, infrastructure, schema migrations, payment logic and irreversible operations outside this pilot.
 
 For ordinary work start with a [local Docker check](onboarding.md#3-bring-your-own-patch). Use your existing tools, [Codex](codex.md), [Claude Code](claude-code.md) or [Kiro](kiro.md). In Kiro, inspect the proposal in chat and save it separately. The commands below are a separate, supervised experiment with explicit provider access. A live build asks a builder for a patch and two fresh reviewers for critiques. These invocations can incur charges. No skill or hook starts them. For provider-driven builds, choose the model for each role before planning. This runbook describes the default OpenAI configuration. The optional [Claude Code API route](claude-transport.md) sends the selected context to Anthropic and uses a separate provider key, limits and accounting. Each CLI invocation can make multiple provider requests.
 

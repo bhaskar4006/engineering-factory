@@ -2,7 +2,7 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-Combine a short design review, a fresh builder and an independently owned acceptance check. Use a separate, fixed-budget experiment when several implementations satisfy the contract and you can objectively compare them. Save the cost of an experiment when there is one straightforward fix.
+A design is easier to challenge while it is still a sketch. Agree on a short description of the outcome and give an independent reviewer a chance to write the acceptance check before the builder starts. When several implementations could satisfy that check, compare them within a fixed budget. A straightforward repair can go directly to its test.
 
 The five projects below solve different parts of the problem. We inspected their published instructions and source code at the linked revisions. This comparison makes no claim about relative speed or success rates. None is a required dependency of the pilot.
 

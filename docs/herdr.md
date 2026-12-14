@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [Continue the first lesson](tutorial.md#2-give-the-coordinator-one-goal) · [Try two projects in parallel](parallel-work.md)
 
-Herdr is the preferred terminal for the Factory. It keeps a separate project visible in each tab. Your coding assistant runs the agents. You can also use your usual terminal.
+A tab named “retry safely” is easier to return to than one named after a process. Herdr is the preferred terminal for keeping independent projects visible in separate tabs. The coding assistant inside each project runs the agents. Your usual terminal works too.
 
 ## Start one session
 

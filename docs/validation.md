@@ -2,7 +2,7 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Run these checks on a trusted copy before the first exercise, after updates and whenever you change a release check. The default requires Python 3.11+ and a recent Git on Linux or macOS. It uses temporary repositories. It neither signs in to a provider nor starts a service.
+A successful installation should let you trace one example from a goal to an outcome. Run these checks in a trusted checkout before your first exercise, after updates and when a release check changes. The default requires Python 3.11+ and a recent Git on Linux or macOS. It uses temporary repositories, requires no provider sign-in and starts no service.
 
 ```sh
 python3 verify.py
@@ -41,6 +41,16 @@ The [launcher](sessions.md) tests use temporary Git repositories and replace the
 With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive exercise with a separate enumeration of both JSON models. It exercises the controls with a minimal document stub. Check appearance, focus and screen reader behavior separately in a browser.
 
 For a second calculation of the checkout example, run `node benchmarks/contract_mutations.mjs`. It fills a table of every possible state and checks the [62 recorded edits](contracts.md#challenge-the-model). The Python test reads the same expected outcomes without requiring Node.js.
+
+## Verify the monitoring handoff
+
+In the [two-report exercise](tutorial.md#monitor), first confirm the release revision on the delivery board. Then select the service receipt explicitly. Look for the simulation label, deployment 33 and a `p99` concern. The assistant should never claim live service health or take a release action.
+
+```sh
+python3 -m unittest tests.test_canary tests.test_codex_skills tests.test_claude_skills tests.test_portable
+```
+
+The offline tests check the receipt produced by the example, the accepted paths and the shared skill instructions. To check an installed assistant, ask it to explain only `reports/tour/health.json`. Expect a standalone reading without a prior matching snapshot. A request for `runs/tour/health.json` must stop before reading. Do not grant extra permissions.
 
 ## Check the statistics exercise
 

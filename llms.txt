@@ -14,6 +14,7 @@
 - [All skills and agents](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#open-the-instructions) — Eight commands with exact client definitions and roles.
 - [Project-local setup](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/portable.md) — The coordinator, three planning skills and the optional chat-only builder.
 - [Multiple repositories](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/meta-repo.md) — Locate owners and affected consumers in a reviewed catalog.
+- [Follow the deployed change](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#monitor) — Select a saved delivery report and a service receipt in separate requests. The read-only skill never starts a watch or approves a release.
 - [Evidence and risk](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/review.md) — A test or a critique cannot grant release approval.
 - [Command directory](https://github.com/bhaskar4006/engineering-factory/blob/main/tools/README.md) — Specialist scripts live in tools/. Run commands from the Factory root.
 - [Test guide](https://github.com/bhaskar4006/engineering-factory/blob/main/tests/README.md) — Use tests.test_<feature> for a focused check. The full suite still runs with python3 verify.py.

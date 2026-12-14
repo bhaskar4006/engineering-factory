@@ -2,7 +2,9 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-Start with one consequential question, an example that would fail today and an example that must keep working. Keep a living specification for shared behavior. Add a plan across repositories only when the change crosses an ownership, compatibility or release boundary. These are design recommendations drawn from the linked sources. The factory can use the practices without installing the tools.
+The most useful line in a specification is often the example that changes the design. Choose a case that would fail today and one that must keep working. Record the decision where the next engineer will look for it.
+
+Keep a living specification for shared behavior. Add a plan across repositories when a decision crosses an ownership, compatibility or release boundary. The sources below informed these recommendations. Teams can adopt the practices with the tools they already use.
 
 ## Interview for decisions
 

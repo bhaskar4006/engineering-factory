@@ -2,6 +2,8 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
+A network retry should leave the customer with the same receipt. Give Codex that goal first and let it trace how the application handles a second request.
+
 For the example, start `codex` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing account. Normal model usage and data policies apply.
 
 Type `$` in Codex chat, outside the terminal shell. Pick the skill name and add your goal in the same message. A plain question does not explicitly select a skill.
@@ -45,7 +47,8 @@ For the full Factory checkout, [prepare these examples](cli-lab.md) before using
 | `$factory-map reports/ticket` | One approved package summary |
 | `$factory-build demo hello-01` | One new file at `runs/hello-01/candidate/examples/greeter/src/greeter.py` in a reserved folder |
 | `$factory-review runs/hello-01/evidence` | Optional independent critique in a fresh session |
-| `$factory-monitor reports/tour` | Explain one saved delivery snapshot |
+| `$factory-monitor reports/tour` | Explain the saved delivery snapshot once |
+| `$factory-monitor reports/tour/health.json` | Read the [service receipt](canary.md#let-factory-monitor-explain-the-window) for one interval in a separate request |
 
 No skill approves a change. Keep periodic [retrospectives](retrospective.md) manual. For an approved private Python pilot see the [operator instructions](cli-lab.md#private-python-pilot).
 

@@ -2,7 +2,9 @@
 
 [Start here](../docs/README.md) · [Tool directory](../tools/README.md) · [Verification options](../docs/validation.md)
 
-From the repository root, use Python 3.11+ and Git. The default suite uses local fixtures and temporary repositories.
+A change to a skill can affect what an assistant reads. A change to the tracker can affect what a team believes reached production. Start with the test closest to the decision, then run the full suite before relying on the change.
+
+Use Python 3.11+ and Git from the repository root. The default suite uses local fixtures and temporary repositories. [Check the monitoring example](../docs/validation.md#verify-the-monitoring-handoff) for client-specific expectations.
 
 | Purpose | Command |
 |---|---|

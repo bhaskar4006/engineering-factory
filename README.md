@@ -2,21 +2,31 @@
   <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="880" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
 </p>
 
-Give your coding assistant one goal. Let it propose solutions, find a test that could prove them wrong and improve the strongest idea. You decide when it can edit and what ships.
+Software engineering has always been a journey of curiosity.
 
-[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [The math](#what-if-ai-had-to-show-its-work) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
+Every engineering team has a few ideas saved for a quiet afternoon. The afternoon rarely comes.
 
-## What if AI had to show its work?
+With AI, you can try three versions of an idea before lunch. By Friday, all three could be waiting for the same colleague to review them.
 
-The [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically) lets AI revise a proposal while a separate evaluator keeps the scoring rule fixed. Choose the checks that fit your change.
+That made code review a bottleneck for some teams. As tests take over routine checks, the harder work moves upstream to design thinking. Even if all three versions pass, someone still has to decide which one will help.
 
-| Ask this first | Fundamentals | Try it in the Factory |
-|---|---|---|
-| How many ideas should AI try? | [Optimal stopping and the 37% rule](docs/math.md#how-many-ideas-are-enough) | Borrow `1/e ≈ 37%` from the secretary problem. Explore first, then refine. No fixed count guarantees convergence. |
-| Did the change really help? | [Holdout testing, paired comparisons and the median](docs/math.md#did-the-team-really-save-time) | Give both versions the same fresh cases. Measure the typical difference. |
-| When would the winner lose? | [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) | Change one assumption and check who ends up waiting longer. |
-| What must never break? | [Invariants, idempotence and formal verification](docs/math.md#what-must-stay-true-on-a-retry) | Check every reachable state of a small model for a double discount. Test the real code too. |
-| Where does a person need to step in? | [Risk-based review](docs/math.md#who-should-review-the-change) | Bring an independent reviewer into high-impact or uncertain changes. |
+Engineering Factory starts with [`factory-goal`](docs/tutorial.md#2-give-the-coordinator-one-goal). Describe the outcome and what must keep working. Let AI explore the options before you commit to a design.
+
+[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [The math](docs/math.md) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
+
+<a name="what-if-ai-had-to-show-its-work"></a>
+
+## From intent to outcome
+
+When your assistant supports parallel agents, a researcher explores alternatives while a tester looks for a counterexample. The [37% rule](docs/math.md#how-many-ideas-are-enough) borrows from optimal stopping in the secretary problem. It helps you budget the search. No fixed number of attempts guarantees convergence.
+
+In the optional [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI can revise its idea while an independent evaluator keeps the scoring rule fixed. [Paired comparisons and holdout testing](docs/math.md#did-the-team-really-save-time) give both versions the same fresh challenge. The median tells you how long a typical run took. The variance tells you how much the timings differed. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) shows when a different assumption would change the decision.
+
+Keep a short note about what won and why. For a critical promise, [formal verification](docs/contracts.md) can check an invariant in a model. For example, retrying a payment should leave the customer with just one charge. [Risk-based review](docs/review.md) focuses peer attention on consequential changes.
+
+Today, people decide what ships. A [read-only tracker](docs/pipeline.md) follows a push through deployment while it runs. [`factory-monitor`](docs/tutorial.md#monitor) explains a saved report. Check the [service outcome](docs/canary.md) against the original goal.
+
+The [2027 vision](docs/why.md#the-2027-vision) is more time for discovery. People set the intent and the limits. Within those limits, AI explores designs, develops and validates the software, deploys through approved pipelines and monitors whether the change helped.
 
 [Try the six-test puzzle](docs/math.md#which-machine-finishes-last) · [Run a search](docs/iterations.md) · [Use the pattern without the tools](docs/pattern.md)
 
@@ -43,13 +53,13 @@ With local command and write access, the assistant can add the project files and
 
 ## One goal, eight skills
 
-Start with the coordinator. Where the harness supports parallel agents, one investigates options while another looks for a case that would break them. The coordinator brings the evidence together and makes an edit only if you asked for one. If it works alone, it should say so.
+The coordinator brings both investigations back to one conversation. It edits only when you ask it to implement a change. If it works alone, it should say so.
 
 <p align="center">
   <a href="docs/tutorial.md#open-the-instructions"><img src="docs/images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
 </p>
 
-The full checkout includes the coordinator and seven skills you can call separately. Choose the one that answers your question. A coordinator-only install is enough to start.
+A coordinator-only install is enough to start. The full checkout includes seven more skills. Choose one when you need it. The coordinator never invokes them automatically.
 
 [Try two projects in parallel](docs/parallel-work.md) · [Choose a skill](docs/tools.md#seven-optional-standalone-skills) · [Open the diagram](docs/images/eight-skills.png)
 
@@ -77,11 +87,11 @@ Two existing tests pass even with the bug. A new test should catch the second di
 
 | Step | Your decision | What the Factory helps you do |
 |---|---|---|
-| Define | What should improve? What must keep working? | [Clarify the goal](docs/tutorial.md#3-ask-the-question-that-changes-the-design) and [map the affected code](docs/spec.md). |
-| Coordinate | Which questions can be answered separately? | [Open one project session](docs/sessions.md). Where supported, two agents investigate and one coordinator can edit on request. |
-| Research and build | Which idea survives the tests? | [Let AI propose alternatives](docs/ai-research.md), [budget experiments](docs/iterations.md) and [verify a critical rule](docs/contracts.md). |
-| Review | What would make this unsafe to release? | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). People decide what ships. |
-| Observe | Did the change help customers? | [Track each push through deployment](docs/pipeline.md) while the monitor runs, then [check the customer journey](docs/canary.md). |
+| Define | Name the outcome and a promise to keep. | [Clarify the goal](docs/tutorial.md#3-ask-the-question-that-changes-the-design) and [map the affected code](docs/spec.md). |
+| Coordinate | Pick independent investigations. | [Open one project session](docs/sessions.md). Where supported, two agents investigate and one coordinator can edit on request. |
+| Research and build | Set the tests before choosing a design. | [Let AI propose alternatives](docs/ai-research.md), [budget experiments](docs/iterations.md) and [verify a critical rule](docs/contracts.md). |
+| Review | Identify what could make a release unsafe. | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). |
+| Observe | Check what improved for customers. | [Track each push through deployment](docs/pipeline.md) while the monitor runs, then [check the customer journey](docs/canary.md). |
 
 For a second project, [launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md).
 

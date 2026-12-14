@@ -1,6 +1,8 @@
 # A manual retrospective for recurring friction
 
-At the end of a month, choose one small change worth testing. If the evidence is thin, keep the current workflow. This local tool uses only the counts you supply. It never reads chat history, scans a repository, starts an agent, runs a command, schedules a job or edits a rule or skill.
+Imagine a change sitting in review for a week because nobody knows what a retry should do. Rewriting the review checklist might miss the lesson. An earlier example of the expected behavior might have prevented the delay.
+
+At the end of the month, choose one recurring problem and test a small change. If the evidence is thin, keep the current workflow. This local tool uses only counts you supply. It never reads chat history, scans a repository, starts an agent, runs a command, schedules a job or edits a rule or skill.
 
 ```bash
 python3 tools/retro.py demo

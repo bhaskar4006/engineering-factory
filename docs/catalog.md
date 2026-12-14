@@ -1,6 +1,8 @@
 # Find the owner and consumers of a change
 
-Start with one reviewed index of team-owned package metadata. Keep code, contracts and tests in their owning repositories. Split the index into domain files when teams need to review their own changes. A separate repository for each level of the org chart would create a chain of updates every time the organization changes.
+The first person who notices a bug may work several teams away from the package that needs to change. A small, reviewed index can take them directly to its owner and the people who use it.
+
+Keep code, contracts and tests in their owning repositories. Split the index into domain files when teams need to review their own changes. Mirroring every reporting line in a separate repository would turn a reorganization into a chain of catalog edits.
 
 The hierarchy answers who owns a package and where it lives. The dependency graph answers who could be affected. Release order belongs in a [separate plan](release.md). The [design comparison](spec-research.md) covers alternatives for larger organizations, coordinated checkouts and shared specifications.
 

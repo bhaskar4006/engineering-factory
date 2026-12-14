@@ -2,7 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-Give your assistant a goal in the project where it belongs. A worktree is a separate working folder and branch backed by the same Git repository. A session is the conversation in that folder. The two research assignments happen inside the session.
+One conversation can hold the intent, competing designs and test results for a change. Give the next project a fresh conversation so a decision from the first project stays where it belongs.
+
+A Git worktree gives the project a separate working folder and branch backed by the same repository. A session is the conversation in that folder. Where the client supports parallel agents, the two research assignments happen inside that session.
 
 ## Open a project
 

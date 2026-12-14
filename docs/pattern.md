@@ -6,7 +6,9 @@
 
 Define the goal → Research and build → Observe
 
-Try this in your next issue. You can work with a colleague, an AI assistant or both. For a small change, the issue and its test can carry the whole decision.
+A team can wait days for a review of a change nobody needed. Start the design conversation earlier. Write one sentence about the result a person should see, then agree on an example that would prove the idea wrong.
+
+That sentence is enough to start with [`factory-goal`](tutorial.md#2-give-the-coordinator-one-goal), a colleague or your usual coding assistant. On a small change, the issue and its test can carry the decision.
 
 ## 1. Get the decision right
 
@@ -58,7 +60,9 @@ Use a risk estimate to prioritize attention. Never let a score cancel a failed c
 
 ## 5. Observe the result
 
-Match the reviewed code to the deployed revision. Try the original customer action. If the receipt is wrong, pause and use the agreed recovery plan. If you cannot connect the release to the observation, record the gap.
+[Follow the reviewed change](pipeline.md) to the deployed revision. Try the original customer action. The receipt still needs to show the right total, and the person waiting for it also needs a timely answer. Check both in a [measured service window](canary.md). If the receipt is wrong, pause and use the agreed recovery plan.
+
+In the full checkout, [`factory-monitor`](tutorial.md#monitor) can explain a saved delivery report and, on a separate request, a health receipt. Compare the release, destination, deployment and time before connecting those results. If the connection is uncertain, keep the outcome open.
 
 Once a month, look for one recurring delay. Compare the median time waiting for review, changes sent back, regressions after release and total cost per verified change. Count failed attempts in the cost. If ten verified changes cost $120 including retries, that is $12 per change. Track the work as a team. Try one improvement and check whether it helped.
 

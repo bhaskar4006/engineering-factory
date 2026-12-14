@@ -1,6 +1,6 @@
 # Run independent builds side by side
 
-For interactive work, start with [two projects in parallel](parallel-work.md). The [eight-skill diagram](images/eight-skills.png) shows how two agents can investigate one goal. Give each independent change [its own Git worktree](worktrees.md). [Herdr](herdr.md) can keep each project in a separate tab.
+Once two changes have independent owners, files and acceptance checks, waiting for one to finish may achieve very little. For interactive work, [try two projects in parallel](parallel-work.md). Give each change [its own Git worktree](worktrees.md) and a tab in [Herdr](herdr.md). Inside a project, the [eight-skill diagram](images/eight-skills.png) shows how two agents can investigate the same goal.
 
 For a batch of approved issues, the steps below prepare local changes and test results without opening an editor.
 

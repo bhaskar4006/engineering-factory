@@ -2,7 +2,9 @@
 
 [Research appendix](appendix.md) · [Developer quickstart](../README.md)
 
-Start with a small, supervised GitHub workflow. Keep issue ownership, code review and the final merge in the systems engineers already use. Let an agent attempt a reversible change. Give a second reviewer the acceptance criteria, the actual diff and a way to challenge it. The most valuable investment is usually a fast, trustworthy way to tell whether the result works. Test that premise locally.
+A small, reversible change can teach a team a great deal about a workflow. Keep issue ownership, code review and the final merge in the systems engineers already use. Give an agent the goal. Give an independent reviewer the acceptance criteria, the actual diff and a way to challenge the result.
+
+Measure the time until someone can trust the outcome, including the time spent reviewing and fixing it. That is the recommendation behind the [Factory pattern](pattern.md).
 
 This recommendation draws on primary sources and upstream code inspection. No vendor was benchmarked head to head. The [repository README](../README.md) describes what the included software enforces.
 

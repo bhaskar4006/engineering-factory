@@ -1,8 +1,10 @@
 # Start here
 
-New to the Factory? [Follow the first lesson](tutorial.md). You’ll open a practice project, ask why a coupon was applied twice and check the repair. One chat command is enough.
+Software engineering has always been a journey of curiosity. Here it begins with a small puzzle. A customer applies one coupon and sees two discounts. The existing tests pass.
 
-Already in your project? [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
+[Follow the first lesson](tutorial.md) to investigate with `factory-goal`. Describe the receipt you expect, let the assistant find the missing test and check the repair. Then use a simulated release to check [delivery and service health](tutorial.md#monitor). Your practice change stays on your machine.
+
+For your own code, [install just the coordinator](../INSTALL.md). When the goal spans projects, [give the assistant a map](meta-repo.md). For the thinking behind the workflow, read [from intent to outcome](why.md).
 
 [Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
 
@@ -16,11 +18,11 @@ Already in your project? [Ask your agent to install and verify the coordinator](
 | 4. Decide | [Check the contract](contracts.md) if a mistake is costly. [Choose the reviewer](review.md). | The evidence meets the project’s rules. |
 | 5. Observe | [Follow a push](pipeline.md) and [test the customer experience](canary.md). | You can identify the deployed revision and show the customer result. |
 
-Moving to your application? Choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
+For your next project, choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
 
 ## Find a skill or agent
 
-Start with Goal for a complete task. Use an individual skill for a narrower question. Select the diagram to open the instructions for each assistant.
+Start with `factory-goal` in one project. The other seven skills are separate choices. Select the diagram to open the instructions for each assistant.
 
 <p align="center">
   <a href="tutorial.md#open-the-instructions"><img src="images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
@@ -55,7 +57,7 @@ The rest is a reference. Open a topic when you need it.
 <details>
 <summary>Run experiments and check results</summary>
 
-- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Did the team really save time?](math.md#did-the-team-really-save-time)
+- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Measure an improvement](math.md#did-the-team-really-save-time)
 - [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
 - [Formal verification](contracts.md) · [Compare named tests](junit.md) · [Review rules](review.md)
 
@@ -65,7 +67,7 @@ The rest is a reference. Open a topic when you need it.
 <summary>Operate the Factory and learn from releases</summary>
 
 - [Supervised pilot](runbook.md) · [Parallel builds](parallel.md) · [Claude Code headless transport](claude-transport.md)
-- [Delivery tracker](pipeline.md) · [Service checks](canary.md) · [Review waiting time](dashboard.md)
+- [Delivery tracker](pipeline.md) · [Service checks](canary.md) · [Read a health receipt](canary.md#let-factory-monitor-explain-the-window) · [Review waiting time](dashboard.md)
 - [Model costs](cost.md) · [Readiness](readiness.md) · [Manual retrospective](retrospective.md) · [Optional schedules](schedules.md)
 
 </details>
@@ -73,7 +75,7 @@ The rest is a reference. Open a topic when you need it.
 <details>
 <summary>Design and background</summary>
 
-- [Design choices](why.md)
+- [Design choices](why.md) · [The 2027 vision](why.md#the-2027-vision)
 - [Related systems](research.md) · [Comparison](comparison.md) · [Agent design](agent-references.md) · [Specification research](spec-research.md) · [Acknowledgments](appendix.md)
 
 </details>

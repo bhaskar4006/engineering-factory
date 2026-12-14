@@ -1,6 +1,8 @@
 # Find failures earlier in serial CI
 
-Would moving a cheap check earlier surface mistakes sooner? Replay three orderings against complete build logs. The local CLI runs once, displays a proposed order and exits without editing CI. It uses the Python standard library and no network.
+A developer waits for a long test to finish, only to learn that a quick check could have exposed the mistake at the start. Replay three orderings against complete build logs to see how quickly each would return a useful failure.
+
+This local command uses the Python standard library and no network. It prints a proposed order once and leaves CI unchanged.
 
 ```bash
 python3 tools/lab.py demo
