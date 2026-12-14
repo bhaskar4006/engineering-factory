@@ -1,5 +1,6 @@
-"""Preview or install planning skills, chat proposals or a project goal coordinator."""
+"""Preview, install or verify planning skills, chat proposals or a project goal coordinator."""
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -187,6 +188,9 @@ def main(argv=None):
                      help="Select only factory-goal, leaving existing planning skills alone")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--install", action="store_true", help="Create missing files. Default is a preview.")
+    mode.add_argument("--check", action="store_true",
+                      help="Verify selected files without writing. Exit 1 for missing or conflicting files.")
+    cli.add_argument("--json", action="store_true", help="Return one setup result as JSON")
     mode.add_argument("--scope", nargs="+", metavar="PATH", help="Check selected research or build inputs locally")
     args = cli.parse_args(argv)
     if bool(args.client) == bool(args.scope):
@@ -195,20 +199,51 @@ def main(argv=None):
         cli.error("skill selection requires --client")
     if args.goal_only and (args.with_build or args.with_goal):
         cli.error("--goal-only cannot be combined with --with-build or --with-goal")
-    root = project(args.project)
     if args.scope:
-        scope(root, args.scope)
+        if args.json:
+            cli.error("--json requires a setup command with --client")
+        scope(project(args.project), args.scope)
         return
+
+    action = "install" if args.install else "check" if args.check else "preview"
+    result = dict(schema=1, action=action, client=args.client)
     selection = dict(with_build=args.with_build, with_goal=args.with_goal, goal_only=args.goal_only)
-    additions = plan(root, args.client, **selection)
+    try:
+        root = project(args.project)
+        additions = plan(root, args.client, **selection)
+        if args.install:
+            install(root, additions)
+            # The same conflict and content checks apply after writing and on later checks.
+            if plan(root, args.client, **selection):
+                raise ValueError("Incomplete setup after installation. Check the project before retrying.")
+    except (OSError, ValueError, RuntimeError) as exc:
+        if not args.json:
+            raise
+        print(json.dumps(dict(result, status="blocked", error=str(exc))))
+        return 1
+
+    names = list(members(args.client, **selection))
+    missing = list(additions) if not args.install else []
+    added = list(additions) if args.install else []
+    status = "ready"
+    if missing:
+        status = "missing" if args.check else "planned"
+    if args.json:
+        print(json.dumps(dict(result, status=status, project=str(root), files=names,
+                              missing=missing, added=added)))
+        return int(args.check and bool(missing))
+
     print("Project", ascii(str(root)))
     if args.with_goal or args.goal_only:
         print("When explicitly invoked, factory-goal can delegate research, edit and test locally "
               "within client permissions. Setup starts no session.")
-    for name in members(args.client, **selection):
-        print("ADD " if name in additions else "SAME", name)
+    for name in names:
+        label = "MISSING" if args.check else "ADD "
+        print(label if name in additions else "SAME", name)
+    if args.check:
+        print(f"Missing {len(missing)} files." if missing else "Verified all selected files.")
+        return int(bool(missing))
     if args.install:
-        install(root, additions)
         print(f"Added {len(additions)} files. Reopen your client in this project.")
         if args.with_goal or args.goal_only:
             if args.client in ("codex", "all"):
@@ -222,6 +257,6 @@ def main(argv=None):
 
 if __name__ == "__main__":
     try:
-        main()
+        sys.exit(main())
     except (OSError, ValueError, RuntimeError) as exc:
         sys.exit("Setup stopped. " + ascii(str(exc)))

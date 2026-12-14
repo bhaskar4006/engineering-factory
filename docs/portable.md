@@ -2,6 +2,16 @@
 
 [First change](day-one.md) · [Source for the installer](../skills.py)
 
+## Let an agent handle setup
+
+[Copy the setup request](../INSTALL.md) into the project’s regular chat. For project setup with `--client`, `--json` returns a machine-readable report. `--check` compares the selected files to this Factory version without writing. Use the same client and selection as the install.
+
+```sh
+python3 -IB skills.py ../orders --client codex --goal-only --check --json
+```
+
+A successful check means the files match. Reopen the target project to check that the client sees the command. [Interpret the status and exit code](../INSTALL.md#how-to-interpret-a-result).
+
 ## What gets copied
 
 Run the installer from a trusted Factory checkout. First omit `--install` to see the file list. Replace `../orders` with an **existing application directory** and keep it stable during setup.

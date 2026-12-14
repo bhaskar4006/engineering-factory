@@ -26,6 +26,8 @@ PAGES = (
 CREDIT = "What if AI tested its own ideas?"
 LINKS = (
     ("Start the tutorial", "tutorial.md"),
+    ("Ask an assistant to set up your project", "../INSTALL.md"),
+    ("Map several repositories", "meta-repo.md"),
     ("Try all eight skills and meet the agents", "tutorial.md#open-the-instructions"),
     ("Set up Herdr", "herdr.md"),
     ("Check the math", "math.md"),
@@ -92,7 +94,7 @@ def render():
             plain.append(clean)
         if not content.startswith("[Copy the LinkedIn text]"):
             body.append(f"<{tag}>{inline(content)}</{tag}>")
-    plain.extend(f"{label}\n{DOCS}{path}" for label, path in LINKS)
+    plain.extend(f"{label}\n{urljoin(DOCS, path)}" for label, path in LINKS)
     article = "\n".join(body) + '\n<p class="return"><a href="index.html">Back to the sharing kit</a></p>'
     return "\n\n".join(plain) + "\n", article, pictures
 

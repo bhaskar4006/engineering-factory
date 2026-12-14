@@ -21,7 +21,9 @@ The first line checks the installation. The second opens or reconnects to a work
 
 Now choose your coding harness. That’s the app that connects an AI model to your files and tools. The pattern works with any harness. Engineering Factory is one open-source implementation with ready-made skills for Codex, Claude Code and Kiro.
 
-Inside Herdr, go to a folder where you keep projects. You’ll need Git and Python 3.11+. The little checkout exercise uses Node.js 20+. Your own project can use any language.
+Already in your own project? An assistant with terminal and write access can install and check the coordinator for you. Ask it to follow the Factory’s INSTALL.md for this project and client, preserve existing files and stop on conflicts. Reopen your project to find the command.
+
+For a practice run, go to a folder where you keep projects. You’ll need Git and Python 3.11+. The checkout exercise uses Node.js 20+. Your own project can use any language.
 
 git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
@@ -67,7 +69,7 @@ For a small change, capture the goal, decision, reason and test once. When a cho
 
 The coordinator is enough for most first attempts. For a narrower question, open the full Factory checkout. The disposable practice folders carry only the coordinator. Use these skills one at a time. Each answers a different question.
 
-Who else depends on this? factory-map reads an approved map of the change. A dependency graph is like a map of train stations. If a station closes, which routes are affected?
+Who else depends on this? factory-map reads an approved map of the change. A dependency graph is like a map of train stations. If a station closes, which routes are affected? For several codebases, a meta-repository can hold just that map, the owners and the location of each test.
 
 What else could work? factory-research can propose an idea, look for a way it could fail and revise the proposal using evidence. In the Orders exercise, ask whether retrying only failed messages could lose one.
 
@@ -181,6 +183,12 @@ The research notes and acknowledgments trace the ideas to Thomas Ferguson’s wo
 
 Start the tutorial
 https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md
+
+Ask an assistant to set up your project
+https://github.com/bhaskar4006/engineering-factory/blob/main/INSTALL.md
+
+Map several repositories
+https://github.com/bhaskar4006/engineering-factory/blob/main/docs/meta-repo.md
 
 Try all eight skills and meet the agents
 https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#open-the-instructions

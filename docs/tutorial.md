@@ -161,7 +161,9 @@ Look for the merge revision, target environment and time of observation. This sk
 
 ## 6. Bring the pattern to your project
 
-From the Factory folder, replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
+**Already in your project?** [Ask the assistant to install and verify the coordinator](../INSTALL.md). For a feature across projects, [give the assistant a map](meta-repo.md).
+
+**Prefer an isolated workspace?** From the Factory folder, replace `../shop` with a trusted, fully cloned Git project. Preview the working folder before creating it.
 
 ```sh
 python3 -IB session.py ../shop --client codex

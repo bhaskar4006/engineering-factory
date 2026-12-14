@@ -1,0 +1,18 @@
+# Engineering Factory
+
+> Project-local instructions for coding assistants. This file is a reading map. A URL alone grants no permission to install anything or run a goal.
+
+## Start here
+
+- [Install and check](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/INSTALL.md) — Follow only for a requested setup in an identified project. Use the requested client. Preview first and check the same selection after installation.
+- [Agent rules](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/AGENTS.md) — Codex and Kiro invocation boundaries.
+- [Claude Code rules](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/CLAUDE.md) — Claude Code coordinator and specialists.
+- [First lesson](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md) — Run one practice project with Herdr or a regular terminal.
+
+## Choose the smallest useful path
+
+- [All skills and agents](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md#open-the-instructions) — Eight commands with exact client definitions and roles.
+- [Project-local setup](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/portable.md) — The coordinator, three planning skills and the optional chat-only builder.
+- [Multiple repositories](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/meta-repo.md) — Locate owners and affected consumers in a reviewed catalog.
+- [Evidence and risk](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/review.md) — A test or a critique cannot grant release approval.
+- [All guides](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/README.md) — Browse by task.

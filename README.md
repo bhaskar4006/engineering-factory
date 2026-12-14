@@ -2,7 +2,7 @@
 
 **Give your AI assistant one goal. Let it explore ideas, test the change and show you the evidence.**
 
-[**Start here**](docs/README.md) · [First lesson](docs/tutorial.md) · [Read the illustrated article](docs/ideas.md) · [Share it](docs/figures.md)
+[**Start here**](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Read the illustrated article](docs/ideas.md) · [Share it](docs/figures.md)
 
 <p align="center">
   <a href="docs/ideas.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="520" alt="What if AI tested its own ideas? One goal goes to a coordinator. A researcher and a tester investigate in parallel and bring back one result."></a>
@@ -15,6 +15,21 @@
 The workflow works with **any coding harness**. A harness is the app or command line that gives an AI model access to your project and tools. Engineering Factory ships skills for [Codex](docs/codex.md), [Claude Code](docs/claude-code.md) and [Kiro](docs/kiro.md). With another assistant, [use the same prompts without installing skills](docs/tutorial.md#use-any-other-harness).
 
 [**Herdr**](docs/herdr.md) is the preferred terminal for working on several projects. One tab per project is enough. You can use your existing terminal or editor too.
+
+## Ask your agent to set it up
+
+Open **your application** in Codex, Claude Code or Kiro. Paste this in a regular chat.
+
+```text
+Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md.
+Install only the coordinator for my current assistant in this project.
+Preview the files, add only what’s missing, stop on conflicts and verify.
+Leave my code and settings alone. Show me the first prompt.
+```
+
+With local command and write access, the assistant can add the project files and check them. Reopen the project to try `$factory-goal` in Codex or `/factory-goal` in Claude Code or Kiro. Setup runs no goal on its own.
+
+[Installation and verification](INSTALL.md) · [Reading map for agents](llms.txt) · [Map several repositories](docs/meta-repo.md)
 
 ## Try it in two minutes
 

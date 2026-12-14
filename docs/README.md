@@ -2,6 +2,8 @@
 
 **New to the Factory?** [Follow the first lesson](tutorial.md). You’ll open a practice project, ask why a coupon was applied twice and check the repair. One chat command is enough.
 
+**Already in your project?** [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
+
 [Read the illustrated story](ideas.md) · [Copy the article](ideas.txt) · [Get the sharing kit](figures.md) · [Return to the repository](../README.md)
 
 ## Follow one change
@@ -39,7 +41,7 @@ The rest is a reference. Open a topic when you need it.
 <summary><strong>Understand the code and choose a design</strong></summary>
 
 - [One decision and its tests](pattern.md) · [Requirements across packages](spec.md) · [Change proposals in your language](project-build.md)
-- [Dependency maps](architecture.md) · [Discover packages](discovery.md) · [Owners and consumers](catalog.md)
+- [Meta-repository for agents](meta-repo.md) · [Dependency maps](architecture.md) · [Discover packages](discovery.md) · [Owners and consumers](catalog.md)
 - [Release planning](release.md) · [Prepare a review from two commits](change.md)
 
 </details>
