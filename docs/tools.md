@@ -55,7 +55,7 @@ These tools leave your rules and skills alone. For a repeated problem, [review o
 
 ## Seven optional standalone skills
 
-**[Open the eight-skill diagram](images/eight-skills.png)** to see how a coordinator can combine ideas from a researcher with counterexamples from a tester. Use the table below to pick a single skill when you already know what you need.
+[Open the eight-skill diagram](images/eight-skills.png) to see how a coordinator can combine ideas from a researcher with counterexamples from a tester. Use the table below to pick a single skill when you already know what you need.
 
 A skill is a set of instructions for your coding assistant. In Claude Code and Kiro type `/` before the name. In Codex type `$`. Use these directly for a narrower task. The coordinator does not invoke them in sequence.
 

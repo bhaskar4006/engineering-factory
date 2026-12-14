@@ -2,9 +2,9 @@
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
 
-![A simple workflow for building with AI. Parallel paths meet at one check.](images/simple-workflow.png)
+![What if AI tested its own ideas? Several paths branch off. One loops back for another test and reaches a check mark.](images/simple-workflow.png)
 
-**Define the goal → Research and build → Observe**
+Define the goal → Research and build → Observe
 
 Try this in your next issue. You can work with a colleague, an AI assistant or both. For a small change, the issue and its test can carry the whole decision.
 
