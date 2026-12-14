@@ -85,7 +85,21 @@ function replay(budget, records, patience = 8) {
   };
 }
 
+// Score a small grid against the *same* completed history, including the full
+// budget as a control. Later records are shown for diagnosis only.
+function sweep(budget, records) {
+  const n=positive(budget), remaining=n-Math.ceil(37*n/100);
+  const grid=[1,2,3,4,6,8,12,16,24,32].filter(k=>k<remaining);
+  return [...grid,remaining].map(k=>{
+    const {hybrid}=replay(n,records,k);
+    return {patience:k,...hybrid,later:records.find(step=>step>hybrid.stop)??null};
+  });
+}
+
 function main(args) {
+  const compare = args[0] === '--sweep';
+  if (compare) args.shift();
+  if (compare && args[0] === '--patience') throw Error('Choose --sweep or --patience N.');
   const k = args[0] === '--patience' ? positive(args.splice(0, 2)[1]) : 8;
   let history;
   if (args.length === 0) {
@@ -96,7 +110,15 @@ function main(args) {
   } else if (args.length === 3 && args[0] === '--history') {
     history = [positive(args[1]), args[2] === 'none' ? [] : args[2].split(',').map(positive)];
   } else {
-    throw Error('Usage: node replay.cjs [--patience N] [--lock FILE | --tsv FILE | --history COUNT ROUNDS]');
+    throw Error('Usage: node replay.cjs [--patience N | --sweep] [--lock FILE | --tsv FILE | --history COUNT ROUNDS]');
+  }
+  if (compare) {
+    const rows=sweep(...history);
+    console.log('Same recorded order. Pick 0 keeps the baseline. The last row uses the full budget.');
+    console.log('misses\tstop\tpick\tfirst later record');
+    for (const row of rows) console.log([row.patience,row.stop,row.picked,row.later??'-'].join('\t'));
+    console.log('A later record is visible only in hindsight. Check a frozen rule on fresh searches.');
+    return;
   }
   const result = replay(...history, k);
   console.log('Recorded order only. Pick 0 keeps the baseline. Patience = ' + k + '.');
@@ -107,7 +129,7 @@ function main(args) {
   console.log('These are recorded leaders. Validate any proposed change on fresh inputs.');
 }
 
-module.exports = {replay, fromLock, fromTSV};
+module.exports = {replay, sweep, fromLock, fromTSV};
 if (require.main === module) {
   try { main(process.argv.slice(2)); }
   catch (err) { console.error(err.message); process.exitCode = 1; }

@@ -1,0 +1,149 @@
+{
+  "development": {
+    "size": 1000,
+    "train": 91500000,
+    "test": 92500000
+  },
+  "confirmation": {
+    "size": 2000,
+    "train": 101500000,
+    "test": 102500000,
+    "jitter": 103500000
+  },
+  "frozenHash": "ee88e66cc208c880bf45629cdf9ef187c8a6e3deef8c1b5496cc93c2d6e31405",
+  "choice": {
+    "budget": 10,
+    "rule": "wait1"
+  },
+  "reference": {
+    "budget": 40,
+    "rule": "record"
+  },
+  "limits": {
+    "savingPct": 20,
+    "passPP": -2,
+    "benefitPP": -0.2
+  },
+  "comparison": {
+    "savingPct": {
+      "estimate": 78.826105,
+      "low": 78.4882,
+      "high": 79.161618
+    },
+    "passPP": {
+      "estimate": -0.55,
+      "low": -1.3,
+      "high": 0.2
+    },
+    "benefitPP": {
+      "estimate": -0.022327,
+      "low": -0.081567,
+      "high": 0.036443
+    }
+  },
+  "meetsLimits": true,
+  "timingOnly": {
+    "savingPct": {
+      "estimate": 0,
+      "low": 0,
+      "high": 0
+    },
+    "passPP": {
+      "estimate": 0.1,
+      "low": 0,
+      "high": 0.25
+    },
+    "benefitPP": {
+      "estimate": 0.008356,
+      "low": 0.00099,
+      "high": 0.018385
+    }
+  },
+  "earliestStop": 1856,
+  "decisions": {
+    "choice": "76a3bd8d7b473a76979456eff1ece9cf82ebdd0bdade3bee0eaaab95ae81bbb4",
+    "reference": "9f19aeef093e1bea5a8a6e1db488cda43b6f028d544c669c508e296cbdd724ae"
+  },
+  "results": [
+    {
+      "budget": 10,
+      "rule": "wait1",
+      "floor": 4,
+      "trials": 5.0775,
+      "passed": 1936,
+      "benefit": 6.921365,
+      "noisyPassed": 107,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 40,
+      "rule": "record",
+      "floor": 15,
+      "trials": 23.98,
+      "passed": 1947,
+      "benefit": 6.943692,
+      "noisyPassed": 151,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 40,
+      "rule": "full",
+      "floor": 15,
+      "trials": 40,
+      "passed": 1945,
+      "benefit": 6.954156,
+      "noisyPassed": 144,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 40,
+      "rule": "wait8",
+      "floor": 15,
+      "trials": 27.007,
+      "passed": 1949,
+      "benefit": 6.961967,
+      "noisyPassed": 147,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 10,
+      "rule": "full",
+      "floor": 4,
+      "trials": 10,
+      "passed": 1933,
+      "benefit": 6.860459,
+      "noisyPassed": 131,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 10,
+      "rule": "record",
+      "floor": 4,
+      "trials": 9.1745,
+      "passed": 1925,
+      "benefit": 6.803496,
+      "noisyPassed": 127,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 10,
+      "rule": "wait2",
+      "floor": 4,
+      "trials": 6.141,
+      "passed": 1936,
+      "benefit": 6.907423,
+      "noisyPassed": 108,
+      "perfectPassed": 0
+    },
+    {
+      "budget": 10,
+      "rule": "swapped",
+      "floor": 4,
+      "trials": 5.0775,
+      "passed": 1934,
+      "benefit": 6.913009,
+      "noisyPassed": 108,
+      "perfectPassed": 0
+    }
+  ]
+}
