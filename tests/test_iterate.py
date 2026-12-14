@@ -189,6 +189,91 @@ class Trials(unittest.TestCase):
         self.assertEqual(4, lock["selected_round"])
         self.assertEqual(lock["rounds"][3]["policy"], lock["selected_policy"])
 
+    def test_patience_is_explicit_and_cannot_be_combined_with_record_stopping(self):
+        for invalid in (0, -1, False, True, 1.5, "3"):
+            with self.assertRaisesRegex(ValueError, "positive integer"):
+                it.exploration_plan(10, patience=invalid)
+        with self.assertRaisesRegex(ValueError, "only one"):
+            it.protocol(10, True, patience=2)
+        with self.assertRaisesRegex(ValueError, "historical"):
+            it.protocol(version=1, patience=8)
+        with patch.object(it, "search", side_effect=AssertionError), redirect_stdout(StringIO()) as out:
+            it.main(["explore", "--budget", "10", "--patience", "3", "--json"])
+        self.assertEqual(json.loads(out.getvalue()), {
+            "budget": 10, "minimum_exploration": 4, "remaining": 6, "patience": 3})
+        with redirect_stdout(StringIO()) as out:
+            it.main(["explore", "--budget", "10", "--patience", "6"])
+        self.assertIn("no room", out.getvalue())
+        with TemporaryDirectory() as tmp, redirect_stderr(StringIO()), redirect_stdout(StringIO()):
+            path = Path(tmp) / "unused"
+            for args in [["explore", "--budget", "10"], ["train", str(path)], ["demo", str(path)]]:
+                for flags in [["--patience", "0"], ["--patience", "2", "--stop-on-record"]]:
+                    with self.assertRaises(SystemExit):
+                        it.main(args + flags)
+            self.assertFalse(path.exists())
+
+    def test_patience_starts_after_floor_and_resets_on_the_boundary(self):
+        rule = it.protocol(10, patience=3)
+        self.assertFalse(it.search_complete(rule, 6, 1))
+        self.assertTrue(it.search_complete(rule, 7, 1))
+        self.assertFalse(it.search_complete(rule, 7, 7))
+        self.assertFalse(it.search_complete(rule, 9, 7))
+        self.assertTrue(it.search_complete(rule, 10, 10))
+        short = it.search(self.cases, "synthetic", 10, patience=3)
+        self.assertEqual((len(short["rounds"]), short["selected_round"]), (7, 4))
+        late = it.search(self.cases, "synthetic", 10, patience=5)
+        self.assertEqual((len(late["rounds"]), late["selected_round"]), (10, 9))
+        self.assertEqual(short["rounds"], late["rounds"][:7])
+        rows, modules = replay_exploration.read_trace()
+        measured = replay_exploration.cases(rows[:11], modules, "training", 10)
+        empty = it.search(measured, "local", 10, patience=1)
+        self.assertEqual((len(empty["rounds"]), empty["selected_round"]), (10, 0))
+        self.assertEqual(empty["selected_policy"], it.ORIGINAL._asdict())
+
+    def test_patience_survives_validation_replay_and_calibration(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()):
+            path = Path(tmp) / "hybrid"
+            it.main(["demo", str(path), "--budget", "40", "--patience", "8"])
+            key = read(path / "results.json")["lock_digest"]
+            lock = it.read_lock(path, key)
+            self.assertEqual(lock["rounds"], self.rows[:26])
+            self.assertEqual(lock["selected_round"], 18)
+            with redirect_stdout(StringIO()) as out:
+                it.main(["replay", "--local", str(path), key, "--json"])
+            self.assertEqual(json.loads(out.getvalue())["recorded"], {
+                "budget": 40, "minimum_exploration": 15, "trials": 26, "selected_round": 18,
+                "stop_on_record": False, "version": 2, "patience": 8})
+            gate = read(path / "calibration/gate.json")
+            self.assertEqual(gate["protocol"]["original"], lock["protocol"])
+            self.assertEqual(it.read_gate(path / "calibration", it.digest(gate)), gate)
+            for k in (None, 1, 7, 9):
+                with self.assertRaises(ValueError):
+                    it.check_history(lock | {"protocol": lock["protocol"] | {"patience": k}})
+            for count in (25, 27, 40):
+                with self.assertRaises(ValueError):
+                    it.check_history(lock | {"rounds": self.rows[:count]})
+
+    def test_stops_match_published_paired_histories(self):
+        root = Path(it.__file__).resolve().parents[1]
+        rules = {"hybrid": it.protocol(40, patience=8), "record": it.protocol(40, True)}
+        with (root / "benchmarks/recall/pairs.csv").open(encoding="utf-8") as stream:
+            histories = list(csv.DictReader(stream))
+        self.assertEqual(len(histories), 1000)
+        for row in histories:
+            records = set(row["training_records"].split("|"))
+            for label, rule in rules.items():
+                leader = 0
+                for step in range(1, 41):
+                    if str(step) in records:
+                        leader = step
+                    if it.search_complete(rule, step, leader):
+                        break
+                self.assertEqual((step, leader), (int(row[label + "_trials"]), int(row[label + "_round"])),
+                                 (label, row["train_seed"]))
+        # A one-ulp difference in the weighted sum changes this search on Python 3.12+.
+        lock = it.search(it.synthetic(91500011), "synthetic", 40, patience=8)
+        self.assertEqual((len(lock["rounds"]), lock["selected_round"]), (23, 1))
+
     def test_report_names_the_baseline_and_handles_a_single_improvement(self):
         with TemporaryDirectory() as tmp:
             trial = Path(tmp) / "short"

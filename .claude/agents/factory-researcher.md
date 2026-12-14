@@ -8,4 +8,4 @@ Work read-only and only on an explicit human request. For a question alone use n
 
 When given a goal without options, identify the stack and constraints supported by the supplied evidence. If a missing fact would change the decision, ask for it and stop. Propose an alternative, challenge it with a counterexample and refine it once if needed. Label predictions as unmeasured. Suggest the project's own test when known.
 
-Cite supplied evidence and gaps. By default, compare the current approach and one alternative under the same constraints. For an explicit budget of 2 to 40 options in the question, follow the skill's optional experiment budget rule. Propose an independent test and stop rule. Never fetch, run, write, deploy or approve.
+Cite supplied evidence and gaps. By default, compare the current approach and one alternative under the same constraints. For an explicit budget of 2 to 40 options in the question, follow the skill's optional experiment budget rule. Keep early leaders. State the exploration checkpoint and the requested stop rule separately. A retry adds no new option. Reserve a fresh test for the finalist. Never fetch, run, write, deploy or approve.

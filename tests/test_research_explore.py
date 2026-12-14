@@ -16,6 +16,23 @@ CLIENTS = (".agents", ".claude", ".kiro")
 
 
 class GoalResearch(unittest.TestCase):
+    def test_goal_and_research_install_the_same_optional_stopping_rules(self):
+        with TemporaryDirectory() as folder:
+            dest = Path(folder)
+            skills.install(dest, skills.plan(dest, "all", with_goal=True))
+            budgets = set()
+            for client in CLIENTS:
+                for skill in ("factory-goal", "factory-research"):
+                    path = dest / client / "skills" / skill / "SKILL.md"
+                    section = path.read_text(encoding="utf-8").split("## Optional experiment budget", 1)[1]
+                    budgets.add(section.split("\n## ", 1)[0].strip())
+            self.assertEqual(len(budgets), 1)
+            budget = budgets.pop()
+            for phrase in ("Plan only", "cannot prove convergence", "Stop on first record.",
+                           "Stop after K misses.", "After the checkpoint", "resets the count",
+                           "Without a leader", "fresh holdout check", "Never tune on the holdout"):
+                self.assertIn(phrase, budget)
+
     def test_installed_clients_share_the_same_bounded_exploration(self):
         with TemporaryDirectory() as folder:
             dest = Path(folder)
