@@ -88,3 +88,5 @@ The pilot baseline was local revision `f4f206d6b2352724376ac21d99f54393647b1999`
 
 [upstream]: https://github.com/coleam00/ai-software-factory/tree/3c696c853f519da20459e91fc52c1112c5d262f8
 [ci]: https://github.com/coleam00/ai-software-factory/blob/3c696c853f519da20459e91fc52c1112c5d262f8/template/harness/ci.py
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

@@ -1,0 +1,71 @@
+# Start here
+
+**New to the Factory?** [Follow the first lesson](tutorial.md). You’ll open a practice project, ask why a coupon was applied twice and check the repair. One chat command is enough.
+
+[Read the illustrated story](ideas.md) · [Copy the article](ideas.txt) · [Get the sharing kit](figures.md) · [Return to the repository](../README.md)
+
+## Follow one change
+
+| In order | Do this | Move on when… |
+|---|---|---|
+| 1. Set up | [Open Herdr or your usual terminal](tutorial.md#1-set-up-your-terminal). Choose [Codex](codex.md), [Claude Code](claude-code.md) or [Kiro](kiro.md). | You know which project is open. |
+| 2. Define the goal | [Ask the coordinator](tutorial.md#2-give-the-coordinator-one-goal). A \$5 coupon should leave a \$30 order at \$25 after a retry. | You have a success example and something to protect. |
+| 3. Research and build | [Try the specialist skills](tutorial.md#4-choose-a-specialist-only-when-it-helps) or keep the one chat. | You can show what failed, the smallest change and the tests that ran. |
+| 4. Decide | [Check the contract](contracts.md) if a mistake is costly. [Choose the reviewer](review.md). | The evidence meets the project’s rules. |
+| 5. Observe | [Follow a push](pipeline.md) and [test the customer experience](canary.md). | You can identify the deployed revision and show the customer result. |
+
+**Moving to your application?** Choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
+
+## Find a skill or agent
+
+[Goal](tutorial.md#2-give-the-coordinator-one-goal) · [Grill](tutorial.md#3-ask-the-question-that-changes-the-design) · [Map](tutorial.md#map) · [Research](tutorial.md#research) · [Design](tutorial.md#design) · [Build](tutorial.md#build) · [Review](tutorial.md#review) · [Monitor](tutorial.md#monitor)
+
+[All 24 skill definitions and agent roles](tutorial.md#open-the-instructions) · [Choose a workflow](tools.md) · [Understand the math](math.md)
+
+## Explore by topic
+
+The rest is a reference. Open a topic when you need it.
+
+<details>
+<summary><strong>Set up your team and run several projects</strong></summary>
+
+- [First change in your application](day-one.md) · [Installer and privacy](portable.md) · [Pair exercise](onboarding.md)
+- [Herdr](herdr.md) · [Worktrees](worktrees.md) · [Project sessions](sessions.md) · [Two practice projects](parallel-work.md) · [Working in parallel](10x.md)
+- [Optional CLI exercises](cli-lab.md) · [Installation checks](validation.md)
+
+</details>
+
+<details>
+<summary><strong>Understand the code and choose a design</strong></summary>
+
+- [One decision and its tests](pattern.md) · [Requirements across packages](spec.md) · [Change proposals in your language](project-build.md)
+- [Dependency maps](architecture.md) · [Discover packages](discovery.md) · [Owners and consumers](catalog.md)
+- [Release planning](release.md) · [Prepare a review from two commits](change.md)
+
+</details>
+
+<details>
+<summary><strong>Run experiments and check results</strong></summary>
+
+- [AI proposals](ai-research.md) · [Exploration budgets](iterations.md) · [Statistics](math.md)
+- [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
+- [Formal verification](contracts.md) · [Compare named tests](junit.md) · [Review rules](review.md)
+
+</details>
+
+<details>
+<summary><strong>Operate the Factory and learn from releases</strong></summary>
+
+- [Supervised pilot](runbook.md) · [Parallel builds](parallel.md) · [Claude Code headless transport](claude-transport.md)
+- [Delivery tracker](pipeline.md) · [Service checks](canary.md) · [Review waiting time](dashboard.md)
+- [Model costs](cost.md) · [Readiness](readiness.md) · [Manual retrospective](retrospective.md) · [Optional schedules](schedules.md)
+
+</details>
+
+<details>
+<summary><strong>Teaching material and background</strong></summary>
+
+- [Illustrated article](ideas.md) · [Images and posts](figures.md) · [Design choices](why.md)
+- [Related systems](research.md) · [Comparison](comparison.md) · [Agent design](agent-references.md) · [Specification research](spec-research.md) · [Acknowledgments](appendix.md)
+
+</details>

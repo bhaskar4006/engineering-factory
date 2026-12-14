@@ -64,3 +64,5 @@ python3 readiness.py /private/trials.csv --assigned /private/pairs.txt \
 ## Where autonomy stops
 
 Start with local checks and one supervised change. Before running independent jobs, test a conflict, unavailable runner, reviewer veto, stale evidence, budget stop and recovery. Future unattended staging needs service-specific CI, isolation, signed evidence, authenticated approvals and a tested stop mechanism. Keep production authority and high-consequence decisions with qualified humans. Reassess after changes to models, checks, permissions or task mix.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

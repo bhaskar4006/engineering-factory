@@ -1,5 +1,7 @@
 # Give AI a goal to investigate
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Describe the outcome and what must keep working. The research skill develops its own idea from the evidence you share, looks for a case that would break it and revises it once if needed. It proposes a test for your codebase. A developer runs the test.
 
 For any stack, start with a question in `/factory-research` (Claude Code or Kiro) or `$factory-research` (Codex). For example, “Six independent checks run in order. How could we finish sooner with two workers and keep all six checks?” With a question alone, the assistant uses only your words.

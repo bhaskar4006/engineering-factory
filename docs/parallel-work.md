@@ -1,5 +1,7 @@
 # One goal per project session
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 **A session is a conversation with your coding assistant in a project folder.** Give it one goal. It coordinates the work inside that conversation. While it runs, you can give a different project its own goal in a second session.
 
 ## Try it with two projects

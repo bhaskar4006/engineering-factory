@@ -33,3 +33,5 @@ Open **Catalog details** or the warning count to see the catalog SHA-256, covera
 - The map reads only local catalog metadata. It does no cloning, live source verification, test execution or network requests. Regenerate after updating the index. An invalid input or missing package exits with code 2 and leaves the previous snapshot intact.
 - Keep demo and local reports in separate files. A refresh requires a matching map and mode. If a report predates the mode marker, choose a fresh name.
 - A generated report embeds the entire catalog, even if the tree is filtered. Keep private reports out of version control and public hosting. On POSIX systems the output file is readable and writable only by its owner. **Copy JSON** sends text to the local clipboard only after a click. If clipboard access is disabled, the text is selected for manual copying.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

@@ -1,5 +1,7 @@
 # Use Kiro
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 For the example, open the disposable [Checkout practice folder](parallel-work.md) in **Kiro IDE** or **Kiro CLI V3**. In [your own project](day-one.md), replace the example with your goal. Start a fresh chat with the regular agent. Select the command and add the goal in the same message.
 
 ```text

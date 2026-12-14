@@ -1,5 +1,7 @@
 # An implementation agent with a fixed evaluator
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Use this agent on a **small, deterministic Python function** where several concrete inputs and outputs describe the change. It combines an approved design, a bounded implementation loop, a fixed test the builder never sees, and two fresh reviews. Run the simpler [single attempt](runbook.md) when the change cannot be expressed as function examples. Use the [research runner](experiments.md) to optimize timing after correctness is established.
 
 ## Rehearse the loop

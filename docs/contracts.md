@@ -1,5 +1,7 @@
 # Check a rule that must never break
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 A **safety property** says which situations are forbidden. An **invariant** is a rule that must hold initially and after every allowed step. **Finite-state model checking** starts with the initial situation and follows every enabled action until it finds a violation or runs out of new states.
 
 Use it for a consequential retry, competing updates, inventory conservation or an irreversible transition. A copy edit or routine layout change can stay with its usual tests.

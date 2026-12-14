@@ -1,193 +1,206 @@
-# A simple way to build better software with AI
+<p align="center">
+  <a href="tutorial.md"><img src="images/what-if-ai-tested-its-own-ideas.png" width="560" alt="What if AI tested its own ideas? A coordinator sends one goal to a researcher and a tester, then returns one result."></a>
+</p>
 
-**Start with a moment your customer would recognize.**
+# What if AI tested its own ideas?
 
-Imagine ordering dinner on a train. You tap “Apply” on a \$5 coupon for a \$30 order. The train enters a tunnel. The screen freezes. When the signal comes back, you tap again.
+**What should improve? What must never break?** Two questions can teach an AI assistant how to check its own work.
 
-> **What should the receipt say?**
+Imagine ordering dinner on a train. You tap “Apply” on a \$5 coupon for a \$30 order. The train enters a tunnel. Your phone freezes. When the signal returns, you tap again.
 
-\$25. A customer can tell you that. A designer can show it. An engineer can turn it into a test.
+What should the receipt say?
 
-That shared answer is a tiny **specification**. It gives a person and an AI assistant the same way to judge a solution.
+**\$25.** A shopper, an engineer and a business leader can all agree on that number. Now the AI assistant has something more useful than “fix checkout.” It has a way to tell when its idea is wrong.
 
-## Agree on the goal before the design
+## 1. Set up a place to work
 
-Start with the question that could change the design. Do two taps mean two discounts, or one customer trying again? For this coupon, the team agrees on one use per order. That’s **goal alignment**.
+Think of a terminal as a desk. [Herdr](herdr.md) is the preferred terminal for this lesson because each project can have its own tab. Your usual terminal also works.
 
-The whole brief can fit in one message.
+On macOS or Linux with Homebrew, run `brew install herdr` once. You can also get the [official release](https://github.com/herdrdev/herdr/releases). In your terminal, type these two lines.
 
-> Apply a valid \$5 coupon to a \$30 order. The total should stay at \$25 after a retry. Other coupons must still work. Show how the old behavior fails and test the fix.
+```sh
+herdr --version
+herdr --session factory
+```
 
-## Give AI two different jobs
+The first line checks the installation. The second opens or reconnects to a workspace called `factory`.
 
-One assistant suggests disabling the button after the first tap. That sounds sensible. A second investigator asks, “What if the phone retries the request on its own?”
+Now choose your **coding harness**. That’s the app that connects an AI model to your files and tools. The pattern works with any harness. [Engineering Factory](../README.md) is one open-source implementation with ready-made skills for **Codex, Claude Code and Kiro**.
 
-That question changes the design. A disabled button helps the shopper. The store still needs to prevent a second discount.
+Inside Herdr, go to a folder where you keep projects. You’ll need Git and Python 3.11+. The little checkout exercise uses Node.js 20+. Your own project can use any language.
 
-### Run the research in parallel
+```sh
+git clone https://github.com/bhaskar4006/engineering-factory.git
+cd engineering-factory
+python3 -B practice.py --client codex
+```
 
-Ask one researcher to trace the price and another to find a case that breaks the proposal. Have each report before seeing the other’s answer. Two agents can share a blind spot. One coordinator checks the claims with a test, then makes the edit.
+Use `claude` or `kiro` in the last line if that’s your assistant. You’ll get two practice folders. The setup runs locally without calling a model. In the folder marked **Checkout**, start `codex`, `claude` or `kiro-cli --v3`. You can also open the folder in Kiro IDE.
 
-![One goal splits into two independent questions, then reunites in one test and one change.](images/research-in-parallel.png)
+## 2. Give one goal to one conversation
 
-### Write the decision once
+A **skill** is a reusable set of instructions. An **agent** is an assistant that can take an assignment. The [factory-goal skill](tutorial.md#2-give-the-coordinator-one-goal) coordinates the work for you.
 
-For a small fix, keep the goal, decision, reason and test in the issue. For money or shared designs, keep a durable product decision record (PDR) or architecture decision record (ADR). Link it once. Give each agent the context it needs.
+Paste this in Codex chat. For Claude Code or the regular Kiro agent, change the first `$` to `/`. With another harness, omit the command name and use the request itself.
 
-A **token** is a piece of text a model processes. Suppose two agents each need a 250-token brief. Sending 500 tokens instead of two 1,000-token documents cuts that input by 75%. Measure the full run separately.
+```text
+$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
+```
 
-## Build locally and try to break it
+Here’s the trick. Give two people the same proposed solution and they may make the same mistake. Give them different questions.
 
-Both requests read “coupon unused.” Each then subtracts \$5 from the current stored total without checking again. Dinner costs \$20. That’s a **race condition**. The result depends on timing.
+One investigator traces how the price changes. Another asks, “What if the phone retries the request without a second tap?”
 
-Reproduce that mistake in a local test. Keep a second test showing that a valid coupon works. Disabling every coupon would pass “never apply twice.” The customer would pay \$30.
+Disabling the button suddenly looks like half a fix.
 
-What you want is **idempotence**. Repeating the same request has the same effect as making it once. Think of pressing the elevator button again. You still want one elevator.
+![One coordinator assigns two questions. One researcher traces the calculation and another tries to break it. One writer checks the result.](images/research-in-parallel.png)
 
-![A guarded update gives six correct totals. Separate steps give two. Disabling coupons gives zero.](images/check-the-contract.png)
+This is **parallel research**. When supported, the coordinator sends out two read-only assignments. It checks their claims, then one writer makes the requested edit. If the client works alone, it should say so.
 
-### Let evidence score the attempt
+Want to start the second project? Press **Ctrl+B**, release, then **c** in Herdr. Open the printed **Orders** folder in another assistant session. Ask whether a retry can lose an order. Leave that investigation read-only. You manage a goal per project. The assistant manages the assignments.
 
-Run the project’s own tests. Make the smallest fix. Rerun the original tests and the wider suite. Compare which tests passed. A score of 9 out of 10 can hide a regression when one new pass replaces an old one.
+For a real project, run `python3 -IB session.py ../shop --client codex` from the Factory folder. Replace `../shop` with your own Git project. Check the preview before adding `--open`. This creates a [worktree](sessions.md), a separate folder and branch for the change, and starts the client.
 
-This is **self-evaluation** with a fixed scoring rule. Let AI revise its answer after a failure. Keep tests under separate control. Reject a regression even if the total score rises.
+## 3. Let the example teach the design
 
-## Could the rule ever break?
+Before writing code, [factory-grill](tutorial.md#3-ask-the-question-that-changes-the-design) can ask the question that changes the answer. Is a coupon good once per customer, once per order or once per button press?
 
-A routine fix may need only the usual tests. Money deserves a harder question. Can a coupon ever reduce the same order twice? The rule “at most once” is an **invariant**. It must hold at the start and after every step.
+Let’s choose once per coupon ID per cart. That’s **goal alignment**. A second valid coupon must still work. Now someone can test both halves of the agreement.
 
-A test follows a path you choose. **Finite-state model checking** is a form of **formal verification**. Write down a small model of the system and its allowed steps. A checker can examine every reachable state.
+The practice project already has two passing tests. Neither tries the same coupon twice. Ask for that third test and the old code gives \$20. Fix the mistake and the same test gives \$25.
 
-It can also show a **counterexample**, the sequence that breaks the rule.
+Run `node coupon.test.mjs` in the temporary checkout. Look for the new passing case and both original cases. A total of three passes tells you less than the names of the three tests.
+
+Press an elevator button twice and you still want one elevator. Mathematicians call this **idempotence**. Write the cart as `x` and the action “apply this coupon” as `f`. Then `f(f(x)) = f(x)`. Doing it twice gives the same result as doing it once.
+
+For a small change, capture the goal, decision, reason and test once. When a choice affects money or many teams, keep a **product decision record (PDR)** or **architecture decision record (ADR)** and link to it. Give each agent the part it needs. Two 250-token briefs use 500 input tokens. Two 1,000-token documents use 2,000. The saving on that input is 75%. Measure the rest of the run before claiming a cost saving.
+
+## 4. Choose a specialist when you need one
+
+The coordinator is enough for most first attempts. For a narrower question, open the full Factory checkout. The disposable practice folders carry only the coordinator. Use these skills one at a time. Each answers a different question.
+
+**Who else depends on this?** [factory-map](tutorial.md#map) reads an approved map of the change. A **dependency graph** is like a map of train stations. If a station closes, which routes are affected?
+
+**What else could work?** [factory-research](tutorial.md#research) can propose an idea, look for a way it could fail and revise the proposal using evidence. In the Orders exercise, ask whether retrying only failed messages could lose one.
+
+**What is the smallest safe change?** [factory-design](tutorial.md#design) sketches the plan and how to undo it. [factory-build](tutorial.md#build) can use a few selected files to propose an edit and a test in chat. You can inspect the proposal before authorizing implementation.
+
+In Claude Code, each specialist has a role. A [requirements coach](../.claude/agents/factory-requirements-coach.md) asks about the coupon limit. A [context mapper](../.claude/agents/factory-context-mapper.md) finds affected packages. A [researcher](../.claude/agents/factory-researcher.md) challenges the idea. A [design reviewer](../.claude/agents/factory-design-reviewer.md) checks the plan. A [candidate writer](../.claude/agents/factory-candidate-writer.md) proposes code. An [evidence reviewer](../.claude/agents/factory-evidence-reviewer.md) examines the results.
+
+[Codex](../AGENTS.md) uses project skills. Kiro’s optional [factory-guide](../.kiro/agents/factory-guide.json) helps with planning. Use Kiro’s regular agent for all eight skills. [Find the matching commands for your assistant](tutorial.md#open-the-instructions). For proposals in your own project, [a portable builder](tutorial.md#optional-skills-for-your-own-project) reads only the files you select.
+
+## 5. Test the test
+
+Imagine an assistant “fixes” the coupon by refusing every discount. It passes “never apply twice.” The customer pays \$30.
+
+A passing test can tell the truth and still miss the point.
+
+Keep the rule and the required success example separate from the proposed fix. Let the AI score its attempt against those fixed checks and try a revision. This is **self-evaluation**. A new success cannot erase a lost test. That feedback can improve the next attempt without giving the assistant control over its own approval.
+
+Try `python3 agent.py demo --out runs/improve` in the Factory folder. In this [supervised coding exercise](agent.md), the second suggestion fixes one name but breaks another. Its score stays level. It loses because a working case disappeared. Three scripted proposals let you see the rule in action with real tests and no model calls.
+
+Now make the problem harder. In a real store two requests may arrive together. Both read “coupon unused.” Each subtracts \$5 from the current stored total without checking again. That **race condition** depends on timing. The practice cart only covered one request after another.
+
+For a critical rule, use **formal verification**. Write down a model of what can happen and a promise that must always hold. Here the promise, or **invariant**, is at most one use per coupon and order.
+
+A **finite-state model checker** follows the possible steps. It can return a **counterexample**.
 
 > A reads unused. B reads unused. A applies \$5. B applies \$5.
 
-### Make the check and the change indivisible
+An **atomic update** checks and applies the coupon in one operation. In this small model, all nine reachable states satisfy the rule. The proof covers the model. We still need to check the real storage system.
 
-Use an **atomic update**. Check the coupon and apply the discount in one operation so a second request cannot slip in between.
+Two requests each take two turns. Choosing which two of four turns belong to A gives six orders, written **C(4, 2) = 6**. Two SQLite connections replayed all six. The separate check and update gave two correct totals. The guarded update gave six.
 
-The rule held in all nine reachable states of the revised model. The proof covers that model. A teammate can test the storage operation in parallel. In this exercise, two SQLite database connections replayed all six orders of the reads and updates. All six totals were \$25.
+![Six correct totals for an atomic update, two with a separate check and none with every coupon disabled.](images/check-the-contract.png)
 
-A reviewer can set the rule and required examples in advance. The checker can reject a proposal that weakens the rule. Someone still needs to ask what the model leaves out.
+[Try both versions](contracts.md) with `python3 -IB contract.py demo` and `python3 -IB examples/contracts/replay.py` in the Factory folder. The counts describe possible schedules. They do not tell us how often a failure will happen in production.
 
-To test the checks, try **mutation testing**. Deliberately change one thing at a time. Of 62 edits to this model, 30 still satisfied the safety rule and failed a required example.
+## 6. Give AI room to invent the next experiment
 
-## Let AI propose the next experiment
+The receipt is right. Now the team is waiting for tests. One machine is busy while three sit idle. What could finish the same work sooner, with the same machines and every test still running?
 
-The checkout fix is ready. The team is waiting for tests. One machine is still busy while three sit idle. How could everyone get an answer sooner with the same machines and every check still running?
+Let the assistant suggest a **hypothesis**. It might start the longest tests first. Compare the idea with today’s schedule, the **baseline**. Give the assistant the slow cases and ask what it would change. Save a fresh group of examples, the **holdout**, until you have chosen a candidate.
 
-AI might suggest starting the longest tests first. That’s a **hypothesis** you can test. Replay earlier builds and compare with today’s schedule, the **baseline**. Show the assistant which runs slowed down. Invite a revision. Reserve fresh examples, the **holdout**, for the best qualifying idea.
+That’s the useful part of **automated research**. A result changes the next proposal. People set the target, budget, safety limits and stopping rule. In the [AI research example](ai-research.md), the assistant proposes a test and can revise its idea once. You run the experiment. Its [scheduling simulation](iterations.md) can test many options locally without model calls.
 
-That’s **automated research**. Each result informs the next proposal. People set the rules, budget and stopping point.
+### Why 37%?
 
-### The 37% rule and optimal stopping
+Imagine interviewing ten people for one job. They arrive in random order. You can rank the people you’ve seen, with no ties. Once you say no, they’re gone. When should you choose?
 
-The **secretary problem** is a hiring puzzle. You know how many candidates will arrive. Their order is random. You can rank only the people you’ve seen. Each decision is final. How can you maximize your chance of hiring the best person?
+This is the **secretary problem**. Watch the first three. Then choose the next person who is better than everyone you have seen. With ten candidates, that rule gives you the best chance of choosing the strongest one.
 
-Use the first group to learn what good looks like. Then pick the first person who beats everyone so far. This is **optimal stopping**. As the pool grows, the best fraction to observe converges to **1/e**, about 36.8%.
+The mathematics is called **optimal stopping**. As the pool grows, the best fraction to observe converges to **1/e**, about 36.8%. Here **e** is about 2.71828.
 
-![With 1,000 candidates, observing the first 368 maximizes the chance of picking the best. Engineering experiments can revisit old ideas.](images/when-to-choose.png)
+![The probability of choosing the best candidate peaks at 368 observations in a pool of 1,000.](images/when-to-choose.png)
 
-## How much exploration is enough?
+In software we can keep an early winner. We can also learn from a failure. So we borrow the fraction as a **heuristic**, a starting point for deciding how widely to explore. There is no theorem saying the code becomes optimal after a particular number of attempts.
 
-In software you can keep an early winner. Borrow the hiring rule as a **heuristic**, a useful starting point. The mathematics gives no guarantee that the code will be optimal.
+For a cheap search, choose 32 or 37 distinct trials after reserving time for retries and final checks. Round the first 37% up. That gives 12 of 32 or 14 of 37 for broad exploration. Use the remaining trials to refine promising ideas. This is the **exploration–exploitation trade-off**.
 
-Reserve time for retries and a final test. At five seconds a trial, 160 seconds of search time buys 32 options. With 185 seconds you can try 37. Pick the budget before starting.
+![Software exploration budgets. Four of ten, twelve of thirty-two and fourteen of thirty-seven trials explore different directions.](images/exploration-budget.png)
 
-The **exploration–exploitation trade-off** is a choice between trying a different approach and improving one that already works. One practical rule is to spend the first 37% exploring widely, rounding up. That’s 12 of 32 or 14 of 37.
+Run `python3 iterate.py demo --budget 37` in the Factory folder. A retry is another measurement of the same idea. In a full search, finish the agreed number of distinct ideas before declaring that none worked. If a cost or safety limit intervenes, report the search as incomplete. A typo rarely needs an experiment.
 
-![With 10, 32 or 37 distinct trials, explore broadly for 4, 12 or 14. The remaining trials refine promising approaches.](images/exploration-budget.png)
+## 7. Spend review time where a mistake hurts
 
-For a full search, finish the agreed number of distinct options before declaring no winner. Repeating an idea tests reliability. It never adds a new option. If a safety or cost limit stops the search, report it as incomplete.
+A typo on the receipt and a change to the amount charged can both take one line. Which one deserves a second person?
 
-### Review through different lenses
+Use [factory-review](tutorial.md#review) to ask what the evidence might have missed. Ask for it in a fresh, independent session. Consider the change through several lenses.
 
-Will customers get the right total? Ask about **time complexity** and **space complexity**. Scanning n items takes roughly twice as long when n doubles. That’s O(n). A single running count uses constant extra space, O(1). What if requests overlap, time out or fail halfway through? How would you recover?
+**Design and correctness.** Is there a simpler way to preserve the promise? Could a customer get the wrong price?
 
-## Who should review the change?
+**Efficiency.** If the program scans every coupon, doubling the list roughly doubles the work. That’s **O(n) time**. Keeping one running count takes **O(1) extra space**. Measure latency under a representative load too.
 
-A typo on a receipt and a change to the amount charged can both be one line of code. They deserve different reviews.
+**Reliability.** What if two updates overlap, a request times out, or one service stops halfway through? Can we recover without applying the discount twice?
 
-A **risk matrix** rates likelihood and impact from 1 to 3. Multiply them to prioritize work. A label might score 1 × 1. A possible double charge might score 2 × 3. These are **ordinal** ratings. They rank concern without measuring the probability of failure.
+A **risk matrix** can rank likelihood and impact from 1 to 3. A reversible wording fix might score 1 × 1. A possible billing error might score 2 × 3. These are **ordinal** ratings. Six does not mean six times the probability of failure.
 
-![A failed check stops the change. Critical or uncertain effects need a peer. A narrow low-risk change may qualify for an author decision.](images/review-by-risk.png)
+![A failed check blocks the change. Unclear or critical effects require a peer. With evidence and permission an author can decide a low-risk change.](images/review-by-risk.png)
 
-Stop on a failed check. Ask an independent peer to review changes involving money, permissions, shared state, difficult rollbacks or unclear effects. A score cannot override those rules.
+A failed check stops the change. Money, permissions, shared state or unclear effects deserve a peer. A human author may decide a low-risk change when policy allows. The Factory’s [review screen](review.md) uses explicit rules. It cannot approve or merge code.
 
-With complete evidence, policy may let the author approve a reversible wording fix. A team could separately preapprove a narrow automated change such as reproducible formatting. These examples leave the merge with a person.
+## 8. Follow the receipt into production
 
-### Observe what customers received
+The tests passed. Did the shopper actually receive the fix?
 
-Match the change to the deployed version. Try checkout over a weak connection. Is the receipt right? Measure **p95 latency**, the time within which 95% of requests finish. Track review wait, rework and cost per verified change. Once a month, pick one bottleneck to improve.
+Track the commit through review, merge, build and deployment. A merge can create a new commit. A staging success can leave production unchanged. Match the deployed version to the evidence.
 
-## Take the pattern to your next project
+Try `python3 pipeline.py --demo --out reports/tour` in the Factory folder. Open `reports/tour/index.html` locally. Each observed change has its own history. After inspecting the sample, try `/factory-monitor reports/tour` in Claude Code or Kiro, or `$factory-monitor reports/tour` in Codex. [This skill](tutorial.md#monitor) explains the saved result once. The separate [live watch](pipeline.md) follows updates only while it runs.
 
-For teams starting in January 2027, the best advice from this December 2026 review is simple. Give AI room to explore. Keep the checks independent.
+Then try the original customer journey. Is the bill still \$25 after a retry? Watch **p95 latency**, the time within which 95% of requests finish. A correct checkout that takes too long can still lose a sale.
 
-**Engineering Factory** puts those ideas into practice. Give Codex, Claude Code or Kiro a goal. Where supported, two agents investigate in parallel. One coordinator edits on request.
+Once a month, examine one recurring delay. Compare review waiting time, rework and cost per verified change. Include the failed attempts. If ten verified changes cost \$120 in total, that’s \$12 each. Change one part of the process and check the result.
 
-Open another session for your next project. Git worktrees give each task its own folder. Agree on file ownership when sharing a repository.
+## 9. What happened to the slow tests?
 
-The toolkit maps dependencies, compares test results and follows a push through deployment while its monitor runs. Its AI scheduling experiment can evaluate a proposal and one approved revision.
+In the 37-trial simulation, the very first idea looked promising. A typical build ran faster. But one build took 10.12% longer, just over the agreed 10% limit. The idea lost.
 
-### What happened to the slow tests?
+Trial 16 eventually led the search. On 40 fresh simulated builds, the selected schedule took **8.07% less time at the median** when the original estimates left out setup.
 
-A simulation compared 40 scheduling ideas. On 40 fresh builds, the winner took 8.07% less time at the **median** when estimates left out setup. The median is the middle of the sorted percentage changes.
+Then the team changed one assumption. What if the estimates already included setup? The same idea counted setup twice. Builds took **5.08% longer** at the median.
 
-When estimates included setup, the same idea counted it twice. Builds took 5.08% longer at the median. Testing what happens when an assumption changes is **sensitivity analysis**.
+![A simulated scheduling improvement of 8.07% became a slowdown of 5.08% when setup was already included.](images/test-the-assumption.png)
 
-![The same scheduling proposal improved median time by 8.07% with missing setup time and worsened it by 5.08% when estimates included setup.](images/test-the-assumption.png)
+Changing an assumption to see whether your decision survives is **sensitivity analysis**. Here it changed the recommendation. Keep the existing schedule and try the idea alongside it first.
 
-The recommendation was to keep the current schedule. Now the team knew when the idea could backfire.
+The most useful result was learning when a good-looking idea would fail.
 
 **What’s the \$25 receipt for your next feature?**
 
-[Explore the Factory workflow](../README.md) · [Start with the pattern](pattern.md) · [Open a project session](sessions.md)
+## Appendix · Check the numbers
 
-## Try it with your team
+**Paired comparison.** Run both schedules on the same build. Compute `100 × (old time − new time) / old time`. A 100-second build that takes 92 seconds saves 8%. Sort the 40 percentages. Average positions 20 and 21 for the **median**.
 
-1. [Step through the checkout failure](contracts.md) and find a request order that breaks the rule.
-2. [Set an experiment budget](iterations.md) and [give an assistant a research question](ai-research.md).
-3. [Review the evidence](review.md), [trace the release](pipeline.md) and check the result a customer sees.
+**Confidence interval.** Positions 14 and 27 in the simulation gave 5.96% to 9.94%. These positions are **order statistics**. For independent, identically distributed continuous gains, the number below the true median follows a **binomial distribution** with 40 trials and probability ½. Counting outcomes from 14 through 26 gives about 96.15% coverage. Across many comparable samples, that fraction of intervals would contain the population median.
 
-[Download the illustrated PDF](engineering-factory.pdf) · [Copy the article](ideas.txt) · [Get the images and short posts](figures.md)
+The sensitivity check reused those builds. Independent **replication** would require new data. [Work through the math and try the worksheet](math.md).
 
----
+**Mutation testing.** Change one thing in the model and see whether the checks notice. Of 62 edits, four broke safety, 30 failed a required example and 28 gave incomplete evidence. An inconclusive result is a reason to investigate. [Inspect the examples](contracts.md#challenge-the-model).
 
-## Appendix · How to check the numbers
+## Appendix · Learn and practice
 
-### Optimal stopping and the number e
+[Start with Herdr](herdr.md) · [Try every skill and agent](tutorial.md) · [Use any harness](pattern.md) · [Find every guide](README.md)
 
-For N candidates in random order with no ties, observe r of them. With no second chances, the chance of picking the best is (r/N) × (1/r + 1/(r+1) + ... + 1/(N-1)) for 0 < r < N. For ten, the best cutoff is three. In the **limit**, r/N approaches 1/e, where e is about 2.71828. The software rule rounds 37% of ten up to four.
+The [research notes and acknowledgments](appendix.md) trace the ideas to Thomas Ferguson’s work on optimal stopping, Philip Stark’s statistics notes, Mike Helmick’s design process, Cole Medin’s AI Software Factory, Karpathy’s autoresearch, AutoRA, Meta’s AutoFormBench, Stanford’s DreamTeam study and other sources.
 
-### Paired comparisons and confidence intervals
-
-A **paired comparison** uses each of 40 fresh simulated builds twice, once for each schedule. Calculate 100 × (old time - new time) / old time. A 100-second build that falls to 92 seconds improves by 8%. Sort the 40 percentages. Average positions 20 and 21 for the median.
-
-Positions 14 and 27 gave 5.96% to 9.94%. This sign-based **confidence interval** has about 96.15% **coverage** if the paired percentages are independent, identically distributed and continuous. Over many comparable samples, that fraction of intervals would contain the population median. It gives no guarantee for a different workload.
-
-The setup-time sensitivity check reused the builds. It tests an assumption. An independent **replication** would require new data.
-
-### Which ideas are implemented?
-
-The planner supports 2 to 40 options. The 40-schedule simulation uses an algorithmic search. AI proposals are separate. The narrow review screen uses evidence and risk categories. The numerical matrix illustrates a team discussion. It cannot approve or merge code.
-
-For the 62 model edits, 4 violated safety, 30 failed a required example and 28 gave incomplete evidence. Incomplete evidence leaves a question open. It cannot establish a bug.
-
-[Work through the math](math.md) · [Change the assumptions](math.md#how-to-check-a-speedup) · [See the 62 model edits](contracts.md#challenge-the-model) · [Inspect the simulated timings](../examples/iterations/ci/results.json) · [Reproduce the experiment](iterations.md#try-37-distinct-schedules)
-
-## Appendix · Ideas and sources
-
-**Design and the written decision.** Mike Helmick’s design-process, Spec Kit, OpenSpec, Backstage and Pact. Keep one decision and trace the callers that depend on it. [Research notes](spec-research.md) · [Related work](agent-references.md)
-
-**Independent work and verification.** Cole Medin’s AI Software Factory and Archon, OpenAI Symphony, GitHub Copilot, Ether, Superpowers, Aider and OpenHands. Separate ownership, workspaces and checks. [Research notes](research.md) · [Related work](comparison.md)
-
-**Experimental design.** Karpathy’s autoresearch and AutoResearch’s AutoRA separate the proposal, measurement and evaluation. The scheduling examples are local experiments. [Research notes](appendix.md) · [Related work](iterations.md)
-
-**Formal verification.** Meta’s AutoFormBench, Lean Kernel Verify and ATLAS. Hold the target fixed, check assumptions and report uncertainty. This example uses finite states. [Research notes](contracts.md#further-reading) · [Related work](appendix.md#what-a-proof-can-tell-you)
-
-**Mathematics and statistics.** Thomas Ferguson’s history of the secretary problem, the exact cutoff and the sign-based interval for a median. The classic theorem has specific assumptions. [Research notes](appendix.md#mathematics-statistics-and-team-design) · [Related work](iterations.md#compare-with-the-secretary-problem)
-
-**People and delivery.** Stanford’s DreamTeam study, DORA, SPACE, METR and field experiments. Measure team outcomes, limit simultaneous changes and check the release. [Research notes](research.md#why-measure-the-whole-change) · [Related work](pipeline.md)
-
-[Full acknowledgments](appendix.md) · [Checks and limitations](validation.md)
+[Copy the LinkedIn text](ideas.txt) · [Download the offline kit](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/share/engineering-factory-share-kit.zip) · [Find individual images and posts](figures.md)

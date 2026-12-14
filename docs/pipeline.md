@@ -1,5 +1,7 @@
 # Trace a push through deployment
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a **read-only observer**. It builds a local HTML report. The offline demo runs on one thread. It needs no model, server, webhook or repository installation.
 
 ## Try the delivery board

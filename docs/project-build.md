@@ -52,3 +52,5 @@ Replace the Go path and goal with yours. Use one to three approved UTF-8 files u
 4. Follow your team's [review policy](review.md). [Track the release](pipeline.md) and test the same customer behavior in the intended environment.
 
 The project skill leaves all files untouched by design. Developers run the commands separately. For one deterministic Python function, a [separate supervised runner](agent.md) can try up to three patches. Its restrictions apply only to that runner.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

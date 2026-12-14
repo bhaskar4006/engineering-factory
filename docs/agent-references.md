@@ -45,3 +45,5 @@ Choose display-only when existing clients must keep the original data. Have the 
 [oh]: https://github.com/OpenHands/software-agent-sdk/blob/fc1719954702f65c97f9eb8d36fc93f5d3b88e57/examples/01_standalone_sdk/42_file_based_subagents.py
 [docker]: https://github.com/OpenHands/software-agent-sdk/blob/fc1719954702f65c97f9eb8d36fc93f5d3b88e57/examples/02_remote_agent_server/02_convo_with_docker_sandboxed_server.py
 [policy]: https://github.com/OpenHands/software-agent-sdk/blob/fc1719954702f65c97f9eb8d36fc93f5d3b88e57/openhands-sdk/openhands/sdk/security/confirmation_policy.py
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

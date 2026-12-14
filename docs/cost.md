@@ -52,3 +52,5 @@ A response with 1,000 input tokens, 400 already cached and 200 output tokens cos
 ## Claude Code accounting
 
 A [headless Claude invocation](claude-transport.md) can include multiple API requests. The log records one summary per factory invocation. Cache writes and multiple resolved models do not fit this simple price table. Such rows remain unpriced. Reconcile provider bills and separately include interactive Claude subscriptions or usage, developer time and runner costs in any business case.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

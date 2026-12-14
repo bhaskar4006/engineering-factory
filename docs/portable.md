@@ -83,3 +83,5 @@ See [how the factory picks a minimum](iterations.md) for other budgets. Keep the
 ## One light check before a shared pilot
 
 A team can record this in the existing ticket. Pick one owner, permitted inputs, a spending limit and a stop rule. For example, the orders team allows two synthetic files, one research question and ten minutes of local checks. Stop on a missing or duplicate write. Host permissions and billing controls enforce access and spend. The prompt cannot enforce either.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

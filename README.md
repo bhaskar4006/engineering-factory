@@ -1,55 +1,51 @@
 # Engineering Factory
 
-**A simple workflow for building software with AI.**
+**Give your AI assistant one goal. Let it explore ideas, test the change and show you the evidence.**
 
-A shopper applies a \$5 coupon to a \$30 order. The signal drops. They try again. The receipt should still say **\$25**. That one example gives a person and an AI assistant a shared goal, a test and a way to check the release.
+[**Start here**](docs/README.md) · [First lesson](docs/tutorial.md) · [Read the illustrated article](docs/ideas.md) · [Share it](docs/figures.md)
 
-**Define the goal → Research and build → Observe**
+<p align="center">
+  <a href="docs/ideas.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="520" alt="What if AI tested its own ideas? One goal goes to a coordinator. A researcher and a tester investigate in parallel and bring back one result."></a>
+</p>
 
-[Read the illustrated tutorial](docs/ideas.md) · [Use the pattern without skills](docs/pattern.md) · [Open the PDF](docs/engineering-factory.pdf)
+[Copy the LinkedIn article](docs/ideas.txt) · [Download the sharing kit (.zip)](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/share/engineering-factory-share-kit.zip) · [Get individual files](docs/figures.md)
 
-## Start with one goal
+## Choose your setup
 
-[Set up your project](docs/day-one.md) or [try a disposable example](docs/parallel-work.md). Open one conversation in the project. In Codex, send
+The workflow works with **any coding harness**. A harness is the app or command line that gives an AI model access to your project and tools. Engineering Factory ships skills for [Codex](docs/codex.md), [Claude Code](docs/claude-code.md) and [Kiro](docs/kiro.md). With another assistant, [use the same prompts without installing skills](docs/tutorial.md#use-any-other-harness).
+
+[**Herdr**](docs/herdr.md) is the preferred terminal for working on several projects. One tab per project is enough. You can use your existing terminal or editor too.
+
+## Try it in two minutes
+
+Use Git and Python 3.11+ on macOS or Linux. For the checkout exercise, use Node.js 20+. Your own application can use any language.
+
+```sh
+git clone https://github.com/bhaskar4006/engineering-factory.git
+cd engineering-factory
+python3 -B practice.py --client codex
+```
+
+Replace `codex` with `claude` or `kiro` for your client. The command creates two disposable folders and prints a prompt for each. No model call runs during setup.
+
+Open the printed **checkout** folder in your assistant. Send this in **chat**. In Claude Code or regular Kiro, change the first `$` to `/`.
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
-In Claude Code or regular Kiro use `/factory-goal` with the same request. For research only, ask “Could a retry apply a coupon twice? Investigate only.”
+**What to look for.** Two existing tests pass even with the bug. A new test should catch the second discount, then pass after the fix. Ask to see the failure, the change and the rerun. [Walk through the exercise](docs/tutorial.md#2-give-the-coordinator-one-goal).
 
-Where supported, the coordinator sends two read-only agents to trace the code and find a failure case. It reports when it works alone. The coordinator checks both claims. Only that session edits, and only on request. Look for the failing example, the change, the test results and what remains uncertain.
+## Take it to a real project
 
-**Prefer a fresh worktree?** From this Factory checkout, preview `python3 -IB session.py ../shop --client codex` with a trusted project in place of `../shop`. Add `--open` to create the folder and start the client. [Client options](docs/sessions.md)
+| Step | Your decision | What the Factory helps you do |
+|---|---|---|
+| Define | What should improve? What must keep working? | [Clarify the goal](docs/tutorial.md#3-ask-the-question-that-changes-the-design) and [map the affected code](docs/spec.md). |
+| Coordinate | Which questions can be answered separately? | [Open one project session](docs/sessions.md). Where supported, two agents investigate and one coordinator can edit on request. |
+| Research and build | Which idea survives the tests? | [Let AI propose alternatives](docs/ai-research.md), [budget experiments](docs/iterations.md) and [verify a critical rule](docs/contracts.md). |
+| Review | What would make this unsafe to release? | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). People decide what ships. |
+| Observe | Did the change help customers? | [Track each push through deployment](docs/pipeline.md) while the monitor runs, then [check the customer journey](docs/canary.md). |
 
-## Choose the next step
+**Next project?** [Launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md). To try all eight skills, open the [full Factory checkout](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps). [Find every skill and agent](docs/tutorial.md#open-the-instructions).
 
-| What you need | How the Factory helps |
-|---|---|
-| Work on several projects | [One session per project](docs/sessions.md). Use [separate working folders](docs/worktrees.md) for independent changes to one repository. |
-| Choose a design | [Map affected packages](docs/architecture.md), record the decision once and [let AI propose alternatives](docs/ai-research.md). |
-| Decide how long to search | [Set a budget](docs/iterations.md) and reserve fresh tests. The [37% heuristic](docs/math.md#when-to-stop-looking) guides exploration. |
-| Protect a critical rule | [Trace a counterexample](docs/contracts.md). Check the invariant, then test the real implementation. |
-| Focus review time | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). People decide what ships. |
-| Check the release | [Follow each push](docs/pipeline.md) while the watch runs. [Verify the customer journey](docs/canary.md) on the deployed revision. |
-
-## Try it in two minutes
-
-**No installation.** [Compare one schedule under three assumptions](docs/math.md#how-to-check-a-speedup) for the same work. Which scenario improves the median but breaks the 10% slowdown limit?
-
-<details>
-<summary>Check your answer</summary>
-
-The third scenario adds timing variation. The median time saving was 5.52%, yet one build took 11.06% longer. Keep the current schedule. [See the calculation](docs/math.md#why-a-better-median-can-lose).
-
-</details>
-
-**Local tour.** Use Git and Python 3.11+ on Linux or macOS. Your application can use any language.
-
-```sh
-git clone https://github.com/bhaskar4006/engineering-factory.git
-cd engineering-factory
-python3 start.py
-```
-
-[All workflows](docs/tools.md) · [Tests](docs/validation.md) · [Team costs](docs/cost.md) · [Images and posts](docs/figures.md) · [Sources](docs/appendix.md) · [MIT](LICENSE)
+[Documentation index](docs/README.md) · [The math](docs/math.md) · [Verify your installation](docs/validation.md) · [References](docs/appendix.md) · [MIT](LICENSE)

@@ -1,5 +1,7 @@
 # One worktree, one project, one conversation
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Give your assistant a goal in the project where it belongs. A **worktree** is a separate working folder and branch backed by the same Git repository. A **session** is the conversation in that folder. The two research assignments happen inside the session.
 
 ## Open a project
@@ -11,7 +13,7 @@ git clone https://github.com/bhaskar4006/engineering-factory.git
 cd engineering-factory
 ```
 
-**Trying the preview?** Use the [pull request checkout instructions](https://github.com/bhaskar4006/engineering-factory/pull/1) in place of the default clone above. Verify that the Factory folder contains `session.py`. For the later two-task example, if this fresh preview clone has `origin/main` but no local `main`, run `git branch main origin/main` once. This leaves the preview branch checked out.
+[Start with a practice project](tutorial.md) if you want to learn the commands before using a live checkout.
 
 Replace `../shop` with your checkout. Choose one client you already have installed and signed in.
 

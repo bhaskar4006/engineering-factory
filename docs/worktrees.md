@@ -115,3 +115,5 @@ git branch -d factory/csv-export
 ```
 
 Git removes the declaration with the linked worktree's metadata. Repeat the inspection for each task. If a check fails or Git refuses removal, stop and preserve the branch for its owner. Keep the private report out of version control because it contains local paths and task descriptions.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

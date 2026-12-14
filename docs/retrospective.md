@@ -64,3 +64,5 @@ Inspect each **introduced** case, even if the net count fell. Six fixes and thre
 These are practical defaults for a small experiment. They cannot establish causality. Exit code 0 means a result was produced, including KEEP and ROLLBACK. Invalid inputs and repeats return 2. Regular UTF-8 JSON files up to 16 KiB are supported.
 
 To verify the examples, run `python3 -m unittest test_retro`.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

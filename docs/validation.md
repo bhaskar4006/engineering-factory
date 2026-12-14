@@ -1,5 +1,7 @@
 # Verify your installation
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Run these checks on a trusted copy before the first exercise, after updates and whenever you change a release check. The default requires Python 3.11+ and a recent Git on Linux or macOS. It uses temporary repositories. It neither signs in to a provider nor starts a service.
 
 ```sh

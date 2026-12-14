@@ -61,3 +61,5 @@ A read-only check of [AutoRA PR 702](https://github.com/AutoResearch/autora/pull
 [sam]: https://github.com/aws-powertools/powertools-lambda-java/blob/85d3778ecca9e9f3d9fe0d7e1ac0126abc435053/examples/powertools-examples-batch/deploy/sqs/template.yml#L177-L183
 [maven]: https://github.com/aws-powertools/powertools-lambda-java/blob/85d3778ecca9e9f3d9fe0d7e1ac0126abc435053/examples/powertools-examples-batch/pom.xml
 [cdk]: https://github.com/aws/aws-cdk/blob/2b5c370074944b5f199df53ae27f5ee52dc34628/packages/aws-cdk-lib/aws-lambda-event-sources/lib/sqs.ts#L142
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

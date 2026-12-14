@@ -21,3 +21,5 @@
 Start with a reversible change. Ask a peer for a convincing wrong answer, then see if your test catches it. Measure review and repair time alongside elapsed time and escaped failures. Drop optional steps that consistently change no decision.
 
 [Research and acknowledgments](appendix.md) · [Evidence and limits](validation.md) · [Developer guide](day-one.md)
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
