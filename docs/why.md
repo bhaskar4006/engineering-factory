@@ -1,10 +1,8 @@
 # What this factory adds
 
-Software engineering has always been a journey of curiosity. Someone sketches an idea in a design document, hoping for a quiet afternoon to try it. Now a coding assistant can produce several versions before the team has decided which one is worth building.
+An idea is easier to explore when you know what would count as progress. Begin with [`factory-goal`](tutorial.md#2-give-the-coordinator-one-goal). Describe the outcome you want and the promises the software must keep. Leave the solution open.
 
-For a team reviewing every version, the first bottleneck is code review. A useful test can remove some of that work. It also reveals the next bottleneck, design thinking. A retry can look successful on screen and still charge someone twice. The choice of what to test matters as much as the speed of the implementation.
-
-[`factory-goal`](tutorial.md#2-give-the-coordinator-one-goal) invites you to start with a promise. Let a researcher propose options while a tester looks for a way to break that promise. Use the simplest evidence that settles the decision. You can [adopt the pattern](pattern.md) with the tools you already have.
+AI can then explore different approaches, test the assumptions behind them and learn from what fails. The same goal guides the first experiment and the check after deployment. You can [adopt the pattern](pattern.md) with the tools you already have.
 
 ## What the evidence changes
 

@@ -1,8 +1,8 @@
 # Start here
 
-Software engineering has always been a journey of curiosity. Here it begins with a small puzzle. A customer applies one coupon and sees two discounts. The existing tests pass.
+Start with `factory-goal`. Describe the outcome you want and what must keep working. Leave room for the assistant to explore how to get there.
 
-[Follow the first lesson](tutorial.md) to investigate with `factory-goal`. Describe the receipt you expect, let the assistant find the missing test and check the repair. Then use a simulated release to check [delivery and service health](tutorial.md#monitor). Your practice change stays on your machine.
+[Follow the first lesson](tutorial.md) to try this in a practice project. You’ll go from an intention to a tested change, then use a simulated release to check [delivery and service health](tutorial.md#monitor). Your work stays on your machine.
 
 For your own code, [install just the coordinator](../INSTALL.md). When the goal spans projects, [give the assistant a map](meta-repo.md). For the thinking behind the workflow, read [from intent to outcome](why.md).
 
@@ -13,7 +13,7 @@ For your own code, [install just the coordinator](../INSTALL.md). When the goal 
 | In order | Do this | Move on when… |
 |---|---|---|
 | 1. Set up | [Open Herdr or your usual terminal](tutorial.md#1-set-up-your-terminal). Choose [Codex](codex.md), [Claude Code](claude-code.md) or [Kiro](kiro.md). | You know which project is open. |
-| 2. Define the goal | [Ask the coordinator](tutorial.md#2-give-the-coordinator-one-goal). A \$5 coupon should leave a \$30 order at \$25 after a retry. | You have a success example and something to protect. |
+| 2. Define the goal | [Ask the coordinator](tutorial.md#2-give-the-coordinator-one-goal). State the outcome and the promises the software must keep. | You have a success example and something to protect. |
 | 3. Research and build | [Try the specialist skills](tutorial.md#4-choose-a-specialist-only-when-it-helps) or keep the one chat. | You can show what failed, the smallest change and the tests that ran. |
 | 4. Decide | [Check the contract](contracts.md) if a mistake is costly. [Choose the reviewer](review.md). | The evidence meets the project’s rules. |
 | 5. Observe | [Follow a push](pipeline.md) and [test the customer experience](canary.md). | You can identify the deployed revision and show the customer result. |

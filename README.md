@@ -2,15 +2,15 @@
   <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="880" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
 </p>
 
-Software engineering has always been a journey of curiosity.
-
 Every engineering team has a few ideas saved for a quiet afternoon. The afternoon rarely comes.
 
-With AI, you can try three versions of an idea before lunch. By Friday, all three could be waiting for the same colleague to review them.
+Software engineering has always been a journey of curiosity. We imagine possibilities, experiment, learn from failures and gradually discover better ways of building things.
 
-That made code review a bottleneck for some teams. As tests take over routine checks, the harder work moves upstream to design thinking. Even if all three versions pass, someone still has to decide which one will help.
+AI has made writing code remarkably faster. Imagine extending that same capability to the entire journey of discovery.
 
-Engineering Factory starts with [`factory-goal`](docs/tutorial.md#2-give-the-coordinator-one-goal). Describe the outcome and what must keep working. Let AI explore the options before you commit to a design.
+It begins with [`factory-goal`](docs/tutorial.md#2-give-the-coordinator-one-goal).
+
+A developer describes an intention, the desired outcome and the promises the software must keep. The solution is deliberately left open.
 
 [Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [The math](docs/math.md) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
 
@@ -18,13 +18,17 @@ Engineering Factory starts with [`factory-goal`](docs/tutorial.md#2-give-the-coo
 
 ## From intent to outcome
 
-When your assistant supports parallel agents, a researcher explores alternatives while a tester looks for a counterexample. The [37% rule](docs/math.md#how-many-ideas-are-enough) borrows from optimal stopping in the secretary problem. It helps you budget the search. No fixed number of attempts guarantees convergence.
+With the goal clear, AI can propose several approaches and test the assumptions behind them. When your assistant supports parallel agents, one can explore alternatives while another looks for ways they might fail.
 
-In the optional [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI can revise its idea while an independent evaluator keeps the scoring rule fixed. [Paired comparisons and holdout testing](docs/math.md#did-the-team-really-save-time) give both versions the same fresh challenge. The median tells you how long a typical run took. The variance tells you how much the timings differed. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) shows when a different assumption would change the decision.
+The [37% rule](docs/math.md#how-many-ideas-are-enough) helps set aside time for exploration before refining a promising idea. It draws on optimal stopping in the secretary problem. No fixed number of attempts guarantees convergence.
 
-Keep a short note about what won and why. For a critical promise, [formal verification](docs/contracts.md) can check an invariant in a model. For example, retrying a payment should leave the customer with just one charge. [Risk-based review](docs/review.md) focuses peer attention on consequential changes.
+In the [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI can revise a proposal while a separate evaluator keeps the scoring rule fixed. [Paired comparisons](docs/math.md#did-the-team-really-save-time) give each approach the same work. Holdout testing saves fresh cases for the final check.
 
-Today, people decide what ships. A [read-only tracker](docs/pipeline.md) follows a push through deployment while it runs. [`factory-monitor`](docs/tutorial.md#monitor) explains a saved report. Check the [service outcome](docs/canary.md) against the original goal.
+The median describes a typical result. Variance measures how much results differ across runs. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) reveals when a different assumption would change the decision.
+
+Keep a short note about what you learned. For a critical promise, [formal verification](docs/contracts.md) can check whether it holds throughout a model. [Risk-based review](docs/review.md) helps people focus on changes with the greatest consequences.
+
+The experiment continues after release. A [read-only tracker](docs/pipeline.md) follows a change through deployment. [`factory-monitor`](docs/tutorial.md#monitor) explains a saved report so you can compare the [observed outcome](docs/canary.md) with your original goal. Today, people decide what ships.
 
 The [2027 vision](docs/why.md#the-2027-vision) is more time for discovery. People set the intent and the limits. Within those limits, AI explores designs, develops and validates the software, deploys through approved pipelines and monitors whether the change helped.
 
@@ -75,13 +79,20 @@ python3 -B practice.py --client codex
 
 Replace `codex` with `claude` or `kiro` for your client. The command creates two disposable folders and prints a prompt for each. No model call runs during setup.
 
+Follow the [guided exercise](docs/tutorial.md#2-give-the-coordinator-one-goal) or use the practice prompt below.
+
+<details>
+<summary>Show the optional practice prompt</summary>
+
 Open the printed checkout folder in your assistant. Send this in chat. In Claude Code or regular Kiro, change the first `$` to `/`.
 
 ```text
 $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
 ```
 
-Two existing tests pass even with the bug. A new test should catch the second discount, then pass after the fix. Ask to see the failure, the change and the rerun. [Walk through the exercise](docs/tutorial.md#2-give-the-coordinator-one-goal).
+Two existing tests pass even with the bug. A new test should catch the second discount, then pass after the fix. Ask to see the failure, the change and the rerun.
+
+</details>
 
 ## Take it to a real project
 
