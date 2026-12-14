@@ -10,7 +10,7 @@ Choose your starting point.
 
 If the goal spans projects, [give the assistant a map](meta-repo.md). For the reasoning behind the workflow, read [from intent to outcome](why.md).
 
-[Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
+[Walk through the workflow](tools.md) · [Try adaptive stopping](#adaptive-stopping) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
 
 ## Follow one change
 
@@ -18,11 +18,39 @@ If the goal spans projects, [give the assistant a map](meta-repo.md). For the re
 |---|---|---|
 | 1. Set up | [Open Herdr or your usual terminal](tutorial.md#1-set-up-your-terminal). Choose [Codex](codex.md), [Claude Code](claude-code.md) or [Kiro](kiro.md). | You know which project is open. |
 | 2. Define the goal | [Ask the coordinator](tutorial.md#2-give-the-coordinator-one-goal). State the outcome and the promises the software must keep. | You have a success example and something to protect. |
-| 3. Research and build | [Try the specialist skills](tutorial.md#4-choose-a-specialist-only-when-it-helps) or keep the one chat. | You can show what failed, the smallest change and the tests that ran. |
+| 3. Research and build | [Compare options](#adaptive-stopping) when the design is open. Use [a specialist](tutorial.md#4-choose-a-specialist-only-when-it-helps) or keep the same chat. | You can show what failed, the smallest change and the tests that ran. |
 | 4. Decide | [Check the contract](contracts.md) if a mistake is costly. [Choose the reviewer](review.md). | The evidence meets the project’s rules. |
 | 5. Observe | [Follow a push](pipeline.md) and [test the customer experience](canary.md). | You can identify the deployed revision and show the customer result. |
 
 For your next project, choose [a new worktree](sessions.md) for an isolated change or [an existing project](day-one.md) to stay in your current folder. Use [the pattern with any harness](pattern.md) if you prefer plain prompts.
+
+## Adaptive stopping
+
+For a clear fix, start with a failing test. When several designs are worth exploring, decide what counts as an improvement and how much effort you can spend. Try this in Codex. In Claude Code or Kiro, start with `/factory-goal`.
+
+```text
+$factory-goal Plan how to finish CI sooner while running every check. Budget 10 options. Stop after 3 misses.
+```
+
+The same request works with [`factory-research`](portable.md#plan-an-experiment). The skills plan the experiment. The budget alone starts no tests.
+
+1. Explore four distinct options. The [37% checkpoint](math.md#what-changes-when-we-can-go-back) rounds up. Count repeat measurements separately.
+2. Keep the best option that passes the required checks. After the checkpoint, each new option that fails to beat it counts as a miss. An improvement resets the count. If nothing qualifies, use the full budget and keep the baseline.
+3. Stop after three consecutive misses or at ten trials. Check the chosen option on fresh cases. Keep the baseline if it fails.
+
+### What the experiment found
+
+We tested 40 settings on 1,000 simulated scheduling problems. We chose one setting before comparing it with two familiar approaches on 2,000 new problems. Each trial tested a distinct way to schedule the same checks.
+
+| Search plan | Average trials | Passed fresh checks |
+|---|---:|---:|
+| Use all 40 trials | 40.00 | 1,945 of 2,000 (97.25%) |
+| Explore 15, then stop at the first improvement, up to 40 | 23.98 | 1,947 of 2,000 (97.35%) |
+| Explore four, then stop after one miss, up to ten | 5.08 | 1,936 of 2,000 (96.80%) |
+
+The shorter plan saved 78.8% of trials relative to the first-improvement plan. Its pass rate was 0.55 percentage points lower. Both the budget and the stopping rule changed. In 1,856 cases the short plan stopped at trial five, its first opportunity. The study measured search trials. Token costs and developer time remain unmeasured.
+
+Use a longer wait when late improvements matter. [Try two stopping rules side by side](tutorial.md#compare-two-stopping-rules) or [read the methods and uncertainty intervals](../benchmarks/recall/README.md#how-we-tuned-the-rule).
 
 ## Find a skill or agent
 

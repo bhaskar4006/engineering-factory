@@ -19,6 +19,7 @@ AI can then explore different approaches, test the assumptions behind them and l
 ## What changed our minds
 
 - A better test mattered more than a different runner. Both verification paths missed the same plausible mistakes, then rejected all eight planted defects with the improved check.
+- Saving earlier ideas changes the stopping decision. In [2,000 fresh simulations](README.md#what-the-experiment-found), a smaller budget and a shorter wait saved trials but missed some improvements. Early stopping stays optional.
 - A faster schedule can lose on new data. A promising change from the [40-trial experiment](iterations.md) made results worse under another workload. We kept the default.
 - Parallelism costs resources. [52 paired runs](../benchmarks/verification/README.md) on an earlier test suite saved about 40% elapsed time with about 11% more CPU. Measure the effect on your own queue and bill.
 

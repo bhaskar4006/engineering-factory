@@ -24,6 +24,8 @@ It begins with [`factory-goal`](docs/tutorial.md#2-give-the-coordinator-one-goal
 
 A developer describes an intention, the desired outcome and the promises the software must keep. The solution is deliberately left open.
 
+An early idea stays in the running while the team tests others. That freedom to go back changes [how we decide when to stop exploring](#adaptive-stopping).
+
 <a name="choose-your-setup"></a>
 
 ## Ask your agent to set it up
@@ -96,6 +98,18 @@ Start with `factory-goal`. The full checkout includes seven optional skills you 
 
 For parallel projects, use one session per goal. [Herdr](docs/herdr.md) is the preferred terminal. Your usual terminal or editor works too. [Try two projects](docs/parallel-work.md) or [isolate two changes with Git worktrees](docs/worktrees.md).
 
+## Adaptive stopping
+
+In the classic [secretary problem](docs/math.md#where-does-the-37-rule-come-from), you can’t return to a candidate you passed over. In software, you can save the best working idea and come back to it. That’s called recall.
+
+The Factory borrows the 37% rule from optimal stopping to decide when to narrow a search. By default, a planned search uses its full budget. When trials are expensive, add `Budget 10 options. Stop after 3 misses.` to a research request.
+
+Explore four distinct options first. Then count each new option that fails to beat the best qualifying result. A better result resets the count. After three consecutive misses, stop and check the leader on fresh cases. If nothing qualifies by trial ten, keep the original.
+
+We [compared 40 settings](benchmarks/recall/README.md#how-we-tuned-the-rule), then tested a ten-trial plan with just one miss allowed on 2,000 fresh simulations. It averaged 5.08 trials versus 23.98 for a 40-trial plan that waited for the next improvement after trial 15. That saved 78.8% of search trials, with 11 fewer validation passes. Early stopping stays optional.
+
+[Compare the three approaches](docs/README.md#what-the-experiment-found) · [Try it in chat](docs/portable.md#plan-an-experiment) · [Replay a search](benchmarks/recall/README.md#replay-a-search)
+
 <a name="what-if-ai-had-to-show-its-work"></a>
 <a name="take-it-to-a-real-project"></a>
 
@@ -104,7 +118,7 @@ For parallel projects, use one session per goal. [Herdr](docs/herdr.md) is the p
 | Decision | Try it in the Factory |
 |---|---|
 | What to build | [Define a goal](docs/spec.md) and [map the packages](docs/meta-repo.md) that depend on the behavior. |
-| How long to explore | The secretary problem illustrates optimal stopping. Its [37% rule](docs/math.md#where-does-the-37-rule-come-from) inspired a checkpoint. Software lets us revisit earlier ideas. [Plan when to stop](docs/portable.md#plan-an-experiment) and [see how 40 settings compared](benchmarks/recall/README.md#how-we-tuned-the-rule). |
+| How long to explore | Give `factory-goal` or `factory-research` an [optional budget and stop rule](docs/portable.md#plan-an-experiment). Skip the search for a routine fix. |
 | Which idea to keep | In the [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI revises a proposal while a separate evaluator keeps the scoring rule fixed. |
 | What could break | Use [formal verification](docs/contracts.md) to check an invariant in a model. Use [risk-based review](docs/review.md) to focus peer attention. |
 | Did the change help? | [Track the release](docs/pipeline.md) and ask `factory-monitor` to explain a saved report. [See a deployment succeed while requests exceed the latency limit](docs/tutorial.md#monitor). |

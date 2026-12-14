@@ -196,12 +196,30 @@ Each request selects one local file. The skill never opens a sibling report, sta
 |---|---|---|
 | Can a better score hide a broken case? | `python3 tools/agent.py demo --out runs/improve` | Three scripted proposals face real tests. A tie loses when a previously passing example fails. Inspect `runs/improve/trials.jsonl`. |
 | How much should we explore? | `python3 tools/iterate.py explore --budget 37` | Explore 14 different options broadly and reserve up to 23 for refinement. A retry adds a measurement. |
-| When should we stop? | `python3 tools/iterate.py demo --budget 10 --patience 3` | [Stop at trial 7](iterations.md#run-a-search-offline) and check the earlier leader on fresh builds. |
+| When should we stop? | [Compare two stopping rules](#compare-two-stopping-rules) | See how a shorter wait can miss a later improvement. |
 | Does that budget actually run? | `python3 tools/iterate.py demo --budget 37` | A local algorithm compares 37 distinct schedules. This example uses simulated builds and no AI calls. |
 | Can the critical rule break? | `python3 -IB contract.py demo` | The split update fails. A guarded update satisfies the finite model and eight required examples. |
 | Does the storage example agree? | `python3 -IB examples/contracts/replay.py` | Two SQLite connections exercise all six request orders. Test your production assumptions separately. |
 
 [Work through optimal stopping, confidence intervals and sensitivity](math.md) · [Inspect a counterexample](contracts.md) · [See the supervised implementation loop](agent.md)
+
+### Compare two stopping rules
+
+Keep the same ten-trial budget for both runs. From the Factory folder, try these local simulations. They use no AI calls or live pipelines.
+
+```sh
+python3 tools/iterate.py demo --budget 10 --patience 3
+python3 tools/iterate.py demo --budget 10 --stop-on-record
+```
+
+Both runs explore four alternatives first. Trial 4 takes the lead. Trials 5, 6 and 7 fail to beat it.
+
+- With three misses allowed, the first run stops at 7 and keeps 4.
+- The second run waits for a new leader. Trial 9 improves on 4, so the extra two trials pay off here.
+
+Look for `locked round` in each report, then compare the `primary` result with the stress tests. Both choices pass on fresh simulated builds. Both slow down when the time estimates are already accurate. [See why](math.md#why-did-the-same-change-make-builds-slower).
+
+This exercise changes only the stopping rule. The [larger experiment](README.md#what-the-experiment-found) also changes the budget. Use [your own histories](iterations.md#tune-the-rule-on-your-own-work) to decide how long to wait.
 
 ## 6. Bring the pattern to your project
 

@@ -7,6 +7,7 @@ Start with [`factory-goal` in one project](day-one.md). A developer can investig
 | Example request after `factory-goal` | Workflow | What comes back |
 |---|---|---|
 | Could a network retry apply the same coupon twice? Investigate only. | Research | An explanation grounded in code and a test that could disprove it. |
+| Plan how to finish CI sooner while running every check. Budget 10 options. Stop after 3 misses. | [Adaptive stopping](README.md#adaptive-stopping) | A plan for four broad options, a rule for keeping the best one and a fresh check. |
 | Plan a receipt format change that keeps older clients working. | Plan | Affected callers, order of work and a way back. |
 | Fix duplicate coupon use and run the local tests. | Implement | A focused change and actual test outcomes, or the reason work stopped. |
 | Assess this reviewed local report in `reports/release.json`. Did the expected version reach staging? | Check a report | Deployment evidence, time of the observation and gaps in the customer check. |
@@ -38,7 +39,7 @@ For a first pass, [walk through the first exercise](tutorial.md). You can bring 
 | Ask | Try |
 |---|---|
 | Can two valid requests produce a wrong total? | [Change the order of two requests](contracts.md#see-the-problem-in-a-minute). |
-| Is 37 a required number of attempts? | [See the exact hiring rule and the software budget](math.md#how-many-ideas-are-enough). |
+| Is 37 a required number of attempts? | [See how the 37% checkpoint works](math.md#what-can-a-software-team-borrow) and [try two stopping rules](tutorial.md#compare-two-stopping-rules). |
 | Can a faster change still fail? | [Switch assumptions on the same 40 builds](math.md#why-did-the-same-change-make-builds-slower). |
 | Who needs to see this change? | [Use the review guide](review.md#decide-where-a-peer-helps). |
 
