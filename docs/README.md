@@ -4,7 +4,7 @@
 
 **Already in your project?** [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
 
-[Read the illustrated story](ideas.md) · [Copy the article](ideas.txt) · [Get the sharing kit](figures.md) · [Return to the repository](../README.md)
+[Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Return to the repository](../README.md)
 
 ## Follow one change
 
@@ -65,9 +65,9 @@ The rest is a reference. Open a topic when you need it.
 </details>
 
 <details>
-<summary><strong>Teaching material and background</strong></summary>
+<summary><strong>Design and background</strong></summary>
 
-- [Illustrated article](ideas.md) · [Images and posts](figures.md) · [Design choices](why.md)
+- [Design choices](why.md)
 - [Related systems](research.md) · [Comparison](comparison.md) · [Agent design](agent-references.md) · [Specification research](spec-research.md) · [Acknowledgments](appendix.md)
 
 </details>

@@ -33,7 +33,7 @@ Subagents run in parallel where supported. The coordinator reports any fallback.
 
 ## Learn the pattern
 
-For a first pass, [follow one checkout story](ideas.md). You can bring the [short version](pattern.md) to any codebase. Only open the deeper exercise that answers your question.
+For a first pass, [walk through the first exercise](tutorial.md). You can bring the [short version](pattern.md) to any codebase. Only open the deeper exercise that answers your question.
 
 | Ask | Try |
 |---|---|

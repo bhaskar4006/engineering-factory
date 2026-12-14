@@ -101,7 +101,7 @@ class AgentSetup(unittest.TestCase):
         self.assertIn("--goal-only --check --json", guide)
         for name in skills.members("all", goal_only=True):
             self.assertIn(f"]({name})", guide)
-        self.assertIn("INSTALL.md", (skills.ROOT / "docs/ideas.txt").read_text(encoding="utf-8"))
+        self.assertIn("](../INSTALL.md)", (skills.ROOT / "docs/tutorial.md").read_text(encoding="utf-8"))
 
     def test_process_exit_status_and_plain_output(self):
         command = [sys.executable, "-IB", str(skills.ROOT / "skills.py"), str(self.project),

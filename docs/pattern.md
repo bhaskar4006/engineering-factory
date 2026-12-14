@@ -60,4 +60,4 @@ Match the reviewed code to the deployed revision. Try the original customer acti
 
 Once a month, look for one recurring delay. Compare the median time waiting for review, changes sent back, regressions after release and total cost per verified change. Count failed attempts in the cost. If ten verified changes cost $120 including retries, that is $12 per change. Track the work as a team. Try one improvement and check whether it helped.
 
-[Illustrated tutorial](ideas.md) · [Math and statistics](math.md) · [Try the example](../README.md#try-it-in-two-minutes) · [Review by risk](review.md) · [Follow delivery](pipeline.md) · [Optional skills](day-one.md)
+[First lesson](tutorial.md) · [Math and statistics](math.md) · [Try the example](../README.md#try-it-in-two-minutes) · [Review by risk](review.md) · [Follow delivery](pipeline.md) · [Optional skills](day-one.md)

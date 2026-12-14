@@ -1,14 +1,11 @@
-"""Keep the first lesson, skill directory and downloadable kit in sync."""
+"""Check the first lesson, skill directory and offline examples."""
 from html.parser import HTMLParser
-from io import BytesIO
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit
-from zipfile import ZipFile
 
 import practice
-from share import build
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
@@ -50,57 +47,33 @@ class Tutorial(unittest.TestCase):
         for path in (ROOT / ".agents/skills").glob("factory-*"):
             for client in (".agents", ".claude", ".kiro"):
                 self.assertTrue((ROOT / client / "skills" / path.name / "SKILL.md").is_file())
-            self.assertIn(path.name, read("docs/ideas.md"))
             self.assertRegex(lesson, rf"(?m)^[$/]{re.escape(path.name)} ")
 
     def test_one_starting_point(self):
-        article = read("docs/ideas.md")
-        self.assertIn(build.COVER, article.split("\n\n")[0])
-        for page in ("README.md", "docs/ideas.md", "docs/tutorial.md", "docs/ideas.txt"):
+        for page in ("README.md", "docs/tutorial.md"):
             body = read(page)
             self.assertIn("$factory-goal " + practice.CHECKOUT, body, page)
             for term in ("Herdr", "Claude Code", "Codex", "Kiro"):
                 self.assertIn(term, body, page)
-        self.assertIn(build.COVER, read("README.md"))
-        self.assertTrue(read("docs/ideas.txt").startswith(build.CREDIT + "\n"))
 
-    def test_kit_matches_its_sources(self):
-        refreshed = build.build()
-        self.assertEqual(build.TEXT.read_bytes(), refreshed[build.TEXT])
-        with ZipFile(build.ARCHIVE) as kit, ZipFile(BytesIO(refreshed[build.ARCHIVE])) as expected:
-            self.assertEqual(kit.namelist(), expected.namelist())
-            self.assertEqual(kit.read("linkedin-article.txt"), build.TEXT.read_bytes())
-            self.assertIn(b"<main><img", kit.read("article.html"))
-            for name in expected.namelist():
-                self.assertEqual(kit.read(name), expected.read(name), name)
-        posts = re.findall(r"```text\n(.+?)\n```", read("docs/figures.md"), re.S)
-        self.assertEqual(len(posts), 3)
-        for post in posts:
-            self.assertIn(post, read("share/posts.txt"))
+    def test_cover_opens_the_first_lesson(self):
+        cover = "docs/images/what-if-ai-tested-its-own-ideas.png"
+        self.assertIn(f'<a href="docs/tutorial.md"><img src="{cover}"', read("README.md"))
+        self.assertTrue((ROOT / cover).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
-    def test_extracted_kit_opens_without_remote_assets(self):
-        with ZipFile(build.ARCHIVE) as kit:
-            names = set(kit.namelist())
-            seen = set()
-            todo = ["index.html"]
-            while todo:
-                current = todo.pop()
-                if current in seen:
-                    continue
-                seen.add(current)
-                for tag, value in Page(kit.read(current)).targets:
+    def test_examples_open_without_remote_assets(self):
+        for example in ("sessions/index.html", "java-sqs/index.html", "contracts/index.html",
+                        "iterations/report.html", "research/worksheet.html",
+                        "iterations/sensitivity.html", "pipeline/demo.html"):
+            path = ROOT / "examples" / example
+            with self.subTest(example=example):
+                for tag, value in Page(path.read_bytes()).targets:
                     url = urlsplit(value)
                     if url.scheme or url.netloc:
                         self.assertEqual((tag, url.scheme), ("a", "https"))
-                        if value.startswith(build.WEB):
-                            self.assertTrue((ROOT / value.split("#")[0][len(build.WEB):]).is_file(), value)
-                        continue
-                    target = PurePosixPath(current).parent / url.path
-                    self.assertNotIn("..", target.parts)
-                    self.assertIn(str(target), names)
-                    if target.suffix == ".html":
-                        todo.append(str(target))
-            self.assertEqual(seen, {n for n in names if n.endswith(".html")})
+                    elif url.path:
+                        target = (path.parent / url.path).resolve()
+                        self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), value)
 
 
 if __name__ == "__main__":

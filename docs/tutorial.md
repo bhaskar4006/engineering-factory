@@ -1,6 +1,6 @@
 # Your first change with AI
 
-[All guides](README.md) · [Illustrated article](ideas.md) · [Jump to every skill and agent](#open-the-instructions)
+[All guides](README.md) · [Choose a workflow](tools.md) · [Jump to every skill and agent](#open-the-instructions)
 
 **Your goal is a \$25 receipt.** A shopper applies a \$5 coupon to a \$30 order. The reply gets lost. The shopper tries again. Can your assistant find the mistake, fix it and show that the shop still accepts valid coupons?
 
@@ -46,6 +46,8 @@ $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying
 ```
 
 The coordinator gives two read-only investigators separate questions when supported. One traces the calculation. The other finds a counterexample. If it works alone it should tell you. Only the coordinator makes edits, and only when asked.
+
+![Parallel research. One agent traces the behavior and another looks for a counterexample. The coordinator tests the change.](images/research-in-parallel.png)
 
 **Check the answer.** The original [tests](../examples/sessions/checkout/coupon.test.mjs) cover a first discount and another coupon that reaches the zero floor. They miss the retry. Look for a new test that fails with \$20, then passes with \$25 and one copy of the coupon ID. Run `node coupon.test.mjs` inside the temporary checkout to check the result yourself. The original cases should still pass.
 
@@ -204,4 +206,4 @@ If you want proposals in your application, preview `python3 -IB skills.py ../sho
 
 The portable builder reads only the files you choose and proposes a change in chat. Compare [the Codex template](../portable/codex-build.md), [Claude Code template](../portable/claude-build.md) and [Kiro template](../portable/kiro-build.md). Claude Code pairs its template with the read-only [factory-project-builder](../portable/factory-project-builder.md) role. [Try a Go example](project-build.md).
 
-[Back to the index](README.md) · [Read the story](ideas.md) · [Check the installation](validation.md)
+[Back to the index](README.md) · [Use the pattern](pattern.md) · [Check the installation](validation.md)

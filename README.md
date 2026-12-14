@@ -2,13 +2,11 @@
 
 **Give your AI assistant one goal. Let it explore ideas, test the change and show you the evidence.**
 
-[**Start here**](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Read the illustrated article](docs/ideas.md) · [Share it](docs/figures.md)
+[**Start here**](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [Skills and agents](docs/tutorial.md#open-the-instructions)
 
 <p align="center">
-  <a href="docs/ideas.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="520" alt="What if AI tested its own ideas? One goal goes to a coordinator. A researcher and a tester investigate in parallel and bring back one result."></a>
+  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="520" alt="What if AI tested its own ideas? One goal goes to a coordinator. A researcher and a tester investigate in parallel and bring back one result."></a>
 </p>
-
-[Copy the LinkedIn article](docs/ideas.txt) · [Download the sharing kit (.zip)](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/share/engineering-factory-share-kit.zip) · [Get individual files](docs/figures.md)
 
 ## Choose your setup
 

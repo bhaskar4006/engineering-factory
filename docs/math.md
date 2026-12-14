@@ -100,4 +100,4 @@ The [saved measurements](../examples/iterations/ci/results.json) are simulated. 
 node benchmarks/sensitivity.mjs
 ```
 
-[Return to the tutorial](ideas.md) · [Use the pattern on a real change](pattern.md) · [Experiment design](iterations.md) · [Sources and limitations](appendix.md#mathematics-statistics-and-team-design)
+[Return to the tutorial](tutorial.md) · [Use the pattern on a real change](pattern.md) · [Experiment design](iterations.md) · [Sources and limitations](appendix.md#mathematics-statistics-and-team-design)
