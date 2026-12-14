@@ -1,12 +1,89 @@
-# Will the old client still work?
+# Can you find the missing test?
 
-A visitor asks for a welcome in Spanish. It works. A colleague requests another language and gets Spanish too, even though the agreed fallback is English. The first two examples passed. A third exposed what the design had missed.
+[Engineering Factory](../../README.md) · [Try a real project](../../INSTALL.md) · [Guided practice](../../docs/tutorial.md)
 
-| Request to `GET /welcome` | Expected message | Baseline | Any language triggers Spanish | Only `es` triggers Spanish |
-|---|---|---|---|---|
-| `name=Ada` | Hello, Ada! | Pass | Pass | Pass |
-| `name=Ada&language=es` | ¡Hola, Ada! | Fail | Pass | Pass |
-| `name=Ada&language=xx` | Hello, Ada! | Pass | Fail | Pass |
+Try this on GitHub. No installation, account or model required. The responses below come from a small Go service with three hand-written versions. You can [run the checks yourself](#try-the-check).
+
+## The goal
+
+Greet a visitor in Spanish when they ask for it. Everyone else should keep getting the English welcome.
+
+Two proposed changes pass the same first two checks. Here’s the message each one returns.
+
+| Request | Change A | Change B |
+|---|---|---|
+| `GET /welcome?name=Ada` | Hello, Ada! | Hello, Ada! |
+| `GET /welcome?name=Ada&language=es` | ¡Hola, Ada! | ¡Hola, Ada! |
+
+You can send one more request. Which one would distinguish these changes?
+
+<details>
+<summary>Get a hint from the implementation</summary>
+
+Both changes inspect the same `language` parameter. Here are the two conditions from the [Go handler](handler.go).
+
+```go
+// Change A
+return language != ""
+
+// Change B
+return language == "es"
+```
+
+Find a value for which these conditions disagree.
+
+</details>
+
+<details>
+<summary>Reveal the third request and its result</summary>
+
+Try a language the service has never supported.
+
+```http
+GET /welcome?name=Ada&language=xx HTTP/1.1
+```
+
+| Version | Response | Outcome |
+|---|---|---|
+| Original | Hello, Ada! | Preserves English |
+| Change A | ¡Hola, Ada! | Breaks the fallback |
+| Change B | Hello, Ada! | Preserves English |
+
+Choose B for this contract. A replies in Spanish for every nonempty language code. A client that already sends an unsupported code would see a surprise change.
+
+[Check the expected answers](../spec/welcome-behavior.json) · [Inspect all nine saved responses](responses.json)
+
+</details>
+
+<details>
+<summary>See why counting passes can hide a regression</summary>
+
+| Case | Original | Change A | Change B |
+|---|---|---|---|
+| No language supplied | Pass | Pass | Pass |
+| Spanish requested | Fail | Pass | Pass |
+| Unsupported language | Pass | Fail | Pass |
+| Total | 2 of 3 | 2 of 3 | 3 of 3 |
+
+Change A fixed one case and broke another. Its score stayed the same. The [test comparison](../../docs/junit.md) tracks individual cases, so the loss stays visible.
+
+</details>
+
+## Try the same investigation with an assistant
+
+Copy this into any coding assistant. It contains everything the assistant needs.
+
+```text
+A service should greet visitors in Spanish only for language=es.
+Other visitors should keep the English greeting.
+A uses language != "". B uses language == "es".
+Both pass the missing-language and Spanish tests.
+Choose one more input that distinguishes A from B.
+Predict each response, explain which behavior to preserve,
+and tell me what remains untested. Do not run any code.
+```
+
+In a client that supports parallel work, [`factory-goal`](../../INSTALL.md) can ask one agent to trace the behavior and another to look for a counterexample. The coordinator compares their findings. You decide whether to ask for an implementation and test run.
 
 ## Try the check
 
@@ -17,13 +94,13 @@ python3 -IB examples/welcome/run.py --out reports/welcome-tests
 python3 tools/junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/regression.xml --details
 ```
 
-The exercise succeeds when the two deliberate failures occur on the expected cases and the final repair passes. The **comparison** then returns **REGRESSION** and exit 1. The old and new builds both pass two cases, but the unsupported language lost its fallback. Compare the repair next.
+The exercise succeeds when the two deliberate failures occur on the expected cases and the final repair passes. The comparison then returns `REGRESSION` and exit 1. The old and new builds both pass two cases, but the unsupported language lost its fallback. Compare the repair next.
 
 ```sh
 python3 tools/junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/candidate.xml --details
 ```
 
-Expect **IMPROVED**, exit 0, two preserved passes, one fix and no lost cases. The client checks the status, content type, original response shape and value. The Node runner strips TypeScript annotations. Run your own type checker separately.
+Expect `IMPROVED`, exit 0, two preserved passes, one fix and no lost cases. The client checks the status, content type, original response shape and value. The Node runner strips TypeScript annotations. Run your own type checker separately.
 
 ## Rebuild the provider responses
 

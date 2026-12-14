@@ -1,10 +1,14 @@
 # Start here
 
-Start with `factory-goal`. Describe the outcome you want and what must keep working. Leave room for the assistant to explore how to get there.
+Start with `factory-goal`. Describe the outcome you want and what must keep working. Leave the solution open.
 
-[Follow the first lesson](tutorial.md) to try this in a practice project. You’ll go from an intention to a tested change, then use a simulated release to check [delivery and service health](tutorial.md#monitor). Your work stays on your machine.
+Choose your starting point.
 
-For your own code, [install just the coordinator](../INSTALL.md). When the goal spans projects, [give the assistant a map](meta-repo.md). For the thinking behind the workflow, read [from intent to outcome](why.md).
+- [Try it here](../examples/welcome/README.md). Find the missing test in a two-minute exercise on GitHub.
+- [Follow the first lesson](tutorial.md). Practice in a temporary folder, then check a simulated release.
+- [Install the coordinator](../INSTALL.md). Begin with a read-only question in your own project.
+
+If the goal spans projects, [give the assistant a map](meta-repo.md). For the reasoning behind the workflow, read [from intent to outcome](why.md).
 
 [Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
 

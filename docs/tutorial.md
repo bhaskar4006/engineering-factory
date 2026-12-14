@@ -1,23 +1,38 @@
 # Your first change with AI
 
-[All guides](README.md) · [Choose a workflow](tools.md) · [Jump to every skill and agent](#open-the-instructions)
+Give `factory-goal` one outcome and a promise to keep. Your assistant investigates the options and looks for a way to prove them wrong. Ask for a change when you are ready to test it.
 
-A shopper uses a \$5 coupon on a \$30 order. The connection drops, so they try again. They expect a \$25 receipt. Two tests already pass, yet the shop can apply the discount twice.
+| Where you want to start | What to open |
+|---|---|
+| Try it here on GitHub | [Find the missing test](../examples/welcome/README.md). No setup or model required. |
+| Practice on sample code | [Start the lesson below](#1-set-up-your-terminal). Work in a disposable folder. |
+| Use an existing project | [Ask your agent to set it up](../INSTALL.md). Begin with a read-only investigation. |
 
-Start with `factory-goal`. Give the assistant the receipt you expect and leave the design open. You’ll see how a single example can guide the implementation, the review and the checks after release.
+[All guides](README.md) · [Choose a workflow](tools.md) · [Every skill and agent](#open-the-instructions)
 
-A terminal is where you run commands. A harness is the app that connects AI to your tools. A skill is a set of reusable instructions. An agent is an assistant that can take an assignment. You only need one chat to begin.
+## The lesson
+
+A customer applies a \$5 coupon to a \$30 order. The connection drops, so they try again. The total should stay at \$25. Two tests already pass, yet the shop can apply the discount twice.
+
+First, reproduce that failure and repair it. Then [check a simulated release](#monitor) to see how to follow a change beyond a passing test.
 
 ## 1. Set up your terminal
 
-[Herdr](herdr.md) is the preferred terminal. On macOS or Linux with Homebrew, install it once with `brew install herdr`. Alternatively use the [official release](https://github.com/herdrdev/herdr/releases). In your usual terminal run the following.
+Open your usual terminal or the terminal in your editor. [Herdr](herdr.md) is the preferred terminal for working on several projects in parallel.
+
+<details>
+<summary>Optional Herdr setup</summary>
+
+On macOS or Linux with Homebrew, install it once with `brew install herdr`. You can also use the [official release](https://github.com/herdrdev/herdr/releases). Then run these commands.
 
 ```sh
 herdr --version
 herdr --session factory
 ```
 
-Inside the new workspace, check `pwd` and move to a folder where you keep projects. If you already have a terminal or an editor you like, you can start there.
+Inside the workspace, check `pwd` and move to a folder where you keep projects.
+
+</details>
 
 Use Git, Python 3.11+ and one coding assistant you have permission to use. The practice checkout needs Node.js 20+. Your application can use another stack. A new assistant session can use model credits.
 

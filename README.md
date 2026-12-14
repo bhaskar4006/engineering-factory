@@ -1,5 +1,17 @@
 <p align="center">
-  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="880" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
+  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="690" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
+</p>
+
+<p align="center">
+  Eight agent skills for <a href="docs/claude-code.md">Claude Code</a>, <a href="docs/codex.md">Codex</a> and <a href="docs/kiro.md">Kiro</a>.<br>
+  Give AI one goal. It compares designs, looks for ways they could fail and shows you the evidence.
+</p>
+
+<p align="center">
+  <a href="examples/welcome/README.md">Try the demo without installing</a> ·
+  <a href="#ask-your-agent-to-set-it-up">Install in your project</a> ·
+  <a href="docs/tutorial.md">Guided practice</a> ·
+  <a href="docs/README.md">All guides</a>
 </p>
 
 Every engineering team has a few ideas saved for a quiet afternoon. The afternoon rarely comes.
@@ -12,37 +24,11 @@ It begins with [`factory-goal`](docs/tutorial.md#2-give-the-coordinator-one-goal
 
 A developer describes an intention, the desired outcome and the promises the software must keep. The solution is deliberately left open.
 
-[Start here](docs/README.md) · [Ask AI to install](INSTALL.md) · [First lesson](docs/tutorial.md) · [The math](docs/math.md) · [Eight skills](#one-goal-eight-skills) · [Parallel projects](docs/parallel-work.md)
-
-<a name="what-if-ai-had-to-show-its-work"></a>
-
-## From intent to outcome
-
-With the goal clear, AI can propose several approaches and test the assumptions behind them. When your assistant supports parallel agents, one can explore alternatives while another looks for ways they might fail.
-
-The [37% rule](docs/math.md#how-many-ideas-are-enough) helps set aside time for exploration before refining a promising idea. It draws on optimal stopping in the secretary problem. No fixed number of attempts guarantees convergence.
-
-In the [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI can revise a proposal while a separate evaluator keeps the scoring rule fixed. [Paired comparisons](docs/math.md#did-the-team-really-save-time) give each approach the same work. Holdout testing saves fresh cases for the final check.
-
-The median describes a typical result. Variance measures how much results differ across runs. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) reveals when a different assumption would change the decision.
-
-Keep a short note about what you learned. For a critical promise, [formal verification](docs/contracts.md) can check whether it holds throughout a model. [Risk-based review](docs/review.md) helps people focus on changes with the greatest consequences.
-
-The experiment continues after release. A [read-only tracker](docs/pipeline.md) follows a change through deployment. [`factory-monitor`](docs/tutorial.md#monitor) explains a saved report so you can compare the [observed outcome](docs/canary.md) with your original goal. Today, people decide what ships.
-
-The [2027 vision](docs/why.md#the-2027-vision) is more time for discovery. People set the intent and the limits. Within those limits, AI explores designs, develops and validates the software, deploys through approved pipelines and monitors whether the change helped.
-
-[Try the six-test puzzle](docs/math.md#which-machine-finishes-last) · [Run a search](docs/iterations.md) · [Use the pattern without the tools](docs/pattern.md)
-
-## Choose your setup
-
-A coding harness connects AI to your project and tools. You can use this workflow with any harness. Engineering Factory ships skills for [Codex](docs/codex.md), [Claude Code](docs/claude-code.md) and [Kiro](docs/kiro.md). With another assistant, [use the same prompts without installing skills](docs/tutorial.md#use-any-other-harness).
-
-[Herdr](docs/herdr.md) is the preferred terminal for working on several projects. Use one session per project. You can use your existing terminal or editor too.
+<a name="choose-your-setup"></a>
 
 ## Ask your agent to set it up
 
-Open your application in Codex, Claude Code or Kiro. Paste this in a regular chat.
+Open your project in Claude Code, Codex or the regular Kiro agent. Paste this into a normal chat.
 
 ```text
 Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md.
@@ -51,25 +37,29 @@ Preview the files, add only what’s missing, stop on conflicts and verify.
 Leave my code and settings alone. Show me the first prompt.
 ```
 
-With local command and write access, the assistant can add the project files and check them. Reopen the project to try `$factory-goal` in Codex or `/factory-goal` in Claude Code or Kiro. Setup runs no goal on its own.
+Setup requires Git, Python 3.11+ and permission to run commands and write files on macOS or Linux. The [installer](INSTALL.md) adds the coordinator to this project only. It leaves existing files, permissions and hooks alone.
 
-[Installation and verification](INSTALL.md) · [Reading map for agents](llms.txt) · [Map several repositories](docs/meta-repo.md)
+Reopen the project in a fresh session. Try one read-only request in chat.
 
-## One goal, eight skills
+Claude Code or Kiro
 
-The coordinator brings both investigations back to one conversation. It edits only when you ask it to implement a change. If it works alone, it should say so.
+```text
+/factory-goal Read one test and the code it covers. Find a case it might miss. Give me the input, the expected result and the evidence for it. No edits or test runs.
+```
 
-<p align="center">
-  <a href="docs/tutorial.md#open-the-instructions"><img src="docs/images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
-</p>
+Codex
 
-A coordinator-only install is enough to start. The full checkout includes seven more skills. Choose one when you need it. The coordinator never invokes them automatically.
+```text
+$factory-goal Read one test and the code it covers. Find a case it might miss. Give me the input, the expected result and the evidence for it. No edits or test runs.
+```
 
-[Try two projects in parallel](docs/parallel-work.md) · [Choose a skill](docs/tools.md#seven-optional-standalone-skills) · [Open the diagram](docs/images/eight-skills.png)
+The answer should cite the code and distinguish predictions from test results. If the case matters, ask the coordinator to write the test and run it before proposing a fix. The coordinator edits only on request.
+
+[Install from a terminal](INSTALL.md#try-the-commands-yourself) · [Use plain prompts instead](docs/tutorial.md#use-any-other-harness) · [Instructions for agents](llms.txt)
 
 ## Try it in two minutes
 
-Use Git and Python 3.11+ on macOS or Linux. For the checkout exercise, use Node.js 20+. Your own application can use any language.
+Run the practice setup in a terminal on macOS or Linux with Git and Python 3.11+. The checkout tests use Node.js 20+. Your own application can use any language.
 
 ```sh
 git clone https://github.com/bhaskar4006/engineering-factory.git
@@ -77,7 +67,7 @@ cd engineering-factory
 python3 -B practice.py --client codex
 ```
 
-Replace `codex` with `claude` or `kiro` for your client. The command creates two disposable folders and prints a prompt for each. No model call runs during setup.
+Use `--client claude` or `--client kiro` for those tools. Setup prints two temporary folders and a prompt for each. It starts no model or tests.
 
 Follow the [guided exercise](docs/tutorial.md#2-give-the-coordinator-one-goal) or use the practice prompt below.
 
@@ -94,29 +84,39 @@ Two existing tests pass even with the bug. A new test should catch the second di
 
 </details>
 
-## Take it to a real project
+## One goal, eight skills
 
-| Step | Your decision | What the Factory helps you do |
-|---|---|---|
-| Define | Name the outcome and a promise to keep. | [Clarify the goal](docs/tutorial.md#3-ask-the-question-that-changes-the-design) and [map the affected code](docs/spec.md). |
-| Coordinate | Pick independent investigations. | [Open one project session](docs/sessions.md). Where supported, two agents investigate and one coordinator can edit on request. |
-| Research and build | Set the tests before choosing a design. | [Let AI propose alternatives](docs/ai-research.md), [budget experiments](docs/iterations.md) and [verify a critical rule](docs/contracts.md). |
-| Review | Identify what could make a release unsafe. | [Compare named tests](docs/junit.md) and [route review by risk](docs/review.md). |
-| Observe | Check what improved for customers. | [Track each push through deployment](docs/pipeline.md) while the monitor runs, then [check the customer journey](docs/canary.md). |
+When your assistant supports parallel agents, one researches alternatives while another looks for a case that could break them. Both work read-only. The coordinator brings their findings back to one conversation. If it works alone, it should say so.
 
-For a second project, [launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md).
+<p align="center">
+  <a href="docs/tutorial.md#open-the-instructions"><img src="docs/images/eight-skills.png" width="470" alt="One goal. Eight skills. A coordinator asks a researcher to find alternatives and a tester to find counterexamples. One editor tests the change. Choose Goal, Grill, Map, Research, Design, Build, Review or Monitor as needed."></a>
+</p>
+
+Start with `factory-goal`. The full checkout includes seven optional skills you can invoke separately. [See what each one does](docs/tutorial.md#open-the-instructions) and [which ones you can install](INSTALL.md#when-you-want-more).
+
+For parallel projects, use one session per goal. [Herdr](docs/herdr.md) is the preferred terminal. Your usual terminal or editor works too. [Try two projects](docs/parallel-work.md) or [isolate two changes with Git worktrees](docs/worktrees.md).
+
+<a name="what-if-ai-had-to-show-its-work"></a>
+<a name="take-it-to-a-real-project"></a>
+
+## From intent to outcome
+
+| Decision | Try it in the Factory |
+|---|---|
+| What to build | [Define a goal](docs/spec.md) and [map the packages](docs/meta-repo.md) that depend on the behavior. |
+| How long to explore | The [37% rule](docs/math.md#where-does-the-37-rule-come-from) comes from optimal stopping in the secretary problem. It inspired a budget of 15 trials for exploration and 25 for refinement in [one simulation](docs/iterations.md#why-15-of-40-appears-here). No trial count guarantees convergence. |
+| Which idea to keep | In the [automated research loop](docs/ai-research.md#run-a-separate-experiment-automatically), AI revises a proposal while a separate evaluator keeps the scoring rule fixed. |
+| What could break | Use [formal verification](docs/contracts.md) to check an invariant in a model. Use [risk-based review](docs/review.md) to focus peer attention. |
+| Did the change help? | [Track the release](docs/pipeline.md) and ask `factory-monitor` to explain a saved report. [See a deployment succeed while requests exceed the latency limit](docs/tutorial.md#monitor). |
+
+When comparing performance, use [paired comparisons and holdout testing](docs/math.md#did-the-team-really-save-time). The median describes a typical result. Variance measures the spread. [Sensitivity analysis](docs/math.md#why-did-the-same-change-make-builds-slower) shows when a change in assumptions reverses the decision.
+
+People decide what ships. The [2027 vision](docs/why.md#the-2027-vision) is more time for discovery as AI takes on more of the work through deployment and monitoring.
 
 ## Where to find things
 
-Start with the [first lesson](docs/tutorial.md). For an existing project, use the [installer](INSTALL.md). These are the main commands you can run from the repository root.
+[Start here](docs/README.md) · [CLI reference](tools/README.md) · [Examples](examples/README.md) · [Benchmarks](benchmarks/README.md) · [Run the tests](tests/README.md) · [Research and credits](docs/appendix.md) · [MIT license](LICENSE)
 
-| Your goal | Start with |
-|---|---|
-| Learn in a disposable project | [practice.py](practice.py) or the [offline tour](start.py) |
-| Add skills or start a project session | [skills.py](skills.py) · [session.py](session.py) |
-| Try the supervised build or verify a critical rule | [factory.py](factory.py) · [contract.py](contract.py) |
-| Check your installation | [verify.py](verify.py) · [Test guide](tests/README.md) |
+## Help improve Engineering Factory
 
-Find specialist commands in [tools/](tools/README.md), setup and walkthroughs in [docs/](docs/README.md), sample projects in [examples/](examples/README.md) and measurements in [benchmarks/](benchmarks/README.md).
-
-[Documentation index](docs/README.md) · [The math](docs/math.md) · [Verify your installation](docs/validation.md) · [References](docs/appendix.md) · [MIT](LICENSE)
+If this helped you find a missing test or make a better decision, star the repository to find it again. If an assistant missed something, [share a small example using made-up data](https://github.com/bhaskar4006/engineering-factory/issues/new?template=feedback.md) or [contribute a test](.github/CONTRIBUTING.md).

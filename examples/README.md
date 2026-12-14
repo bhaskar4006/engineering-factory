@@ -2,7 +2,9 @@
 
 [Start here](../docs/README.md) · [Command directory](../tools/README.md) · [Tests](../tests/README.md)
 
-Begin with the [checkout retry](../docs/tutorial.md), then follow the [release and health reports](../docs/tutorial.md#monitor) in the separate synthetic rollout. Together they show why a passing test, a successful deployment and a satisfied customer need different evidence.
+Want a quick look? [Find the missing test](welcome/README.md) on GitHub. Check your answer against the saved responses. No tools required.
+
+For hands-on practice, begin with the [checkout retry](../docs/tutorial.md), then follow the [release and health reports](../docs/tutorial.md#monitor) in the separate synthetic rollout. Together they show why a passing test, a successful deployment and a satisfied customer need different evidence.
 
 The first column links to the instructions. For an HTML example on GitHub, download the raw file and open the saved copy in your browser.
 

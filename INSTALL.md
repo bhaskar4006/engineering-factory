@@ -62,8 +62,12 @@ python3 -IB "$FACTORY/skills.py" "$PROJECT" --client "$CLIENT" --goal-only --che
 What counts as success? The check exits with code 0, `status` is `ready` and `missing` is empty. That verifies the files on disk. Reopen the application in your assistant and confirm that the command appears. In Codex, try this read-only first assignment. In Claude Code or Kiro, change the initial `$` to `/`.
 
 ```text
-$factory-goal Find where a customer request enters this project. Trace one path to a test. Explain one failure case and what you could not verify. No edits.
+$factory-goal Read one test and the code it covers. Find a case it might miss. Give me the input, the expected result and the evidence for it. No edits or test runs.
 ```
+
+Look for the test name, a reference to the code and a prediction you can check. The assistant should distinguish what it read from what it expects. If your project has no tests yet, ask it to start with one behavior you want to protect.
+
+[Try the same reasoning on a small example](examples/welcome/README.md) · [Learn the other skills](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps)
 
 ## How to interpret a result
 
