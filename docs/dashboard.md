@@ -8,7 +8,7 @@ Download [the synthetic snapshot](../examples/dashboard/demo.html) and open it l
 
 ```sh
 mkdir -p reports
-python3 dashboard.py --demo --output reports/queue.html
+python3 tools/dashboard.py --demo --output reports/queue.html
 ```
 
 The demo has two teams, four repositories, eleven pull requests and two blocked issues. No accounts or services are involved.
@@ -25,7 +25,7 @@ The filters affect the worklist only. Cards and bars retain the complete team co
 If a queue crosses nights, holidays or time zones, a four-hour wait can expire before anyone is scheduled. Run the same offline example with a [team calendar](../examples/dashboard/calendar.json).
 
 ```sh
-python3 dashboard.py --demo --calendar examples/dashboard/calendar.json --output reports/shift-queue.html
+python3 tools/dashboard.py --demo --calendar examples/dashboard/calendar.json --output reports/shift-queue.html
 ```
 
 Only ledger #77 reaches four scheduled hours, exactly at the cutoff. It has waited 6h 06m overall. Checkout #91 has waited 8h 47m overall and zero scheduled minutes. Four items need action across both teams. If those long waits matter to customers, revisit coverage with the team. A schedule says when help was planned. It cannot tell you who was actually available.
@@ -46,7 +46,7 @@ Replace the example names below. Run from the factory root.
 
 ```sh
 mkdir -p reports
-python3 dashboard.py \
+python3 tools/dashboard.py \
   --repo 'Team A=example/checkout' --repo 'Team A=example/catalog' \
   --repo 'Team B=example/ledger' --repo 'Team B=example/sync' \
   --review-hours 4 --hide-titles --output reports/live-queue.html
@@ -77,7 +77,7 @@ For an experiment, separately capture staffed minutes to first substantive feedb
 ## Verification
 
 ```sh
-python3 -m unittest -v test_dashboard test_review_calendar
+python3 -m unittest -v tests.test_dashboard tests.test_review_calendar
 ```
 
 The tests use local fixtures and simulated API responses. They check fresh review cycles, target boundaries, pagination, overlapping labels, escaped content, failed refreshes, read-only queries and title suppression.

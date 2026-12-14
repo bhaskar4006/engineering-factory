@@ -76,7 +76,7 @@ Pick one question. The practice files are small enough to inspect first. For com
 **Who else depends on this change?** Try a sample ticket. An operator prepares a small packet in the terminal.
 
 ```sh
-python3 spec.py demo --out reports/ticket
+python3 tools/spec.py demo --out reports/ticket
 ```
 
 Inspect `reports/ticket/context.json`, then send only the directory in chat.
@@ -138,7 +138,7 @@ Ask what happens to a valid name with spaces. Look for a counterexample and gaps
 **Did the intended revision reach production?** First generate a simulated report.
 
 ```sh
-python3 pipeline.py --demo --out reports/tour
+python3 tools/pipeline.py --demo --out reports/tour
 ```
 
 Open `reports/tour/index.html` locally. Inspect `reports/tour/state.json` before asking the assistant to explain it.
@@ -153,9 +153,9 @@ Look for the merge revision, target environment and time of observation. This sk
 
 | Question | Try it from the Factory folder | What to notice |
 |---|---|---|
-| Can a better score hide a broken case? | `python3 agent.py demo --out runs/improve` | Three scripted proposals face real tests. A tie loses when a previously passing example fails. Inspect `runs/improve/trials.jsonl`. |
-| How much should we explore? | `python3 iterate.py explore --budget 37` | Explore 14 different options broadly and use 23 for refinement. Retrying an idea adds a measurement. |
-| Does that budget actually run? | `python3 iterate.py demo --budget 37` | A local algorithm compares 37 distinct schedules. This example uses simulated builds and no AI calls. |
+| Can a better score hide a broken case? | `python3 tools/agent.py demo --out runs/improve` | Three scripted proposals face real tests. A tie loses when a previously passing example fails. Inspect `runs/improve/trials.jsonl`. |
+| How much should we explore? | `python3 tools/iterate.py explore --budget 37` | Explore 14 different options broadly and use 23 for refinement. Retrying an idea adds a measurement. |
+| Does that budget actually run? | `python3 tools/iterate.py demo --budget 37` | A local algorithm compares 37 distinct schedules. This example uses simulated builds and no AI calls. |
 | Can the critical rule break? | `python3 -IB contract.py demo` | The split update fails. A guarded update satisfies the finite model and eight required examples. |
 | Does the storage example agree? | `python3 -IB examples/contracts/replay.py` | Two SQLite connections exercise all six request orders. Test your production assumptions separately. |
 

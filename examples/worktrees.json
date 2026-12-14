@@ -4,14 +4,14 @@
     {
       "id": "csv-export",
       "purpose": "Add a plain CSV export for the local review queue and test the column order.",
-      "writes": ["dashboard.py", "test_dashboard.py"],
+      "writes": ["tools/dashboard.py", "tests/test_dashboard.py"],
       "reads": ["docs/dashboard.md"]
     },
     {
       "id": "cost-rounding",
       "purpose": "Review tiny fractional rates and add an exact-cost regression test.",
-      "writes": ["test_cost.py"],
-      "reads": ["cost.py", "docs/cost.md"]
+      "writes": ["tests/test_cost.py"],
+      "reads": ["tools/cost.py", "docs/cost.md"]
     }
   ]
 }

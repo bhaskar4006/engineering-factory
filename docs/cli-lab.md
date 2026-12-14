@@ -7,7 +7,7 @@ In chat use `/` for Claude Code or Kiro, and `$` for Codex. Use Kiro's regular a
 ## Map a shared change
 
 ```sh
-python3 spec.py demo --out reports/ticket
+python3 tools/spec.py demo --out reports/ticket
 ```
 
 Review `reports/ticket/context.json`. Ask `/factory-map reports/ticket` or `$factory-map reports/ticket`. Identify the package, what it needs and who depends on it. Any missing caller or conflicting revision needs an owner to check. The skill reads one file and cannot verify source behavior. For a real contract, prepare a [reviewed packet](spec.md).
@@ -15,7 +15,7 @@ Review `reports/ticket/context.json`. Ask `/factory-map reports/ticket` or `$fac
 ## Follow a revision
 
 ```sh
-python3 pipeline.py --demo --out reports/tour
+python3 tools/pipeline.py --demo --out reports/tour
 ```
 
 Review `reports/tour/state.json`. Ask `/factory-monitor reports/tour` or `$factory-monitor reports/tour`. Compare the answer against `reports/tour/index.html`. Why does checking the original commit alone miss a merge? The command reads one snapshot. A [live watch](pipeline.md) requires a separate terminal command and approved read access.

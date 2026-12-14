@@ -3,7 +3,7 @@
 **Did customers see a material change during this window?** A successful deployment only establishes what the provider reported. This optional Python 3.11+ check compares one trusted export for a candidate and a concurrent control. Run it by hand. It makes no calls, starts no monitor and cannot approve, promote, roll back or alter a release.
 
 ```sh
-python3 canary.py demo
+python3 tools/canary.py demo
 ```
 
 The synthetic [pipeline](pipeline.md) shows PR 218 deployed to production as deployment 33. The journey passes, and 11 of 10,000 candidate requests fail versus 90 of 90,000 control requests. The error rates are within the example limits. **p99 rises from 260 ms to 430 ms**, exceeding both the 350 ms ceiling and the allowed 80 ms increase. The result is `CONCERN`. Inspect slow requests and endpoint mix with the service owner. This example uses the fixture clock and makes no claim about a live service.
@@ -24,14 +24,14 @@ Malformed input, uncertain deployment identity or an unwritable receipt returns 
 3. Run the following with your own private paths. The missing export intentionally returns 3 and prints the frozen policy SHA-256. Record that digest in the export. The digest uses the factory's sorted JSON encoding. It detects changed content but cannot authenticate the owner or source.
 
 ```sh
-python3 canary.py check --state reports/pr-42/state.json --policy local/policy.json
+python3 tools/canary.py check --state reports/pr-42/state.json --policy local/policy.json
 ```
 
 4. Obtain one complete [observation export](../examples/canary/observations.json) from the trusted telemetry owner and a pipeline snapshot checked at or after the window end. Verify the running artifacts and routing separately. A snapshot gathered per SHA cannot see every replacement or establish which version served a request.
 5. Compare once. Omit `--receipt` for console output only.
 
 ```sh
-python3 canary.py check --state reports/pr-42/state.json \
+python3 tools/canary.py check --state reports/pr-42/state.json \
   --policy local/policy.json --observations local/observations.json \
   --receipt local/window-42.json
 ```
@@ -53,8 +53,8 @@ Rehearse the file contract in a new temporary directory.
 
 ```sh
 trial=$(mktemp -d)
-python3 canary.py demo --receipt "$trial/window.json"
-python3 -m unittest test_canary
+python3 tools/canary.py demo --receipt "$trial/window.json"
+python3 -m unittest tests.test_canary
 ```
 
 [Google SRE](https://sre.google/workbook/canarying-releases/) explains representative canaries and why absolute limits matter when both arms degrade. [Prometheus](https://github.com/prometheus/docs/blob/a3b8f4859b5b03b570a4fe494c7a039930c35e6c/docs/practices/histograms.md) explains quantile aggregation. [Argo Rollouts](https://github.com/argoproj/argo-rollouts/blob/6ed0041767fd22d9e3e12dd1848a5d4915c5dadc/docs/features/analysis.md) illustrates how inconclusive evidence differs from either success or failure.

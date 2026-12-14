@@ -9,7 +9,7 @@ Open one workstream for each observed push or selected revision. Follow a known 
 From the Engineering Factory root, on Linux or macOS with Python 3.11 or later, run the following.
 
 ```sh
-python3 pipeline.py --demo --out reports/tour
+python3 tools/pipeline.py --demo --out reports/tour
 ```
 
 Open **reports/tour/index.html** in a browser. Or download and open [the ready-made example](../examples/pipeline/demo.html) locally.
@@ -31,13 +31,13 @@ Use an approved GitHub.com identity with read access to repository metadata, con
 
 ```sh
 gh auth status
-python3 pipeline.py --repo OWNER/REPO --pr 42 --target production --out reports/pr-42
+python3 tools/pipeline.py --repo OWNER/REPO --pr 42 --target production --out reports/pr-42
 ```
 
 For a release window, repeat that command with a bounded watch. Keep the terminal open.
 
 ```sh
-python3 pipeline.py --repo OWNER/REPO --pr 42 --target production \
+python3 tools/pipeline.py --repo OWNER/REPO --pr 42 --target production \
   --out reports/pr-42 --watch 90 --cycles 20
 ```
 
@@ -54,10 +54,10 @@ Confirm which approved identity is active with `gh auth status`. Use an identity
 ## Watch a release or pin a commit
 
 ```sh
-python3 pipeline.py --repo OWNER/REPO --branch main --branch release \
+python3 tools/pipeline.py --repo OWNER/REPO --branch main --branch release \
   --limit 8 --workers 2 --target staging --out reports/train
-python3 pipeline.py --repo OWNER/REPO --pr 42 --pr 57 --out reports/two-prs
-python3 pipeline.py --repo OWNER/REPO --sha FULL_LOWERCASE_40_CHARACTER_SHA \
+python3 tools/pipeline.py --repo OWNER/REPO --pr 42 --pr 57 --out reports/two-prs
+python3 tools/pipeline.py --repo OWNER/REPO --sha FULL_LOWERCASE_40_CHARACTER_SHA \
   --target github-pages --out reports/pages
 ```
 
@@ -74,7 +74,7 @@ python3 pipeline.py --repo OWNER/REPO --sha FULL_LOWERCASE_40_CHARACTER_SHA \
 
 Start with one PR. When several selectors refer to the same revision, their tabs stay separate. They share one collection of CI and deployment evidence for that SHA in the current observation. A read failure is shared too. The next refresh starts fresh, including a retry of any missing source. Independent revisions can still use separate workers.
 
-For example, a branch, a PR and a manually pinned commit can all point to one PR head. After a squash merge, they need evidence for two revisions, the head and the merge. A [controlled test](../test_pipeline.py) counted six revision checks before sharing reads and two afterward. Each revision check can make several requests. The reduction depends on selector overlap.
+For example, a branch, a PR and a manually pinned commit can all point to one PR head. After a squash merge, they need evidence for two revisions, the head and the merge. A [controlled test](../tests/test_pipeline.py) counted six revision checks before sharing reads and two afterward. Each revision check can make several requests. The reduction depends on selector overlap.
 
 A typical poll reads the PR and four sources per SHA, plus environment status calls. Large histories, multiple observers and repeated polling consume [API quota](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Use a longer pause and a smaller selection when necessary. If access is denied, resolve the missing read or stop. The observer has no need for a credential with deployment authority.
 
@@ -105,7 +105,7 @@ If a record is missing, ask the release owner for it. Never manufacture a source
 Use a trusted exporter from your own CI. Keep its cumulative JSON Lines file private. Try the [local example](../examples/pipeline/receipts.jsonl) first.
 
 ```sh
-python3 pipeline.py --offline example/checkout --feed examples/pipeline/receipts.jsonl \
+python3 tools/pipeline.py --offline example/checkout --feed examples/pipeline/receipts.jsonl \
   --out reports/offline
 ```
 
@@ -133,7 +133,7 @@ Exit 0 means the final observation completed without collection or completeness 
 
 ## After a successful deployment
 
-Run `python3 canary.py demo` to inspect the next decision for PR 218. The synthetic production rollout succeeded and a customer could still get a receipt. The slowest requests exceeded both latency limits. The [optional service check](canary.md) uses a fixed control and candidate window. It keeps missing observations, concerning results and verified deployment status separate. Nothing runs automatically.
+Run `python3 tools/canary.py demo` to inspect the next decision for PR 218. The synthetic production rollout succeeded and a customer could still get a receipt. The slowest requests exceeded both latency limits. The [optional service check](canary.md) uses a fixed control and candidate window. It keeps missing observations, concerning results and verified deployment status separate. Nothing runs automatically.
 
 
 ## Verify the tab behavior

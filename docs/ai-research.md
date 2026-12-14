@@ -53,7 +53,7 @@ In your project, [select up to three reviewed files](day-one.md#research-a-speci
 For independent build checks, try this offline replay from the Factory project.
 
 ```sh
-python3 research.py demo
+python3 tools/research.py demo
 ```
 
 The runner compares five scheduling rules on 14 simulated builds. It selects one qualifying rule, then checks it on 12 fresh builds. No AI or account is required. The runner leaves the pipeline unchanged.

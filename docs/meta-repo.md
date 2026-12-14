@@ -11,9 +11,9 @@ When a feature spans services, give the assistant a second kind of map. A **meta
 Imagine the greeting changes from a blank name to “Guest.” Which screens could change? From a trusted Factory checkout, run these local commands with Python 3.11+.
 
 ```sh
-python3 -IB catalog.py check examples/catalog/catalog.json
-python3 -IB catalog.py locate examples/catalog/catalog.json example/checkout examples/greeter/src/greeter.py
-python3 -IB catalog.py impact examples/catalog/catalog.json greeter
+python3 -IB tools/catalog.py check examples/catalog/catalog.json
+python3 -IB tools/catalog.py locate examples/catalog/catalog.json example/checkout examples/greeter/src/greeter.py
+python3 -IB tools/catalog.py impact examples/catalog/catalog.json greeter
 ```
 
 1. **Check** reads the [sample index](../examples/catalog/catalog.json). It describes two domains, four systems, four repositories and ten packages.

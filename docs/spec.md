@@ -14,8 +14,8 @@
 A request says “Show Guest for visitors without a name.” Should blankness change stored data, every API response, or only a display string? The [example design](../examples/design.json) chooses display only. A simpler patch that strips every string would silently change `" Ada "`.
 
 ```sh
-python3 catalog.py impact examples/catalog/catalog.json greeter
-python3 spec.py demo --out reports/ticket
+python3 tools/catalog.py impact examples/catalog/catalog.json greeter
+python3 tools/spec.py demo --out reports/ticket
 ```
 
 The demo asks one question, checks the [worked answers](../examples/spec/greeter.json) and creates a new folder. The catalog has two direct consumers, `receipt-view` and `welcome-api`, plus two indirect ones. Trace them in the [system map](architecture.md).
@@ -29,7 +29,7 @@ The demo asks one question, checks the [worked answers](../examples/spec/greeter
 You can plan an API, UI, Go, Java or TypeScript change using the same questions. Use the [behavior example](../examples/spec/welcome-behavior.json) and [reviewed answers](../examples/spec/welcome-handoff.json). A new locale changes a greeting. An old client must still read the original response shape.
 
 ```sh
-python3 spec.py check examples/spec/welcome-handoff.json \
+python3 tools/spec.py check examples/spec/welcome-handoff.json \
   --design examples/spec/welcome-behavior.json \
   --catalog examples/catalog/catalog.json --out reports/welcome
 ```
@@ -55,9 +55,9 @@ Keep private artifacts outside public version control. Follow the [design guide]
 
 ```sh
 # Substitute your trusted paths and package ID.
-python3 spec.py init --design design.local.json --catalog catalog.local.json \
+python3 tools/spec.py init --design design.local.json --catalog catalog.local.json \
   --package greeter --out feature.local.json
-python3 spec.py grill feature.local.json --design design.local.json --catalog catalog.local.json
+python3 tools/spec.py grill feature.local.json --design design.local.json --catalog catalog.local.json
 ```
 
 Edit the answers locally. Ask one question per round, or use `--all` to see every open item. The structural check makes no model calls. A named person must verify whether answers are actually true.
@@ -68,7 +68,7 @@ Edit the answers locally. Ask one question per round, or use `--all` to see ever
 4. Set `reviewed_by` to the consenting reviewer in the approved design. Keep the actual review record in the team's trusted system. Use a fresh output directory.
 
 ```sh
-python3 spec.py check feature.local.json --design design.local.json \
+python3 tools/spec.py check feature.local.json --design design.local.json \
   --catalog catalog.local.json --out reports/change-01
 ```
 
@@ -79,14 +79,14 @@ The bounded lane stops on affected dependency cycles, over 12 packages in either
 These optional steps use the **private**, provider-backed [runbook](runbook.md). Each is a separate human decision. For ordinary development the preceding step is enough. The local packet is never automatically sent to a model. The normal scoped issue, design brief, public examples and source remain subject to provider review.
 
 ```sh
-python3 agent.py plan design.local.json --policy pilot.local.json \
+python3 tools/agent.py plan design.local.json --policy pilot.local.json \
   --spec feature.local.json --catalog catalog.local.json
 ```
 
 After reviewing the plan, permissions and budget, authorize the builder attempts and two separate model critiques.
 
 ```sh
-python3 agent.py run design.local.json --policy pilot.local.json \
+python3 tools/agent.py run design.local.json --policy pilot.local.json \
   --spec feature.local.json --catalog catalog.local.json \
   --approve 'PLAN_SHA256' --out runs/shared-01
 ```

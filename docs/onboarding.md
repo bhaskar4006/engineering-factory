@@ -45,7 +45,7 @@ The optional design check also records which of the four public examples passed 
 
 ## 4. Hand off
 
-Run `python3 release.py examples/release.json`. Identify what can proceed independently and what needs a predecessor. The reviewer now explains the change without the author.
+Run `python3 tools/release.py examples/release.json`. Identify what can proceed independently and what needs a predecessor. The reviewer now explains the change without the author.
 
 - What does the user see before and after? Which input would reverse your decision?
 - What did the tests skip? Who can validate those paths in staging?

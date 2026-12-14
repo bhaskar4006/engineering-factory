@@ -3,7 +3,7 @@
 **Use this optional screen when a person needs a routing decision.** A human supplies the assessment and decides what happens next. Run it once from the trusted factory checkout. There is no hook, background process, model call, remote lookup or automatic approval. The screen never publishes, merges, edits repository rules or reviews the factory itself.
 
 ```sh
-python3 review.py demo
+python3 tools/review.py demo
 ```
 
 The simulation compares three greeter patches. A bounded fallback qualifies for a human decision, adding a dependency requires an independent peer, and trimming a valid name breaks the contract. The demo writes nothing and cannot support a real decision.
@@ -44,9 +44,9 @@ Save the printed **Run SHA-256** directly from the trusted runner. The baseline 
 In a real project, **an independent maintainer** reviews the design, call sites, data, input bounds, tests, policy and rollback first. They control the scope file outside the author's writable worktree. Only they should opt in with `--pure-local`, and only where existing team rules allow a human author decision. Omitting the flag defaults to a peer. For the rehearsal, play that role with the sample configuration.
 
 ```sh
-python3 review.py policy --pilot pilot.json --design examples/design.json \
+python3 tools/review.py policy --pilot pilot.json --design examples/design.json \
   --pure-local --out "$trial/scope.local.json"
-python3 review.py template "$trial/evidence" --policy "$trial/scope.local.json" \
+python3 tools/review.py template "$trial/evidence" --policy "$trial/scope.local.json" \
   --design examples/design.json --baseline . --candidate "$trial/candidate" \
   --out "$trial/assessment.local.json"
 ```
@@ -69,7 +69,7 @@ Open `$trial/assessment.local.json` in a local editor. Change only `answers`. Fo
 Use one specific sentence per text field. A placeholder, duplicate rationale, missing bound or unsupported claim needs a peer. The screen recognizes only two explicit bounds, each `O(1)` or `O(n)`, for time and space. It cannot establish that a written argument is true.
 
 ```sh
-python3 review.py check "$trial/evidence" --policy "$trial/scope.local.json" \
+python3 tools/review.py check "$trial/evidence" --policy "$trial/scope.local.json" \
   --design examples/design.json --baseline . --candidate "$trial/candidate" \
   --assessment "$trial/assessment.local.json" \
   --trust-policy 'SCOPE_SHA256' --trust-run 'RUN_SHA256'
@@ -114,6 +114,6 @@ Use the questions that fit the design. Cite evidence or explain why a dimension 
 | Maintenance and recovery | Check the smallest reversible alternative, named owner, rollout order, staging journey, stop condition and rollback rehearsal. |
 | Local and CI evidence | Review the actual regression and acceptance results, coverage gaps and required integration checks on the exact head. Confirm that the diff under review matches the tested change. |
 
-The tool costs no model tokens. Docker verification still consumes local resources. Inspect the [offline tests](../test_review.py) with `python3 -m unittest test_review`.
+The tool costs no model tokens. Docker verification still consumes local resources. Inspect the [offline tests](../tests/test_review.py) with `python3 -m unittest tests.test_review`.
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

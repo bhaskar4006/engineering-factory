@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-vlTiCeNAXjLmh8K3LfoHWKTJk0N0ibOCePz+HuTPaA0='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-YrhdnA60kLQ58uxtEVN9qrL1t4NUEz90W/BVcX+CwvA='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>When should you stop experimenting? · Engineering Factory</title>
 <style>
 *{box-sizing:border-box}
@@ -228,7 +228,7 @@ function showPlan(n){
   if(!enabled)continue;
   const flag=document.createElement('span');
   flag.textContent='--budget '+n;
-  command.append('python3 iterate.py '+action+' ',flag);
+  command.append('python3 tools/iterate.py '+action+' ',flag);
  }
  if(!enabled){
   element('floorExplanation').textContent='One trial is too few to explore and refine.';

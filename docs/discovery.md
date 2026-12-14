@@ -1,6 +1,6 @@
 # Draft a catalog from local Git commits
 
-Use `discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. **A developer must review the draft before using it for change impact.** Matching package names can miss a real dependency or suggest one that resolves to a different package.
+Use `tools/discover.py` when you have trusted checkouts and want a starting map of package roots and direct dependencies. **A developer must review the draft before using it for change impact.** Matching package names can miss a real dependency or suggest one that resolves to a different package.
 
 The scanner reads npm, Python project and Go module declarations. It counts Maven, Gradle (including Kotlin), CDK and SAM settings files as gaps. For Java or AWS, [select a handler, test or configuration](portable.md) and confirm dependencies with the service owner. You can also [describe packages by hand](catalog.md).
 
@@ -10,7 +10,7 @@ From the trusted factory checkout, use Python 3.11+ and a local Git that support
 
 ```bash
 git --no-lazy-fetch --version
-python3 -B -m unittest test_discover
+python3 -B -m unittest tests.test_discover
 ```
 
 Supply the actual checkout roots and trusted repository names. Each input needs a full 40-digit commit ID that already exists locally. The following shell example first resolves two local HEADs. For a specific release, substitute the approved SHA for each command substitution.
@@ -22,11 +22,11 @@ APP_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$APP" rev-parse --verify 
 LIB_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$LIB" rev-parse --verify 'HEAD^{commit}')
 DRAFT="$HOME/storefront-catalog-draft"
 
-python3 -B discover.py \
+python3 -B tools/discover.py \
   --repo example/storefront "$APP" "$APP_SHA" \
   --repo example/shared-library "$LIB" "$LIB_SHA" \
   --out "$DRAFT" &&
-  python3 -B catalog.py check "$DRAFT/catalog.json"
+  python3 -B tools/catalog.py check "$DRAFT/catalog.json"
 ```
 
 Pass one `--repo` per checkout. For a monorepo use a single input. The output must be a new directory under an existing private parent outside the input checkouts and Git metadata. The CLI creates the directory with mode 0700 and files with mode 0600. Keep the outputs in approved storage. They include repository identities, revisions, package names, paths and dependency candidates.
@@ -42,7 +42,7 @@ Exit 0 means a draft was written. Exit 1 means no supported named package was fo
 2. Replace the provisional domain and system. Inspect the listed CODEOWNERS files at the same revision and confirm current owners. The CLI detects file presence only. Add package `contract` and `test` paths where applicable.
 3. For each `candidate_edges` entry, compare the declared name with workspace membership, actual resolution, lockfiles and the release version. Check the separate `review_only` matches for optional features or development tools in the release. Delete false positives and add missing links as appropriate. Verify the direction from consumer to dependency.
 4. Review combined roots and cycles. The schema allows one package per repository root. Agree on ownership when several ecosystems share a directory. Resolve ambiguous names explicitly.
-5. Rerun `catalog.py check`, then test a file with known downstream consumers. For example, after replacing the sample path with a real one, run `python3 -B catalog.py locate "$DRAFT/catalog.json" example/shared-library src/index.ts`. Investigate discrepancies before relying on the result. Keep private catalog files out of public issues, forks and logs.
+5. Rerun `tools/catalog.py check`, then test a file with known downstream consumers. For example, after replacing the sample path with a real one, run `python3 -B tools/catalog.py locate "$DRAFT/catalog.json" example/shared-library src/index.ts`. Investigate discrepancies before relying on the result. Keep private catalog files out of public issues, forks and logs.
 
 ## What might the dependency graph miss?
 
@@ -52,7 +52,7 @@ The scanner checks Python `optional-dependencies` and npm `devDependencies`, `pe
 
 Only the review file changes. No candidate from these sections enters `depends_on` or changes the map, release order or review rules. A missing match is inconclusive. See [the package comparison](../benchmarks/package-maps.md) for two real examples.
 
-For a large draft, use the `package` ID from `catalog.py locate` on **the same draft**. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
+For a large draft, use the `package` ID from `tools/catalog.py locate` on **the same draft**. This optional query lists the consumers that may have extra tests to run. It also reports any packages that exceeded the review limit.
 
 ```sh
 PACKAGE=pkg-example-service-0000000000  # Replace with the ID from your draft

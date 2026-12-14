@@ -7,7 +7,7 @@ import csv
 from statistics import median
 import sys
 
-import iterate as it
+from tools import iterate as it
 
 
 def compare(train_seed, eval_seed, used):

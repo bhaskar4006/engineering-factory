@@ -4,7 +4,7 @@
 
 **Already in your project?** [Ask your agent to install and verify the coordinator](../INSTALL.md). If your change crosses repositories, [give it a map of the system](meta-repo.md).
 
-[Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Return to the repository](../README.md)
+[Walk through the workflow](tools.md) · [Try an experiment](iterations.md) · [Find a command](../tools/README.md) · [Run tests](../tests/README.md) · [Repository](../README.md)
 
 ## Follow one change
 

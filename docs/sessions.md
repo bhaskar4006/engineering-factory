@@ -57,10 +57,10 @@ Use the [scoped worktree workflow](worktrees.md) for this case. Decide the file 
 Try the [two-task example](../examples/multitask.json) in a trusted Factory clone with a local `main` branch.
 
 ```sh
-python3 -IB worktrees.py plan examples/multitask.json --repo .
+python3 -IB tools/worktrees.py plan examples/multitask.json --repo .
 ```
 
-Read the two task descriptions and the proposed folders. One task owns the edit. The other investigates read-only. Both can read the same requirements. If the plan is correct, use the printed `approval` value with `worktrees.py create` as shown in the [creation steps](worktrees.md#2-create-the-local-branches-and-files). Open each printed path in its own assistant session and include the task's file limits in the goal. These are coordination agreements. Check each diff before combining the work.
+Read the two task descriptions and the proposed folders. One task owns the edit. The other investigates read-only. Both can read the same requirements. If the plan is correct, use the printed `approval` value with `tools/worktrees.py create` as shown in the [creation steps](worktrees.md#2-create-the-local-branches-and-files). Open each printed path in its own assistant session and include the task's file limits in the goal. These are coordination agreements. Check each diff before combining the work.
 
 If the tasks depend on the same unresolved decision, agree on it first. When someone works in another clone, [compare their plan](worktrees.md#compare-plans-across-clones) and check the remote branch again before merging.
 

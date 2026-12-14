@@ -153,12 +153,12 @@ BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$PROJECT" rev-parse --ve
 3. After testing and committing in the project, open the [commit comparison](change.md) if a reviewer needs the context. Reuse the saved base to include the full branch.
 
    ```sh
-   python3 -B change.py --repo "$PROJECT" --base "$BASE_SHA" --details
+   python3 -B tools/change.py --repo "$PROJECT" --base "$BASE_SHA" --details
    ```
 
    Check both printed revisions. Only committed changes appear. Comparing just the latest commit can hide an earlier change to the service. A [human handoff](spec.md#a-human-handoff-in-any-language) can describe an API route or any language’s symbol. The automated writer covers a constrained Python change.
 
 4. Give the reviewer the before-and-after example, the invariant, the test results, the remaining uncertainty and the rollback owner. Follow your repository's review requirements. The [optional routing exercise](review.md) never approves or merges a change.
-5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
+5. After merge, [follow the release revision](pipeline.md) into the named environment. Check the customer journey and the service signal that would make you stop. A green build alone cannot answer either question. Run `python3 tools/canary.py demo` to see a [successful deployment with a slow customer journey](canary.md).
 
 </details>

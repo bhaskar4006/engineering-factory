@@ -11,7 +11,7 @@ A developer who wants to work interactively can use the repository's [Claude Cod
 ```sh
 command -v claude
 claude --version
-python3 -m unittest -v test_claude_cli
+python3 -m unittest -v tests.test_claude_cli
 ```
 
 ## 2. Select the provider per role
@@ -37,7 +37,7 @@ The following **live** build can incur API charges. Replace the placeholder with
 
 ```sh
 python3 factory.py --policy pilot.local.json build 17 --approve 'PLAN_SHA256' --out runs/issue-17-claude-01
-python3 cost.py runs/issue-17-claude-01
+python3 tools/cost.py runs/issue-17-claude-01
 ```
 
 Review `change.diff`, `evidence.json` and independent CI. A live build produces local evidence. Drafting a PR is a separate operation.

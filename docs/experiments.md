@@ -7,9 +7,9 @@ For a larger search, [set an exploration budget](iterations.md). That runner exp
 ## Run an experiment in two minutes
 
 ```bash
-python3 research.py demo
-python3 research.py plan refine examples/research/next.json
-python3 -m unittest test_research
+python3 tools/research.py demo
+python3 tools/research.py plan refine examples/research/next.json
+python3 -m unittest tests.test_research
 ```
 
 The first command scores five scheduling functions against fourteen synthetic builds, locks the best qualifying function, then evaluates only that function on twelve later examples. The bundled case selects `refine`. It shows a **23.6% median modeled reduction** on the held-out examples. The `snake` proposal fails because one training build gets 11.8% slower and its typical improvement misses the goal. These figures describe generated fixtures. They do not predict results in your CI system.
@@ -24,7 +24,7 @@ The second command previews which worker gets each check in a future build. For 
 4. Run the command below once on those windows. Keep the inputs, Git revision, result and decision together in approved private storage.
 
 ```bash
-python3 research.py tune reports/train.json reports/holdout.json --target 15
+python3 tools/research.py tune reports/train.json reports/holdout.json --target 15
 ```
 
 Use [train.json](../examples/research/train.json) and [holdout.json](../examples/research/holdout.json) as templates. Each file is a JSON array. One build looks like this.
@@ -63,7 +63,7 @@ The model omits setup, cache warming, machine contention, queue delay, early can
 The five built-ins and demo use the Python standard library alone. An engineer can supply a function with the interface `assign(estimate_ms, workers) -> list[int]`. For an additional local proposal, prepare the pinned Docker image described in the [runbook](runbook.md) and use a trusted local Docker installation.
 
 ```bash
-python3 research.py tune examples/research/train.json examples/research/holdout.json \
+python3 tools/research.py tune examples/research/train.json examples/research/holdout.json \
   --candidate examples/research/proposal.txt
 ```
 

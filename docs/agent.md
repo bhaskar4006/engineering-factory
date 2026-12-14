@@ -11,9 +11,9 @@ Use this agent on a **small, deterministic Python function** where several concr
 **One attempt means no retry.** Two attempts allow one retry. Three allow two. Give a new attempt feedback on the visible examples and keep the last improvement. Stop on repeated code, an exhausted budget or a failed final check. The [40-schedule experiment](iterations.md) is a separate research tool.
 
 ```sh
-python3 agent.py demo
+python3 tools/agent.py demo
 # With the pinned image already pulled
-python3 agent.py demo --docker
+python3 tools/agent.py demo --docker
 ```
 
 Three fixed proposals exercise the selection algorithm without making a model request. The first fixes an empty name. The second also fixes whitespace but breaks a padded name. It loses a required case, so it is discarded even though its total score ties the first. The final proposal preserves all four cases. Only then is the stronger independent test run on the proposed revision. Inspect the three diffs, `trials.jsonl`, the approved design, `change.diff` and `evidence.json` under the printed folder. Demo reviews are simulated.
@@ -29,11 +29,11 @@ Start with the private sandbox setup and reviewed issue from the [live runbook](
 5. Inspect the issue, scoped source, model choices and all data in the plan. The same provider terms and Docker constraints as the normal build apply. All examples and the goal, choice, non-goals and entrypoint can be sent to the provider. Owners, rollback and staging fields stay in local design evidence unless also in the issue.
 
 ```sh
-python3 agent.py plan design.local.json --policy pilot.local.json
+python3 tools/agent.py plan design.local.json --policy pilot.local.json
 # Only after review, using the displayed fingerprint
-python3 agent.py run design.local.json --policy pilot.local.json \
+python3 tools/agent.py run design.local.json --policy pilot.local.json \
   --approve 'DESIGN_PLAN_SHA256' --out runs/candidate-1
-python3 cost.py runs/candidate-1
+python3 tools/cost.py runs/candidate-1
 # Inspect all diffs, trial decisions, test and review evidence first
 python3 factory.py --policy pilot.local.json draft runs/candidate-1 \
   --design design.local.json --approve 'EVIDENCE_SHA256'
@@ -49,7 +49,7 @@ For a change to a shared contract, the [optional specification](spec.md) binds t
 - When all visible examples pass, perform the complete acceptance and regression checks and both reviews. A rejection stops the attempt. No holdout responses are supplied for adaptive tuning. The candidate runs beside the checker, so use external black-box testing for stronger assurance.
 - The agent stores its approved design and trial fingerprint with the result. Revalidate the original design and ledger when drafting. A human checks all changes and the complete user journey in staging. The CLI never grants merge permission.
 
-Use [parallel.py](parallel.md) for batches of independent one-attempt builds. The iterative agent runs separately. Budget and coordinate its task, shared files and reviewer explicitly. Do not start both on the same issue.
+Use [tools/parallel.py](parallel.md) for batches of independent one-attempt builds. The iterative agent runs separately. Budget and coordinate its task, shared files and reviewer explicitly. Do not start both on the same issue.
 
 ## Why this shape
 

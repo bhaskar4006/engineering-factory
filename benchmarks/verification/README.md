@@ -48,7 +48,7 @@ These earlier timings include worker startup and test execution. They exclude th
 
 ## What to check before using two workers
 
-- The [worker](../../suite_worker.py) discovers the whole suite independently in each process. Both must see the same ordered module and case list. The parent reconstructs the assignment. Every expected ID must start and report success once on its assigned worker. A missing case, duplicate, skip, expected failure, malformed group, or divergent discovery fails verification.
+- The [worker](../../tests/suite_worker.py) discovers the whole suite independently in each process. Both must see the same ordered module and case list. The parent reconstructs the assignment. Every expected ID must start and report success once on its assigned worker. A missing case, duplicate, skip, expected failure, malformed group, or divergent discovery fails verification.
 - One worker owns a whole module, including its fixtures. New modules use a 250 ms default. Assigning T cases in M modules takes O(T + M log M) time and O(T + M) memory in the normal dictionary model. Test execution and module imports have their own costs.
 - Temporary homes and temporary directories are separate. The workers share the checkout, host, ports and available cores. Use serial execution for order-sensitive cases, import side effects, tests writing shared files, custom suites, exclusive resources or small machines. Run `python3 -m unittest discover -v` to investigate a failure.
 - Both processes import all test modules. Run only code you trust. The flag targets the factory’s own checks. It cannot automatically certify another project’s tests as safe to parallelize.

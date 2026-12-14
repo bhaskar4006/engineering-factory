@@ -6,12 +6,14 @@ Run these checks on a trusted copy before the first exercise, after updates and 
 
 ```sh
 python3 verify.py
-python3 -m unittest -v test_pipeline test_tracker_github
+python3 -m unittest -v tests.test_pipeline tests.test_tracker_github
 ```
 
 The first command prints a result for each group. **SKIPPED** means that optional dependency has not been verified. A failed requested check returns a nonzero exit. For a full test name and traceback, run `python3 -m unittest discover -v`.
 
 For a quick edit, rerun the affected test module first. For a complete check on a trusted checkout with two spare cores, try `python3 verify.py --jobs 2`. The workers must discover identical test lists, run whole modules and account for each successful test once. They share the checkout. Keep the serial default for tests that compete for the same resources. Optional Claude Code and Docker checks still run one at a time.
+
+For individual modules, see the [test guide](../tests/README.md). The [tool directory](../tools/README.md) pairs commands with their guides.
 
 ## Check the components you actually use
 
@@ -22,14 +24,14 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 | `python3 verify.py --claude --docker --json` | Both dependencies | Prints the combined result, including timings. Keep any saved diagnostics private. |
 | `python3 -m benchmarks.worksheet_ui` | Optional Playwright for Python and Chromium | Compares all 39 budgets to the planner, completes the sample and checks the failed retry on narrow and wide screens. |
 | `python3 -m benchmarks.replay_exploration` | No additional packages | Rebuilds the scheduling comparison from local measurements and checks both recorded commitments. |
-| `python3 worktrees.py plan examples/worktrees.json --repo .` | A Git clone with local main | Resolves real paths and a base revision. Preview the [Herdr layout](herdr.md) separately before opening it. |
+| `python3 tools/worktrees.py plan examples/worktrees.json --repo .` | A Git clone with local main | Resolves real paths and a base revision. Preview the [Herdr layout](herdr.md) separately before opening it. |
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
 ## Project launch and contract checks
 
 ```sh
-python3 -m unittest -v test_session test_contract test_worktrees test_start
+python3 -m unittest -v tests.test_session tests.test_contract tests.test_worktrees tests.test_start
 python3 -IB contract.py demo
 python3 -IB examples/contracts/replay.py
 ```
@@ -48,7 +50,7 @@ Open [the offline page](../examples/iterations/sensitivity.html) locally. On Git
 
 ## Goal sessions
 
-From a trusted checkout, run `python3 -m unittest -v test_goal_install test_practice test_goal_page test_claude_skills test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.
+From a trusted checkout, run `python3 -m unittest -v tests.test_goal_install tests.test_practice tests.test_goal_page tests.test_claude_skills tests.test_codex_skills`. Try [two separate projects](parallel-work.md) to check real behavior in your setup. The installer and the offline composer start no agents themselves.
 
 | Check | What ran | What remains |
 |---|---|---|
@@ -61,7 +63,7 @@ For a first rollout, check the reported worker count and the final diff. A clien
 
 ## Portable skills
 
-From the Factory root, run `python3 -m unittest -v test_portable test_project_build test_research_explore`. The checks use temporary projects. They cover setup conflicts, a repeated install, link and path restrictions, interrupted writes, the three clients' instruction formats and the Kiro guide's explicit permissions. The optional local `--scope` check reads the selected files separately. It cannot control a model’s future reads.
+From the Factory root, run `python3 -m unittest -v tests.test_portable tests.test_project_build tests.test_research_explore`. The checks use temporary projects. They cover setup conflicts, a repeated install, link and path restrictions, interrupted writes, the three clients' instruction formats and the Kiro guide's explicit permissions. The optional local `--scope` check reads the selected files separately. It cannot control a model’s future reads.
 
 | Check | What ran | What remains |
 |---|---|---|
@@ -86,7 +88,7 @@ These results describe the tested examples. Repeat the relevant checks on your o
 | Codex CLI 0.172.0-alpha.2 | A clean, network-restricted session discovered all seven standalone repository skills. A second [local simulation](codex.md#verify-discovery-and-limits) found only the requested instruction body in each of seven fresh sessions. A plain question loaded none of them. | Your CLI version, account, runtime permissions and model compliance. No live model turn was requested. |
 | Shared packages | A nested catalog, [two real manifest samples](../benchmarks/package-maps.md), new downstream callers, changed examples, stale revisions and unrelated changes. Discovery was tested on 300 manifests and the map on 2,000 packages. | Actual dependency coverage, owners, deployed versions and consumer tests. |
 | Review context | [Seventy contexts](../benchmarks/routing.md) in three views, with independent human-declaration controls. | The exercise illustrates how a false claim of harmlessness can miss consequential use. |
-| Shared change | [Human-only inputs](../test_handoff.py) covering an API, UI and Go, TypeScript and Python labels. Mixed documents stop before the writer, Docker or publication. | These labels have no compiler integration. Verify behavior in the target project. |
+| Shared change | [Human-only inputs](../tests/test_handoff.py) covering an API, UI and Go, TypeScript and Python labels. Mixed documents stop before the writer, Docker or publication. | These labels have no compiler integration. Verify behavior in the target project. |
 | Existing tests | [Go 1.25.14 and a TypeScript client](../examples/welcome/README.md) with Node 24.22.3. The [JUnit comparison](junit.md) caught the 2/3 pass swap and recognized the 3/3 repair in real Node, pytest and JUnit Jupiter reports. | Confirm runner status, test inventory and assertions. A missing test in both reports is invisible. |
 | Human review | The pinned greeter passed two of four visible examples before the change and all four after it. The manual policy exercise reached `AUTHOR_ELIGIBLE`. Tests include invalid and stale evidence, changed types and missing approvals. | Trust in the operator and CI, real policy, behavioral correctness, human authorization and rollback. |
 | Build to draft | Two concurrent factory builds plus a design-gated build used the real CLI and Docker with local simulated provider and GitHub responses. The checks covered usage recording, both reviews, the draft request and the resulting tracking command. | Live access, model decisions, branch permissions, Actions triggered on push and human approval. |
@@ -102,7 +104,7 @@ No live paid model, remote issue creation, PR publication, merge or deployment w
 
 ### Check the reviewers
 
-Run `python3 -m unittest -v test_factory test_claude_cli test_release test_tracker_github`. The offline examples include a response that gives two different approval values, a refusal alongside a positive review, a builder that names the wrong file and an ambiguous deployment status. Each is rejected. The normal review can include a separate reasoning item.
+Run `python3 -m unittest -v tests.test_factory tests.test_claude_cli tests.test_release tests.test_tracker_github`. The offline examples include a response that gives two different approval values, a refusal alongside a positive review, a builder that names the wrong file and an ambiguous deployment status. Each is rejected. The normal review can include a separate reasoning item.
 
 A separate rehearsal used the native Claude Code CLI with simulated replies. An empty patch, a regression and an operational veto each stopped new tasks. Work already underway could finish. A repeated proposal ended the iterative run. All four cost reports identified incomplete coverage.
 

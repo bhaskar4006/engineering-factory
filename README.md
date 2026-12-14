@@ -61,4 +61,17 @@ $factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying
 
 **Next project?** [Launch a new worktree](docs/sessions.md) or [add the coordinator to an existing folder](docs/day-one.md). To try all eight skills, open the [full Factory checkout](docs/tutorial.md#4-choose-a-specialist-only-when-it-helps). [Find every skill and agent](docs/tutorial.md#open-the-instructions).
 
+## Where to find things
+
+Start with the [first lesson](docs/tutorial.md). For an existing project, use the [installer](INSTALL.md). These are the main commands you can run from the repository root.
+
+| Your goal | Start with |
+|---|---|
+| Learn in a disposable project | [practice.py](practice.py) or the [offline tour](start.py) |
+| Add skills or start a project session | [skills.py](skills.py) · [session.py](session.py) |
+| Try the supervised build or verify a critical rule | [factory.py](factory.py) · [contract.py](contract.py) |
+| Check your installation | [verify.py](verify.py) · [Test guide](tests/README.md) |
+
+Find specialist commands in [tools/](tools/README.md), setup and walkthroughs in [docs/](docs/README.md), sample projects in [examples/](examples/README.md) and measurements in [benchmarks/](benchmarks/README.md).
+
 [Documentation index](docs/README.md) · [The math](docs/math.md) · [Verify your installation](docs/validation.md) · [References](docs/appendix.md) · [MIT](LICENSE)

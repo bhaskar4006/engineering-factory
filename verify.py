@@ -36,7 +36,7 @@ def worker(index):
     with TemporaryDirectory() as home:
         env = clean_env(home)
         env["TMPDIR"] = home
-        output = run([sys.executable, "-I", "-B", str(ROOT / "suite_worker.py"), str(index)], env, 240)
+        output = run([sys.executable, "-I", "-B", str(ROOT / "tests" / "suite_worker.py"), str(index)], env, 240)
         # The normal unittest diagnostics precede a final machine-readable line on success.
         return json.loads(output.rstrip().rpartition("\n")[2])
 
@@ -45,12 +45,13 @@ def tests(jobs=1):
     if not shutil.which("git"):
         raise ValueError("Install Git to test the disposable worktree fixtures")
     if jobs == 2:
-        from suite_worker import confirm
+        from tests.suite_worker import confirm
         with ThreadPoolExecutor(max_workers=2) as pool:
             reports = list(pool.map(worker, (0, 1)))
         return f"{confirm(reports)} tests on two workers, all discovered test IDs accounted for"
     with TemporaryDirectory() as home:
-        output = run([sys.executable, "-I", "-B", "-m", "unittest", "discover", "-s", str(ROOT), "-q"],
+        output = run([sys.executable, "-I", "-B", "-m", "unittest", "discover",
+                      "-s", str(ROOT / "tests"), "-t", str(ROOT), "-q"],
                      clean_env(home), 240)
     count = re.search(r"^Ran ([1-9][0-9]*) tests? in ", output, re.M)
     if not count or not output.strip().endswith("OK"):

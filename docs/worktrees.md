@@ -12,7 +12,7 @@ Run from the harness root. This example targets the harness itself on local bran
 
 ```sh
 mkdir -p reports
-python3 worktrees.py plan examples/worktrees.json --repo . > reports/worktrees.json
+python3 tools/worktrees.py plan examples/worktrees.json --repo . > reports/worktrees.json
 cat reports/worktrees.json
 ```
 
@@ -30,8 +30,8 @@ Review the purpose, file scopes, destination paths and `base_sha`. Check that th
 Replace the placeholder with the reviewed `approval` from the plan. The fingerprint covers the absolute checkout, base branch, pinned commit, ordered tasks, purpose, paths and branch names. It records what you inspected. It cannot establish who approved the work.
 
 ```sh
-python3 worktrees.py create examples/worktrees.json --repo . --approve 'REVIEWED_SHA256'
-python3 worktrees.py status examples/worktrees.json --repo . > reports/worktrees.json
+python3 tools/worktrees.py create examples/worktrees.json --repo . --approve 'REVIEWED_SHA256'
+python3 tools/worktrees.py status examples/worktrees.json --repo . > reports/worktrees.json
 cat reports/worktrees.json
 ```
 
@@ -44,8 +44,8 @@ Each branch starts at the same immutable commit. The command creates new branche
 For managed tabs, follow the [Herdr guide](herdr.md). Preview first. Opening tabs requires its own reviewed digest and all worktrees must be ready.
 
 ```sh
-python3 herdr.py preview reports/worktrees.json
-python3 herdr.py open reports/worktrees.json --approve 'REVIEWED_TAB_SHA256'
+python3 tools/herdr.py preview reports/worktrees.json
+python3 tools/herdr.py open reports/worktrees.json --approve 'REVIEWED_TAB_SHA256'
 ```
 
 You can also open the two absolute `path` values in separate terminals. Confirm `git status --short --branch` in each. Tell the developer or interactive assistant the task purpose, declared files, counterexample and stop condition. Keep service ports, test databases and temporary outputs separate across tabs. Before review, compare each branch with the plan's starting commit, inspect out-of-scope edits and verify the combined behavior after integration.
@@ -73,10 +73,10 @@ To investigate a conflict, run `git worktree list --porcelain`. From a task work
 Use this only when several people are preparing changes in the **same repository** and might share an input or output. Agree on the repository and base revisions first. Compare the short input manifests people already use for planning. Keep them in approved private storage. A generated status report contains machine-specific paths and is the wrong input.
 
 ```sh
-python3 worktrees.py compare examples/worktrees.json examples/worktrees-peer.json
+python3 tools/worktrees.py compare examples/worktrees.json examples/worktrees-peer.json
 ```
 
-This example exits **1** on purpose. Of four tasks, `1/csv-export` plans to write `dashboard.py` while `2/queue-research` reads it. The numbers identify the manifests in command order. Agree which revision the research measures. Run it against the original revision first if a baseline matters. The other two tasks can continue to read `cost.py` together.
+This example exits **1** on purpose. Of four tasks, `1/csv-export` plans to write `tools/dashboard.py` while `2/queue-research` reads it. The numbers identify the manifests in command order. Agree which revision the research measures. Run it against the original revision first if a baseline matters. The other two tasks can continue to read `tools/cost.py` together.
 
 | Exit | Interpretation |
 |---|---|

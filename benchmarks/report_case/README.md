@@ -12,8 +12,8 @@ From the factory root, run the two new cases. This works with a ZIP and needs no
 
 ```sh
 python3 -B -m unittest -v \
-  test_junit.Reports.test_reused_destination_cannot_prove_preservation \
-  test_junit.Reports.test_independent_files_can_contain_identical_passes
+  tests.test_junit.Reports.test_reused_destination_cannot_prove_preservation \
+  tests.test_junit.Reports.test_independent_files_can_contain_identical_passes
 ```
 
 ## Reproduce the review in a full Git clone
@@ -21,7 +21,7 @@ python3 -B -m unittest -v \
 Use a trusted copy with both revisions present. The [preparation script](prepare.py) reads local Git objects into a **new directory**. It executes no historical code. The `src/` layout is a temporary copy for this exercise. Inspect the complete commit and the fixture changes before running the checker.
 
 ```sh
-python3 -B change.py --repo . --details \
+python3 -B tools/change.py --repo . --details \
   --base b6798d6320baedfbbec2ef5598c3b8f58b847d58 \
   --head f114a5440e9e734c6c0dce013f4e33592f079b9d
 trial=reports/report-case-01
@@ -48,7 +48,7 @@ python3 factory.py --policy "$trial/policy.json" check \
 cat "$trial/second/evidence.json"
 ```
 
-Expect exit codes **0, 1, 0, 0** inside the evidence. The original implementation passes regression and fails acceptance for the intended reason. The candidate passes both. Run all 22 cases with `python3 -B -m unittest -v test_junit` on the repaired checkout. Review the complete project separately. This exercise tests a selected module and cannot publish anything.
+Expect exit codes **0, 1, 0, 0** inside the evidence. The original implementation passes regression and fails acceptance for the intended reason. The candidate passes both. Run all 22 cases with `python3 -B -m unittest -v tests.test_junit` on the repaired checkout. Review the complete project separately. This exercise tests a selected module and cannot publish anything.
 
 ## What the alternatives taught us
 

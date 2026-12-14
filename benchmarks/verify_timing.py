@@ -13,7 +13,7 @@ DATA = Path(__file__).resolve().parent / "verification"
 if __name__ == "__main__":
     sys.path.insert(0, str(DATA.parents[1]))
 
-import research
+from tools import research
 
 
 def require(value):

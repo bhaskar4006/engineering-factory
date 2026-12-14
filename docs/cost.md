@@ -1,17 +1,17 @@
 # Reconcile model usage after a run
 
-Run `cost.py` locally after one build or a [parallel batch](parallel.md). The command reads local files and makes no network requests. It needs Python 3.11+ and no API key. Keep logs private. They contain model identifiers, response status and token counts. A build failure may still incur charges.
+Run `tools/cost.py` locally after one build or a [parallel batch](parallel.md). The command reads local files and makes no network requests. It needs Python 3.11+ and no API key. Keep logs private. They contain model identifiers, response status and token counts. A build failure may still incur charges.
 
 ## Read the report
 
 Use the paths printed by the build, batch or [research trial](experiments.md). The following are example paths.
 
 ```sh
-python3 cost.py runs/batch-01
-python3 cost.py runs/batch-01 --prices prices.local.json
-python3 cost.py runs/batch-01/task-one/usage.jsonl --prices prices.local.json --json
-python3 cost.py reports/research-ID.usage.jsonl --prices prices.local.json
-python3 -m unittest -v test_cost
+python3 tools/cost.py runs/batch-01
+python3 tools/cost.py runs/batch-01 --prices prices.local.json
+python3 tools/cost.py runs/batch-01/task-one/usage.jsonl --prices prices.local.json --json
+python3 tools/cost.py reports/research-ID.usage.jsonl --prices prices.local.json
+python3 -m unittest -v tests.test_cost
 ```
 
 For a single build, its directory and its `usage.jsonl` are equivalent. A batch uses `summary.json` and each task's `usage.jsonl`. Select **one batch** at a time. The command scans one level of task folders. For generated research proposals, pass the individual `*.usage.jsonl` file. It looks for the matching `*.json` report.

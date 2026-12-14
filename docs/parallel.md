@@ -9,8 +9,8 @@ Start with one successful [private pilot](runbook.md) before running a live batc
 Run from the harness root. Choose a fresh output directory on every attempt.
 
 ```sh
-python3 parallel.py demo --out runs/batch-demo
-python3 -m unittest -v test_parallel
+python3 tools/parallel.py demo --out runs/batch-demo
+python3 -m unittest -v tests.test_parallel
 ```
 
 The demo launches two isolated copies of `factory.py demo`. Both exercise the same trusted greeting fixture, including blank and padded names. Generation and review are simulated. The tests and evidence files are real. The demo passes no parent environment variables to the child processes, needs no Docker or API credentials and cannot publish. A passed test never clears a program dependency or marks work done.
@@ -41,10 +41,10 @@ Write the manifest with the following shape. Policies must use relative JSON pat
 }
 ```
 
-First run `python3 parallel.py batch.local.json`. This local preview validates configuration, capacity and conflicts. It reads no remote issues and spends no money. The reported request ceiling describes the proposed live run. Review the scope, holdout and inputs of each individual plan, then replace each `null` with its reviewed 64-character SHA-256 in quotes. The live child rechecks the fingerprint, labels, dependency completion, base and policy before making a model call. A digest identifies reviewed data. It does not authenticate a reviewer.
+First run `python3 tools/parallel.py batch.local.json`. This local preview validates configuration, capacity and conflicts. It reads no remote issues and spends no money. The reported request ceiling describes the proposed live run. Review the scope, holdout and inputs of each individual plan, then replace each `null` with its reviewed 64-character SHA-256 in quotes. The live child rechecks the fingerprint, labels, dependency completion, base and policy before making a model call. A digest identifies reviewed data. It does not authenticate a reviewer.
 
 ```sh
-python3 parallel.py batch.local.json --run --out runs/batch-01
+python3 tools/parallel.py batch.local.json --run --out runs/batch-01
 ```
 
 Each worker only invokes `factory.py build`. A passed candidate still needs diff and evidence inspection, independent human review, CI and release judgment. Drafting is a separate deliberate operation in the [runbook](runbook.md). Re-plan outstanding work after another change moves the base.

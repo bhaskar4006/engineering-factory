@@ -7,8 +7,8 @@ Begin with a user journey you can demonstrate in staging. Write its smallest ind
 From the repository root, Python 3.11 or newer is enough for the preview.
 
 ```sh
-python3 release.py examples/release.json
-python3 release.py examples/release.json --limit 1 --json
+python3 tools/release.py examples/release.json
+python3 tools/release.py examples/release.json --limit 1 --json
 ```
 
 The [example](../examples/release.json) has two waves.
@@ -27,13 +27,13 @@ Use a private GitHub.com sandbox containing the greeter example and an authentic
 
 ```sh
 repo=OWNER/PRIVATE-REPO
-python3 release.py examples/release.json --repo "$repo" --limit 1 --json
+python3 tools/release.py examples/release.json --repo "$repo" --limit 1 --json
 ```
 
 Review the exact title, scope, acceptance criteria and rollback in that output. Confirm the target and outcome with the service owner. Then run the write command once.
 
 ```sh
-python3 release.py examples/release.json --repo "$repo" --limit 1 --publish
+python3 tools/release.py examples/release.json --repo "$repo" --limit 1 --publish
 ```
 
 In [Inspect the issue](runbook.md#1-inspect-the-issue), skip the publication command and set `N` to the issue number you just received. For the first ticket, keep the tests read-only and review the held-out acceptance check. Only a human should add `factory:ready` after design approval. An issue's list of planned files cannot expand the policy's editable paths.
@@ -65,6 +65,6 @@ Use one publisher per release. The tool scans open and closed issues, ignoring p
 
 After a timeout or interruption, inspect GitHub and rerun the read-only command. An existing match will be reused, including a closed one with a completed reason. An issue closed without completion or a conflict stops the run so the owner can reconcile edited or duplicate issues and confirm the intended release version. If both identifiers are removed or a ticket was deleted, inspect the original release manually. Concurrent publishers can race because GitHub issue creation has no atomic uniqueness guarantee.
 
-Run `python3 -m unittest -v test_release` to exercise offline planning, precedence, retries and the simulated GitHub transport.
+Run `python3 -m unittest -v tests.test_release` to exercise offline planning, precedence, retries and the simulated GitHub transport.
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

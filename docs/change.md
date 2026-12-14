@@ -14,7 +14,7 @@ BASE_SHA=$(git --no-lazy-fetch --no-replace-objects -C "$CHECKOUT" rev-parse --v
 After testing and committing in the project, inspect the whole branch with the saved base.
 
 ```sh
-python3 -B change.py --repo "$CHECKOUT" --base "$BASE_SHA"
+python3 -B tools/change.py --repo "$CHECKOUT" --base "$BASE_SHA"
 ```
 
 Use `--head "$HEAD_SHA"` to pin a specific tip. Use full 40-digit SHA-1 commit IDs. Only the literal `HEAD` can stand in for the tip. The command resolves it locally and checks that it stayed put. Detached HEAD and linked worktrees work too. The output excludes staged, unstaged and untracked files.
@@ -30,7 +30,7 @@ Add `--details` to see escaped paths, old and new Git modes and, with a catalog,
 Supply the actual repository name and a [reviewed catalog](catalog.md) with its revision pinned to the comparison base. The tool trusts the identity you supply. It never reads a remote URL.
 
 ```sh
-python3 -B change.py --repo "$CHECKOUT" --base "$BASE_SHA" \
+python3 -B tools/change.py --repo "$CHECKOUT" --base "$BASE_SHA" \
   --name example/shop --catalog /private/catalog.json --details
 ```
 
@@ -49,10 +49,10 @@ The JSON record contains the version, kind, UTC observation time, repository nam
 ## Exercise both paths offline
 
 ```sh
-python3 -B -m unittest -v test_change
+python3 -B -m unittest -v tests.test_change
 ```
 
-The [synthetic exercises](../test_change.py) compare Go source and a module file without a catalog, then follow a TypeScript library change to two direct callers and one shared downstream app. They create disposable repositories and never run their contents.
+The [synthetic exercises](../tests/test_change.py) compare Go source and a module file without a catalog, then follow a TypeScript library change to two direct callers and one shared downstream app. They create disposable repositories and never run their contents.
 
 Exit 0 means the report was produced, including any warnings. Exit 2 means invalid input or an incomplete operation. An empty comparison has no questions and cannot produce a receipt. Git reads have a 15-second timeout each. The raw path list is limited to 2 MiB and 2,000 entries. Split larger changes for review. The command never fetches, checks out branches, installs dependencies, invokes a model, runs project hooks or evaluates tests.
 

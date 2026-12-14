@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import iterate as it
+from tools import iterate as it
 
 DATA = Path(__file__).with_name("verification") / "exploration-timings.jsonl"
 TRACE_SHA = "7997c70ea29b3388f63a9114f54ad04838b7112a0c906eed8db6afbc9e04a477"

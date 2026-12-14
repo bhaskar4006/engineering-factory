@@ -11,7 +11,7 @@ if __name__ == "__main__":
     if sys.flags.isolated:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skills
-import worktrees as wt
+from tools import worktrees as wt
 
 
 CLIENTS = {"codex": ("codex",), "claude": ("claude",), "kiro": ("kiro-cli", "--v3")}

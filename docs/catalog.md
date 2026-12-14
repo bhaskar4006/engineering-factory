@@ -9,9 +9,9 @@ The hierarchy answers who owns a package and where it lives. The dependency grap
 Use Python 3.11 or newer from the harness root. These three commands read local JSON. They require no credentials or models.
 
 ```sh
-python3 catalog.py check examples/catalog/catalog.json
-python3 catalog.py locate examples/catalog/catalog.json example/checkout examples/greeter/src/greeter.py
-python3 catalog.py impact examples/catalog/catalog.json greeter
+python3 tools/catalog.py check examples/catalog/catalog.json
+python3 tools/catalog.py locate examples/catalog/catalog.json example/checkout examples/greeter/src/greeter.py
+python3 tools/catalog.py impact examples/catalog/catalog.json greeter
 ```
 
 The [synthetic catalog](../examples/catalog/catalog.json) contains two domains, four systems, four repositories and ten packages. Repository names, revisions, ownership and relationships are illustrative. The loader never clones source or checks whether a named commit, contract or test exists.
@@ -32,7 +32,7 @@ A reachable consumer deserves an impact decision. It may need no change. Record 
 View the same index as a local map.
 
 ```sh
-python3 architecture.py --demo --package greeter --output reports/package-map.html
+python3 tools/architecture.py --demo --package greeter --output reports/package-map.html
 ```
 
 ## Build a real catalog
@@ -76,7 +76,7 @@ The sample [root](../examples/catalog/catalog.json) imports [commerce](../exampl
 
 1. Have each owner publish the approved descriptor to a private local snapshot through your normal review process. Keep imported files beneath the parent descriptor. Remote URLs, symlinks and `..` are rejected.
 2. Verify repository revisions in the source of record. Review the descriptor diff, including changes to owners, package boundaries, edges and evidence. Calculate the child file digest over its exact bytes.
-3. Update only the matching import's `sha256` after review. Repeat from the changed leaf up to the root. Preserve line endings. Check the catalog again. The root `catalog_sha256` records the exact source snapshot. The [specification check](../spec.py) separately fingerprints the selected package, linked packages and relevant dependency edges. It can therefore detect a changed consumer while allowing unrelated work elsewhere.
+3. Update only the matching import's `sha256` after review. Repeat from the changed leaf up to the root. Preserve line endings. Check the catalog again. The root `catalog_sha256` records the exact source snapshot. The [specification check](../tools/spec.py) separately fingerprints the selected package, linked packages and relevant dependency edges. It can therefore detect a changed consumer while allowing unrelated work elsewhere.
 4. Treat a missing descriptor or invalid pin as an unresolved dependency. Restore a verified snapshot or escalate to the owner. A matching hash can establish byte identity, while the review process must establish authenticity and freshness.
 
 For example, print a leaf digest without rewriting the parent.

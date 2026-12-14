@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 
 
 def command(out, tool, report, *args):
-    cmd = [sys.executable, "-B", "-E", "-s", str(ROOT / (tool + ".py")), *map(str, args)]
+    cmd = [sys.executable, "-B", "-E", "-s", str(ROOT / "tools" / (tool + ".py")), *map(str, args)]
     result = subprocess.run(cmd, cwd=out, env={"LANG": "C.UTF-8"}, capture_output=True, timeout=120)
     if result.returncode:
         raise RuntimeError(tool + " failed. " + result.stderr[-600:].decode(errors="replace"))
@@ -39,7 +39,7 @@ def render_lesson(folder, links, featured=""):
         cells = "".join('<td><span class="pill">Pass</span></td>' if i in t["passed"]
                         else '<td><span class="pill miss">Fail</span></td>' for t in trials)
         rows.append(f'<tr><th scope="row"><code class="codecase">{label}</code></th>{cells}</tr>')
-    page = (ROOT / "start.html").read_text(encoding="utf8")
+    page = (ROOT / "tools" / "templates" / "start.html").read_text(encoding="utf8")
     return (page.replace("__CASES__", "".join(rows)).replace("__LINKS__", links)
             .replace("__FEATURED__", featured).replace("__DIFF__", html.escape(read("change.diff").strip())))
 

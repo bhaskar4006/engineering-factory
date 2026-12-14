@@ -81,7 +81,7 @@ A second calculation checks what the examples add. It builds a table for all 27 
 | Inconclusive | 28 | Coverage or domain checks prevent a conclusion. |
 | All checks hold | 0 | No edit in this set qualified. |
 
-With Node.js 20+, run `node benchmarks/contract_mutations.mjs` to check the [recorded cases](../benchmarks/contract_mutations.csv). Run `python3 -m unittest test_contract` to compare the Python checker to the same table. This [second calculation](../benchmarks/contract_mutations.mjs) is specific to the coupon example. It shares the requirements and model with the Python checker. Agreement cannot reveal a missing business requirement. An inconclusive result does not establish a defect.
+With Node.js 20+, run `node benchmarks/contract_mutations.mjs` to check the [recorded cases](../benchmarks/contract_mutations.csv). Run `python3 -m unittest tests.test_contract` to compare the Python checker to the same table. This [second calculation](../benchmarks/contract_mutations.mjs) is specific to the coupon example. It shares the requirements and model with the Python checker. Agreement cannot reveal a missing business requirement. An inconclusive result does not establish a defect.
 
 ## Check your own model
 

@@ -3,7 +3,7 @@
 At the end of a month, choose **one** small change worth testing. If the evidence is thin, keep the current workflow. This local tool uses only the counts you supply. It never reads chat history, scans a repository, starts an agent, runs a command, schedules a job or edits a rule or skill.
 
 ```bash
-python3 retro.py demo
+python3 tools/retro.py demo
 ```
 
 The synthetic example identifies unclear acceptance criteria. It proposes adding a passing example and a counterexample. In a separate simulated comparison, affected cases fall from eight to three across eighteen pairs. Six cases improve, one develops the problem, nine remain unaffected and two still have it. The result is DISCUSS. Investigate the newly affected case before deciding. The demo writes nothing.
@@ -12,9 +12,9 @@ The synthetic example identifies unclear acceptance criteria. It proposes adding
 
 ```bash
 mkdir -p reports
-python3 retro.py template > reports/observations.local.json
+python3 tools/retro.py template > reports/observations.local.json
 # Fill in counts in your editor before running the next line.
-python3 retro.py run reports/observations.local.json
+python3 tools/retro.py run reports/observations.local.json
 ```
 
 Default is the last **completed UTC calendar month**. For a specified month add `--month 2024-02` to both commands. For an occasional weekly review, use `--week 2020-W53` on both. ISO weeks run Monday through Sunday and can span calendar years. Use a fresh input filename each time. The CLI rejects open and future periods.
@@ -47,8 +47,8 @@ The report and CLI show the total pair count and four mutually exclusive outcome
 
 ```bash
 # Complete synthetic rehearsal in a fresh output folder.
-python3 retro.py run examples/retro/month.json --month 2024-02 --out reports/rehearsal
-python3 retro.py evaluate reports/rehearsal/2024-02/selection.json examples/retro/holdout.json
+python3 tools/retro.py run examples/retro/month.json --month 2024-02 --out reports/rehearsal
+python3 tools/retro.py evaluate reports/rehearsal/2024-02/selection.json examples/retro/holdout.json
 ```
 
 Replace the two paths for a real evaluation. The tool writes `evaluation.json` beside the selection. One selection per period and one evaluation per selection are allowed in the same output directory. Repeats fail without replacing evidence. Keep one directory per workflow and avoid counting the same work in overlapping weekly and monthly reviews.
@@ -63,6 +63,6 @@ Inspect each **introduced** case, even if the net count fell. Six fixes and thre
 
 These are practical defaults for a small experiment. They cannot establish causality. Exit code 0 means a result was produced, including KEEP and ROLLBACK. Invalid inputs and repeats return 2. Regular UTF-8 JSON files up to 16 KiB are supported.
 
-To verify the examples, run `python3 -m unittest test_retro`.
+To verify the examples, run `python3 -m unittest tests.test_retro`.
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

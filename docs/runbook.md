@@ -50,7 +50,7 @@ with open("pilot.local.json", "x") as dest:
 PY
 docker pull "$(python3 -c 'import json; print(json.load(open("pilot.local.json"))["image"])')"
 python3 factory.py demo --docker
-python3 release.py examples/release.json --repo "$TARGET" --limit 1 --json
+python3 tools/release.py examples/release.json --repo "$TARGET" --limit 1 --json
 ```
 
 ### 1. Inspect the issue
@@ -58,7 +58,7 @@ python3 release.py examples/release.json --repo "$TARGET" --limit 1 --json
 The following command creates one issue. Run it only after checking the complete issue body, acceptance criteria and rollback in the preview. Verify the repository and permissions.
 
 ```sh
-python3 release.py examples/release.json --repo "$TARGET" --limit 1 --publish
+python3 tools/release.py examples/release.json --repo "$TARGET" --limit 1 --publish
 ```
 
 Set `N` to the actual number returned by GitHub. Inspect the title, body, labels and URL. Stop on a mismatch. Check the project already has a readiness label. If missing, a maintainer can create it with `gh label create factory:ready --repo "$TARGET" --color 187861`.
@@ -144,7 +144,7 @@ The tool performs no automatic retry, cleanup, deletion or force-push. If the ri
 Use the printed PR number with the [delivery tracker](pipeline.md). For example, replace 42 with your draft number and confirm the actual environment name.
 
 ```sh
-python3 pipeline.py --repo "$TARGET" --pr 42 --target staging --out reports/pr-42-staging
+python3 tools/pipeline.py --repo "$TARGET" --pr 42 --target staging --out reports/pr-42-staging
 ```
 
 Review the pull request head and release SHA separately. Verify the environment reports the correct release. Reopen review after a changed head. If the team promotes a different artifact, follow its actual release commit and verify the mapping with the owner.

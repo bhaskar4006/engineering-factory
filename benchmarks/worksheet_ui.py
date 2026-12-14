@@ -4,7 +4,7 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 
-import iterate
+from tools import iterate
 
 
 def check(ok, detail):

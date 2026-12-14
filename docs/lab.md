@@ -3,9 +3,9 @@
 **Would moving a cheap check earlier surface mistakes sooner?** Replay three orderings against complete build logs. The local CLI runs once, displays a proposed order and exits without editing CI. It uses the Python standard library and no network.
 
 ```bash
-python3 lab.py demo
-python3 lab.py order examples/lab/checks.csv --json
-python3 -m unittest test_lab
+python3 tools/lab.py demo
+python3 tools/lab.py order examples/lab/checks.csv --json
+python3 -m unittest tests.test_lab
 ```
 
 The bundled [CSV](../examples/lab/checks.csv) is **synthetic**. Among eleven failed builds in the final window, moving contract checks first cuts the average modeled time to first failure from 72.45 to 11.36 seconds. Green builds take the same total time. Treat this as an example of interpreting the output.
@@ -14,9 +14,9 @@ The bundled [CSV](../examples/lab/checks.csv) is **synthetic**. Among eleven fai
 
 ```bash
 mkdir -p reports
-python3 lab.py measure > reports/archive-checks.csv
-python3 lab.py order reports/archive-checks.csv
-python3 lab.py order reports/archive-checks.csv --json > reports/order.json
+python3 tools/lab.py measure > reports/archive-checks.csv
+python3 tools/lab.py order reports/archive-checks.csv
+python3 tools/lab.py order reports/archive-checks.csv --json > reports/order.json
 ```
 
 `measure` creates 60 ZIP release fixtures in memory and times three real checks against each. Every second fixture has an incorrect release tag, every fifth has a bad schema, and every seventeenth has a truncated payload. All 180 checks run. Durations vary with CPU load. The injected fault frequencies make this a test of the method.

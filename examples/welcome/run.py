@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 if not __package__:
     sys.path.insert(0, str(HERE.parents[1]))
 
-import junit
+from tools import junit
 
 CONTRACT = HERE.parent / "spec" / "welcome-behavior.json"
 CASES = ("default language", "Spanish requested", "unsupported language")

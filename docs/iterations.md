@@ -9,7 +9,7 @@ This is the difference between **optimal stopping** in the hiring puzzle and the
 ## Plan an experiment in any project
 
 ```sh
-python3 iterate.py explore --budget 10
+python3 tools/iterate.py explore --budget 10
 ```
 
 This prints a plan. Start with the current behavior, a success measure, a limit on time and cost, and a fresh test to reserve. You can also [give your assistant the budget](portable.md#plan-an-experiment). The skills propose a plan. You run your project’s tests.
@@ -42,21 +42,21 @@ Copy the note before closing or refreshing. Include the evidence in your existin
 ## Run a search offline
 
 ```sh
-python3 iterate.py train reports/trial --budget 10
+python3 tools/iterate.py train reports/trial --budget 10
 ```
 
 This measures different ways to schedule the same checks on simulated builds. Use a new folder for each run. Choose a budget from 2 to 40. The runner gives more weight to exploring new assignments for the first four of ten trials. It then focuses on promising choices. A swap of equivalent worker labels leaves the same groups, so it counts only once. The runner records the rule, history and selected policy before final testing.
 
 **Want to spend fewer trials?** Add `--stop-on-record` before starting. Only a new qualifying record **after** the minimum can stop the search early. Otherwise it uses the full budget. For the ten-trial simulation, round 4 qualifies, then round 9 improves on it. The early stop saves one trial. The [Python builder](agent.md) has its own limit of one to three patch attempts.
 
-Run `python3 iterate.py demo --budget 10` for the full simulation, including fresh checks. For real build history, use [separate windows](#reproduce-with-private-ci-data). No command here changes your pipeline.
+Run `python3 tools/iterate.py demo --budget 10` for the full simulation, including fresh checks. For real build history, use [separate windows](#reproduce-with-private-ci-data). No command here changes your pipeline.
 
 ### Try 37 distinct schedules
 
 This example sets its own budget. Choose a smaller one when trials are costly.
 
 ```sh
-python3 iterate.py demo --budget 37
+python3 tools/iterate.py demo --budget 37
 ```
 
 The offline search explores broadly for 14 trials, then uses feedback to concentrate on promising ideas until the budget runs out. Changing worker names or retrying an assignment cannot count as a new idea. See `rounds.csv` in the new report folder for each decision.
@@ -86,9 +86,9 @@ The replay keeps the original 40-trial order. Its first ten trials can differ fr
 <summary>Replay from a terminal</summary>
 
 ```sh
-python3 iterate.py replay
-python3 iterate.py replay --budget 10
-python3 iterate.py replay --observe 18 --json
+python3 tools/iterate.py replay
+python3 tools/iterate.py replay --budget 10
+python3 tools/iterate.py replay --observe 18 --json
 ```
 
 Choose a replay budget from 1 to the number of trials recorded. Set `--observe` from zero to one less than the budget, or use the exact classic cutoff. For your own saved training history, add `--local FOLDER COMMITMENT` using the private training directory and original digest. Use only a trusted record. The first line of results describes the original plan and actual trials. The remaining comparison uses only the recorded trials. If a 40-trial run stopped after 16, the replay can compare at most 16. It cannot authorize a release.
@@ -121,8 +121,8 @@ Run `python3 -m benchmarks.replay_exploration` to [replay the measurements](../b
 This is a reproducible offline experiment on one CI scheduling problem. Each trial executed a distinct scheduling policy on 40 generated build schedules. The evaluator replayed observed durations from the fixtures. No actual CI jobs, model calls, team measurements or production deployments were involved.
 
 ```bash
-python3 iterate.py demo
-python3 -m unittest test_iterate
+python3 tools/iterate.py demo
+python3 -m unittest tests.test_iterate
 ```
 
 The demo creates a new local report directory. The checked-in artifacts preserve the original version 1 simulation. Version 2 ignores worker renaming when counting distinct options and records the stopping rule. The commitments change. The default example reproduces all 40 assignments, scores and decisions.
@@ -191,16 +191,16 @@ Apply the fitted policy only if there are at least 20 prior builds and all four 
 Use four chronological, disjoint files in the [same JSON format](experiments.md). Each accepts 8–40 builds, but provide at least 20 calibration builds. Use independent checks on equivalent workers. The tool recomputes the reference assignment with refine, overriding the supplied baseline for this comparison. Keep the local inputs and reports private.
 
 ```bash
-python3 iterate.py train reports/private-trial --data reports/train.json
+python3 tools/iterate.py train reports/private-trial --data reports/train.json
 # Copy the printed training commitment into LOCK.
 LOCK='replace-with-training-commitment'
-python3 iterate.py validate reports/private-trial "$LOCK" --data reports/first-eval.json
-python3 iterate.py calibrate reports/private-trial "$LOCK" reports/private-trial/calibration \
+python3 tools/iterate.py validate reports/private-trial "$LOCK" --data reports/first-eval.json
+python3 tools/iterate.py calibrate reports/private-trial "$LOCK" reports/private-trial/calibration \
   --prior reports/first-eval.json --data reports/calibration.json
 # Copy the printed calibration commitment into GATE.
 GATE='replace-with-calibration-commitment'
-python3 iterate.py validate-gate reports/private-trial/calibration "$GATE" --data reports/second-eval.json
-python3 iterate.py plan reports/private-trial/calibration "$GATE" reports/next.json --context unchanged
+python3 tools/iterate.py validate-gate reports/private-trial/calibration "$GATE" --data reports/second-eval.json
+python3 tools/iterate.py plan reports/private-trial/calibration "$GATE" reports/next.json --context unchanged
 ```
 
 Use `--context unchanged` only after verifying that the estimator, workload and runners still match. Omitting the flag defaults to unknown. The preview prints an assignment and never updates CI. Keep the commitments outside the report folder. They detect changes relative to a known digest, without authenticating the person who supplied that digest. Each final command refuses an existing output. Avoid repeated tuning against the same evaluation window. Set the budget and stopping rule on `train` only. The default is 40 distinct trials. If the data cannot produce enough different assignments, the runner stops without recording a winner.

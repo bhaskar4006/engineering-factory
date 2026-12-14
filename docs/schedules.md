@@ -15,7 +15,7 @@ A manual queue refresh on an approved private runner looks like this.
 ```sh
 umask 077
 mkdir -p reports
-python3 dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
+python3 tools/dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
   --hide-titles --output reports/live-queue.html
 ```
 

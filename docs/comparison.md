@@ -39,7 +39,7 @@ On Linux with CPython 3.13.5 and Git 2.47.3, we ran selected tests in disposable
 | Scope | Result | Unittest elapsed |
 | --- | --- | --- |
 | [Upstream][upstream] launch decisions, ordinary harness, holdout access and four offline resource tests | 29 passed, 1 Windows-only skip, 0 failed | 3.815 s |
-| [Pilot contract tests](../test_factory.py) with the original check | 14 passed, 0 failed | 0.594 s |
+| [Pilot contract tests](../tests/test_factory.py) with the original check | 14 passed, 0 failed | 0.594 s |
 | Same pilot tests with the revised check | 14 passed, 0 failed | 1.306 s |
 
 The pilot counts describe the original comparison. The current suite includes additional tests, so a fresh run will report more than 14.
@@ -62,7 +62,7 @@ From this repository's root, keeping `$upstream` set to the absolute checkout pa
 python3 -I -B examples/comparison/run.py "$upstream" --previous
 python3 -I -B examples/comparison/run.py "$upstream" --unicode-only
 python3 -I -B examples/comparison/run.py "$upstream"
-python3 -B -S -m unittest -v test_factory.Harness
+python3 -B -S -m unittest -v tests.test_factory.Harness
 (
   cd "$upstream/bin" || exit 1
   python3 -B -S -m unittest -v \

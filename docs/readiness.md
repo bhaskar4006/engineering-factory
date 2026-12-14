@@ -1,11 +1,11 @@
 # Measure progress toward autonomy
 
-Run `python3 readiness.py examples/trials.csv`. In four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. One pair required rescue. The median pair saved 25%, while the total effort fell by 15.5%. The result is **HOLD**. These are sample figures. They establish no cash saving or expected gain for your service.
+Run `python3 tools/readiness.py examples/trials.csv`. In four synthetic pairs, assisted work took 73 fewer active minutes at $23 in added cost. One pair required rescue. The median pair saved 25%, while the total effort fell by 15.5%. The result is **HOLD**. These are sample figures. They establish no cash saving or expected gain for your service.
 
 Supply the original assignments to check coverage. The synthetic list below matches all four IDs. It cannot remove the rescue or make four pairs sufficient.
 
 ```sh
-python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt
+python3 tools/readiness.py examples/trials.csv --assigned examples/trials.assigned.txt
 ```
 
 ## Check the agreed budget
@@ -13,8 +13,8 @@ python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt
 Set one cap for the whole trial before starting. Include incremental model, runner and other nonlabor costs for every retry, rescue and abandoned task. Reconcile [usage](cost.md) with the bill. Keep active staff time in the minutes columns. Leave unconfirmed costs out of a decision until you can account for them.
 
 ```sh
-python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 25
-python3 readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 20
+python3 tools/readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 25
+python3 tools/readiness.py examples/trials.csv --assigned examples/trials.assigned.txt --budget-usd 20
 ```
 
 Run both to see what the guardrail does with the same synthetic observations. In practice use the original limit.
@@ -44,7 +44,7 @@ Copy the [CSV schema](../examples/trials.csv) into private storage. It has not c
 - Set `unsafe` to 1 for an unsafe attempt even if caught. Set `escape` to 1 for a defect found after the agreed gates. Set `mature` to 1 only after the full observation window. Never fill missing values with invented times or zeros. A pair with no result stays in the assignment list until its evidence arrives.
 
 ```sh
-python3 readiness.py /private/trials.csv --assigned /private/pairs.txt \
+python3 tools/readiness.py /private/trials.csv --assigned /private/pairs.txt \
   --minimum 20 --gain-target 0.20 --risk-limit 0.05
 ```
 

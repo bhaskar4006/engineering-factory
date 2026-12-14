@@ -53,6 +53,6 @@ No skill approves a change. Keep periodic [retrospectives](retrospective.md) man
 
 Use `/skills` or type `$`. Check the exact path, including the hidden `.agents/skills` folder. Reopen Codex after installation. Each `agents/openai.yaml` disables implicit invocation. The [root instructions](../AGENTS.md) apply in the Factory checkout. Your application keeps its own instructions.
 
-Run `python3 -m unittest -v test_codex_skills test_portable` in Engineering Factory for offline checks. [Validation details](validation.md#portable-skills) explain the native CLI exercise. File rules guide the model. They cannot isolate its filesystem or erase previous context. Use a clean, approved session.
+Run `python3 -m unittest -v tests.test_codex_skills tests.test_portable` in Engineering Factory for offline checks. [Validation details](validation.md#portable-skills) explain the native CLI exercise. File rules guide the model. They cannot isolate its filesystem or erase previous context. Use a clean, approved session.
 
 [Official skills guide](https://learn.chatgpt.com/docs/build-skills) · [Project instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)

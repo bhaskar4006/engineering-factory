@@ -9,7 +9,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import review
+from tools import review
 import factory
 
 CASES = ROOT / "benchmarks/review-contexts.tsv"

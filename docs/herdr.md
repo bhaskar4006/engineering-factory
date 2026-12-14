@@ -39,8 +39,8 @@ Run in the factory checkout with Python 3.11 or newer and Git. Use a trusted rep
 
 ```sh
 mkdir -p reports
-python3 worktrees.py plan examples/worktrees.json --repo . > reports/worktrees.json
-python3 herdr.py preview reports/worktrees.json
+python3 tools/worktrees.py plan examples/worktrees.json --repo . > reports/worktrees.json
+python3 tools/herdr.py preview reports/worktrees.json
 ```
 
 Preview reads the report and rechecks Git locally. It opens no shells and does not require Herdr. Add `--json` for a machine-readable layout. The preview lists the session, tab labels, directories, task branches, live worktree states and **Tab approval**.
@@ -52,8 +52,8 @@ An ordinary terminal works too. After creating the approved worktrees, open a ne
 If any task is pending, follow [the worktree creation steps](worktrees.md#2-create-the-local-branches-and-files). Refresh the report and preview.
 
 ```sh
-python3 worktrees.py status examples/worktrees.json --repo . > reports/worktrees.json
-python3 herdr.py preview reports/worktrees.json
+python3 tools/worktrees.py status examples/worktrees.json --repo . > reports/worktrees.json
+python3 tools/herdr.py preview reports/worktrees.json
 ```
 
 All task worktrees must be **ready** when opening. A changed path, wrong branch, different starting commit or dirty worktree stops the operation. Keep existing work and inspect it before deciding how to proceed. The worktree approval covers the Git plan. The separate tab approval also binds the local session and tab layout. These digests detect changed inputs. They do not authenticate a person.
@@ -70,7 +70,7 @@ herdr --session factory
 Back in the factory checkout, replace the placeholder with the reviewed **Tab approval** from step 2.
 
 ```sh
-python3 herdr.py open reports/worktrees.json --approve 'REVIEWED_TAB_SHA256'
+python3 tools/herdr.py open reports/worktrees.json --approve 'REVIEWED_TAB_SHA256'
 ```
 
 Select the new **Factory** workspace in Herdr. The helper requests no focus change and verifies tab labels, workspace membership and each pane's directory. Running the same command immediately again reuses a matching workspace. For another named session, use the same `--session` value on **preview**, **open** and the Herdr launcher. A different session produces a different approval digest.
@@ -91,4 +91,4 @@ The helper uses the [Herdr CLI](https://github.com/herdrdev/herdr/blob/v0.9.5/do
 
 [Herdr Core](https://github.com/herdrdev/herdr-core) is a separate headless terminal runtime. Its [`hc` commands](https://github.com/herdrdev/herdr-core/blob/master/docs/commands.md) manage terminal processes and attachments. This integration uses the visual workspace and tab commands in `herdr`. It requires no `hc` installation.
 
-Verified with [Herdr v0.9.5 for Linux x86-64](https://github.com/herdrdev/herdr/releases/tag/v0.9.5) in a disposable local session. Two synthetic Git worktrees produced five distinct tabs. A second open reused the workspace. Run `python3 -m unittest -v test_herdr` for offline tests with temporary Git repositories and a simulated Herdr CLI.
+Verified with [Herdr v0.9.5 for Linux x86-64](https://github.com/herdrdev/herdr/releases/tag/v0.9.5) in a disposable local session. Two synthetic Git worktrees produced five distinct tabs. A second open reused the workspace. Run `python3 -m unittest -v tests.test_herdr` for offline tests with temporary Git repositories and a simulated Herdr CLI.

@@ -14,13 +14,13 @@ From the factory root, use Python 3.11+ and Node 24 with built-in TypeScript sup
 
 ```sh
 python3 -IB examples/welcome/run.py --out reports/welcome-tests
-python3 junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/regression.xml --details
+python3 tools/junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/regression.xml --details
 ```
 
 The exercise succeeds when the two deliberate failures occur on the expected cases and the final repair passes. The **comparison** then returns **REGRESSION** and exit 1. The old and new builds both pass two cases, but the unsupported language lost its fallback. Compare the repair next.
 
 ```sh
-python3 junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/candidate.xml --details
+python3 tools/junit.py compare reports/welcome-tests/baseline.xml reports/welcome-tests/candidate.xml --details
 ```
 
 Expect **IMPROVED**, exit 0, two preserved passes, one fix and no lost cases. The client checks the status, content type, original response shape and value. The Node runner strips TypeScript annotations. Run your own type checker separately.

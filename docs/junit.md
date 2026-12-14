@@ -3,10 +3,10 @@
 **Two passes out of three can hide a regression.** In the [baseline](../examples/junit/base.xml), a greeting preserves a visitor's padding but fails to handle a blank name. One proposed [repair](../examples/junit/regression.xml) fixes blanks and trims valid names. The score stays at two. Comparing individual cases exposes the tradeoff.
 
 ```sh
-python3 junit.py demo
-python3 junit.py compare examples/junit/base.xml examples/junit/regression.xml --details
-python3 junit.py compare examples/junit/base.xml examples/junit/missing.xml
-python3 junit.py compare examples/junit/base.xml examples/junit/fixed.xml
+python3 tools/junit.py demo
+python3 tools/junit.py compare examples/junit/base.xml examples/junit/regression.xml --details
+python3 tools/junit.py compare examples/junit/base.xml examples/junit/missing.xml
+python3 tools/junit.py compare examples/junit/base.xml examples/junit/fixed.xml
 ```
 
 The demo runs three synthetic comparisons and exits 0. The individual examples deliberately return 1, 3 and 0. A [green but incomplete report](../examples/junit/missing.xml) dropped the padding check. The [complete repair](../examples/junit/fixed.xml) kept both earlier passes and fixed the blank input.
@@ -20,8 +20,8 @@ Run the same checks separately against the trusted baseline and proposed revisio
 For a pair exercise using an actual change in this repository, [replay the fix that broke three tests](../benchmarks/report_case/README.md). Decide whether the failures show a customer regression or a fixture that needs a separate file.
 
 ```sh
-python3 junit.py compare local/base.xml local/candidate.xml
-python3 junit.py compare local/base.xml local/candidate.xml --details
+python3 tools/junit.py compare local/base.xml local/candidate.xml
+python3 tools/junit.py compare local/base.xml local/candidate.xml --details
 ```
 
 This optional Python 3.11+ command reads two local files. It runs no tests, follows no schema links, makes no requests and writes no reports. Default output contains counts and fixed diagnostics. Use `--details` in a private terminal to show up to 100 escaped identities per group. Names can contain sensitive parameters. Test output, exception messages, source file attributes and property values stay out of the display.
@@ -47,7 +47,7 @@ The summary separates preserved passes, newly broken cases, newly skipped cases,
 
 - Use UTF-8 XML 1.0 with a `testsuite` or `testsuites` root, named suites and individual `testcase` elements. A plain case passes. One `failure`, `error` or `skipped` marks another outcome. Recognized Surefire `flakyFailure`, `flakyError`, `rerunFailure` and `rerunError` markers make evidence uncertain. Declared totals must agree with the individual cases, including descendants.
 - **Node 24.22.3** was exercised on real per-case `node --test --test-reporter=junit` output, including direct cases, nested `describe` suites and skip or TODO markers. See the [Go and TypeScript exercise](../examples/welcome/README.md). Verify that each case appears. Some environments emit one file wrapper. The comparator rejects common file-only wrappers, hidden parent tests that disagree with summary counts, cancellations and conflicting outcomes. Keep the runner's normal isolation for untrusted tests.
-- **pytest 8.4.2 on CPython 3.12.14** was checked with both xunit1 and xunit2 reports. **JUnit Platform Console standalone 1.13.4 on OpenJDK 21.0.13** was checked with `TEST-junit-jupiter.xml`. Each runner exposed the same equal-score regression and complete repair. Maven Surefire coverage uses [synthetic fixtures](../test_junit.py) only.
+- **pytest 8.4.2 on CPython 3.12.14** was checked with both xunit1 and xunit2 reports. **JUnit Platform Console standalone 1.13.4 on OpenJDK 21.0.13** was checked with `TEST-junit-jupiter.xml`. Each runner exposed the same equal-score regression and complete repair. Maven Surefire coverage uses [synthetic fixtures](../tests/test_junit.py) only.
 - JUnit XML varies by reporter. Unsupported tags, case or suite attributes, empty identities and inconsistent counts stop the comparison. Compare matching report pairs separately for each engine or shard. A report cannot reveal a shard missing from both revisions.
 - Each report is a regular file of at most 2 MiB, 10,000 cases, 50,000 elements, 16 levels and 40 attributes per element. Identity components are at most 512 printable characters. Links, DTDs, entity declarations and processing instructions are refused. Standard XML escapes are accepted.
 
@@ -61,6 +61,6 @@ report=$(mktemp -d) && node --test-reporter=junit client.test.mts > "$report/cli
 
 Record the exit status and confirm that each expected case appears by name. This command executes the file directly and can omit suite setup or other files. Avoid using it on untrusted tests. For the bundled client use [the exercise runner](../examples/welcome/README.md) to supply its inputs and verify the exact three case names and outcomes.
 
-Run `python3 -m unittest test_junit` to check the comparator locally.
+Run `python3 -m unittest tests.test_junit` to check the comparator locally.
 
 [All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
