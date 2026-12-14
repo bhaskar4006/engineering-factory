@@ -55,3 +55,5 @@ python3 -B -m unittest -v test_change
 The [synthetic exercises](../test_change.py) compare Go source and a module file without a catalog, then follow a TypeScript library change to two direct callers and one shared downstream app. They create disposable repositories and never run their contents.
 
 Exit 0 means the report was produced, including any warnings. Exit 2 means invalid input or an incomplete operation. An empty comparison has no questions and cannot produce a receipt. Git reads have a 15-second timeout each. The raw path list is limited to 2 MiB and 2,000 entries. Split larger changes for review. The command never fetches, checks out branches, installs dependencies, invokes a model, runs project hooks or evaluates tests.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

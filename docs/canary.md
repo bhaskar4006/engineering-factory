@@ -58,3 +58,5 @@ python3 -m unittest test_canary
 ```
 
 [Google SRE](https://sre.google/workbook/canarying-releases/) explains representative canaries and why absolute limits matter when both arms degrade. [Prometheus](https://github.com/prometheus/docs/blob/a3b8f4859b5b03b570a4fe494c7a039930c35e6c/docs/practices/histograms.md) explains quantile aggregation. [Argo Rollouts](https://github.com/argoproj/argo-rollouts/blob/6ed0041767fd22d9e3e12dd1848a5d4915c5dadc/docs/features/analysis.md) illustrates how inconclusive evidence differs from either success or failure.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

@@ -1,61 +1,82 @@
-# Share the tutorial
+# Share “What if AI tested its own ideas?”
 
-**A simple way to build better software with AI**
+[**Download the complete sharing kit (.zip)**](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/share/engineering-factory-share-kit.zip) · [Open the illustrated article](ideas.md) · [Copy the LinkedIn text](ideas.txt) · [Copy the short posts](../share/posts.txt)
 
-[Read the article](ideas.md) · [Copy the article text](ideas.txt) · [Open the ten-page PDF](engineering-factory.pdf) · [Get the cover](images/build-with-ai.png)
+If your browser blocks the direct download, [open the ZIP on GitHub](../share/engineering-factory-share-kit.zip) and choose **Download raw file**. You can also use the files below one at a time. [Start the lesson](tutorial.md) · [All guides](README.md)
+
+## Open or print the article
+
+1. Extract the entire ZIP. Open `index.html` from the extracted folder. The article, pictures and practice examples work offline. Online references need an internet connection.
+2. Choose **Read the article**. To make a PDF, use **Print** in your browser, then **Save as PDF**. Use `⌘P` on a Mac or `Ctrl+P` on Windows or Linux.
+3. To copy the article, open `linkedin-article.txt` in the kit or use [the raw text](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/docs/ideas.txt). On [GitHub](ideas.txt), choose **Copy raw file**. The text starts with the headline.
 
 ## Publish on LinkedIn
 
-1. Open **Write article**. Copy the first line from [the plain text](ideas.txt) as the headline. Paste the rest as the body. Use the headings in the [illustrated version](ideas.md) as your guide.
-2. Use [the cover](images/build-with-ai.png) and crop in the preview if needed. The short posts below also work with the cover alone.
-3. Add the figures after the explanation under each heading. To save an image from GitHub, choose **Download raw file**. All seven PNGs are 1440 × 810. The PDF is another option for a document post.
-4. Keep the simulation label with the results. Preview the post on a phone and check the links before publishing.
+1. Choose **Write article**. Use the first line of the text as your headline. Paste the remaining paragraphs into the body.
+2. Insert the [opening graphic](images/what-if-ai-tested-its-own-ideas.png) **first**, above the opening question. It is a portrait image (1320 × 1720). If the banner crops it, keep the full image in the article body. An optional [wide banner](images/build-with-ai.png) is included.
+3. Add the other six figures beside the matching explanations. Use the [illustrated article](ideas.md) for placement and the captions below as alternative text. On GitHub, use **Download raw file** for the original image.
+4. Keep the word **simulation** next to the timing results. Preview the article on a phone, test the links, then publish when ready.
 
-![A workflow for building software with AI. Define the goal, research and build, then observe the result and use it to refine the goal.](images/build-with-ai.png)
+[LinkedIn post](#linkedin-post) · [Facebook post](#facebook-post) · [WhatsApp message](#whatsapp-message)
 
 ## Illustrations and alternative text
 
 | Section | Download | Suggested alternative text |
 |---|---|---|
-| Run the research in parallel | [Independent questions](images/research-in-parallel.png) | One goal splits into two independent questions, then reunites in one test and one change. |
-| Build locally and try to break it | [Checkout totals](images/check-the-contract.png) | A guarded update gives six correct totals. Separate steps give two. Disabling coupons gives zero. |
-| The 37% rule and optimal stopping | [Hiring puzzle](images/when-to-choose.png) | With 1,000 candidates, observing the first 368 maximizes the chance of picking the best. Engineering experiments can revisit old ideas. |
-| How much exploration is enough? | [Exploration budget](images/exploration-budget.png) | With 10, 32 or 37 distinct trials, explore broadly for 4, 12 or 14. The remaining trials refine promising approaches. |
-| Who should review the change? | [Review decisions](images/review-by-risk.png) | A failed check stops the change. Critical or uncertain effects need a peer. A narrow low-risk change may qualify for an author decision. |
-| What happened to the slow tests? | [Test the assumption](images/test-the-assumption.png) | The same scheduling proposal improved median time by 8.07% with missing setup time and worsened it by 5.08% when estimates included setup. |
+| Opening | [What if AI tested its own ideas?](images/what-if-ai-tested-its-own-ideas.png) | One customer goal goes to a coordinator. Research and testing run in parallel and return one result. |
+| 2. Give one goal | [Independent questions](images/research-in-parallel.png) | One goal splits into two independent questions, then reunites in one test and one change. |
+| 5. Test the test | [Checkout totals](images/check-the-contract.png) | A guarded update gives six correct totals. Separate steps give two. Disabling coupons gives zero. |
+| 6. Why 37%? | [Hiring puzzle](images/when-to-choose.png) | With 1,000 candidates, observing the first 368 maximizes the chance of picking the best. Engineering experiments can revisit old ideas. |
+| 6. Explore and refine | [Exploration budget](images/exploration-budget.png) | With 10, 32 or 37 distinct trials, explore broadly for 4, 12 or 14. The remaining trials refine promising approaches. |
+| 7. Review by risk | [Review decisions](images/review-by-risk.png) | A failed check stops the change. Critical or uncertain effects need a peer. A narrow low-risk change may qualify for an author decision. |
+| 9. Slow tests | [Test the assumption](images/test-the-assumption.png) | The same scheduling proposal improved median time by 8.07% with missing setup time and worsened it by 5.08% when estimates included setup. |
 
 ## LinkedIn post
 
-A simple workflow for building software with AI starts with a result a customer can recognize.
+```text
+What if AI tested its own ideas?
 
-A shopper taps “Apply” twice when the connection drops. Should a \$5 coupon on a \$30 order leave a \$25 bill or a \$20 bill?
+A simple way to build software with AI starts with a question anyone can answer.
 
-That question can guide the whole project. Ask one AI agent to trace the code and another to find a way the fix could fail. Let the evidence decide which idea survives. Check the receipt again after the release.
+A shopper uses a $5 coupon on a $30 order. The connection drops. They tap again. What should the receipt say?
 
-The illustrated guide shows how to budget experiments with the 37% rule, use formal verification for a critical promise and spend review time where a mistake would hurt most. Engineering Factory is one way to practice these ideas with Codex, Claude Code or Kiro.
+That $25 receipt gives the team a goal, a test and a way to check the release. One agent traces the calculation. A second tries to break it. The team can see where the first idea fell short.
 
-What’s the \$25 receipt for your next feature?
+The illustrated lesson shows when to explore more ideas, what the 37% rule really means, and how to check a promise across every possible step in a small model. It ends with a simulation where one changed assumption turns a speedup into a slowdown.
+
+Engineering Factory is an open-source way to try it. The pattern works with any coding harness. Skills are included for Codex, Claude Code and Kiro. Herdr is the preferred terminal for working on several projects.
+
+What would your team put on its receipt?
 
 https://github.com/bhaskar4006/engineering-factory/blob/main/docs/ideas.md
+```
 
 ## Facebook post
 
-A simple way to build software with AI is to agree on what success looks like before asking for code.
+```text
+What if AI tested its own ideas?
 
-Imagine your phone loses signal as you use a coupon. You tap again. What should the receipt say? A single question turns into a lesson on how to find hidden mistakes, test competing ideas and check what customers actually get.
+You tap “Apply” on a coupon. The phone freezes. You tap again. Should the shop take the money off twice?
 
-The illustrated tutorial includes a hiring puzzle, a checkout experiment and a surprising result from a simulated build.
+That everyday moment becomes a lesson in building software with AI. Follow two investigators, try a hiring puzzle and see why a promising fix can still be wrong.
+
+Use the ideas with any coding harness. Engineering Factory includes skills for Codex, Claude Code and Kiro. Herdr is the preferred terminal, and the story works without installing anything.
 
 https://github.com/bhaskar4006/engineering-factory/blob/main/docs/ideas.md
+```
 
 ## WhatsApp message
 
-A practical guide to building software with AI. Start with one customer goal, let AI explore options in parallel, test the best idea and follow it through release. Includes diagrams, a checkout example and a short explanation of the 37% rule.
+```text
+What if AI tested its own ideas? Follow one coupon from a double tap to a verified fix. This illustrated guide covers parallel research, the 37% rule and how to check a release. Use any coding harness. Engineering Factory includes Codex, Claude Code and Kiro skills, with Herdr as the preferred terminal.
 
 https://github.com/bhaskar4006/engineering-factory/blob/main/docs/ideas.md
+```
 
 ## Evidence behind the figures
 
 - The [checkout exercise](contracts.md) compares every ordering of two reads and two decisions. Disabling every coupon deliberately breaks the customer promise.
 - The [optimal stopping calculation](math.md#when-to-stop-looking) assumes random arrival, no ties and no recall. The software budget is a choice.
 - The [saved build timings](../examples/iterations/ci/results.json) measure a simulation. The same [selected policy](../examples/iterations/ci/lock.json) is evaluated under different assumptions. See the [calculation](math.md#how-to-check-a-speedup) and [research appendix](appendix.md).
+
+[All guides](README.md) · [Try the skills and agents](tutorial.md#open-the-instructions)

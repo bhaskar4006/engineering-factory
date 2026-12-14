@@ -1,5 +1,7 @@
 # Verify your installation
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 Run these checks on a trusted copy before the first exercise, after updates and whenever you change a release check. The default requires Python 3.11+ and a recent Git on Linux or macOS. It uses temporary repositories. It neither signs in to a provider nor starts a service.
 
 ```sh
@@ -24,9 +26,19 @@ For a quick edit, rerun the affected test module first. For a complete check on 
 
 If the image is missing, follow [the lab](onboarding.md#3-bring-your-own-patch). The verifier never pulls an image. Confirm the CLI version and that the hidden `.claude` directory is present if validation fails. Managed environments can have stricter permission and data policies.
 
-## Check the coupon exercise
+## Project launch and contract checks
 
-Run `node benchmarks/contract_lab.mjs` and `node benchmarks/contract_mutations.mjs` with Node.js 20 or newer. These compare a document stub with the model and check the [62 recorded edits](contracts.md#challenge-the-model) separately. For the visual check, open [the checkout](../examples/contracts/index.html) locally. Select ABAB and advance one step at a time. Expect \$20 for the split update, \$25 for the guarded update and \$30 with all coupons disabled. Try AABB and watch the split update change its result.
+```sh
+python3 -m unittest -v test_session test_contract test_worktrees test_start
+python3 -IB contract.py demo
+python3 -IB examples/contracts/replay.py
+```
+
+The [launcher](sessions.md) tests use temporary Git repositories and replace the client launch with a test double. Check your installed client separately. Preserve existing work before any local trial. A second attempt to claim the same project should stop. The [model](contracts.md) tests include 243 small transition systems, stale approvals, missing success examples, changed limits and a comparison with SQLite. The demo should expose a double discount, check the repair across nine states and replay eight required examples. Four of six split-update schedules should produce a wrong total. All six guarded updates should give $25.
+
+With Node.js 20+, `node benchmarks/contract_lab.mjs` compares the interactive exercise with a separate enumeration of both JSON models. It exercises the controls with a minimal document stub. Check appearance, focus and screen reader behavior separately in a browser.
+
+For a second calculation of the checkout example, run `node benchmarks/contract_mutations.mjs`. It fills a table of every possible state and checks the [62 recorded edits](contracts.md#challenge-the-model). The Python test reads the same expected outcomes without requiring Node.js.
 
 ## Check the statistics exercise
 

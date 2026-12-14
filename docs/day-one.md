@@ -1,6 +1,8 @@
 # Give your project one goal
 
-**Running two projects?** [Give each one its own session](sessions.md). The steps below work in your existing project folder.
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
+**Want a separate working folder and a ready client?** [Use one command per project](sessions.md). Follow the steps below to keep your existing working folder instead.
 
 A session is one chat in the project you want to work on. Describe the result you need and what must keep working. The assistant coordinates the work. You can [try two practice projects](parallel-work.md) first or [use the pattern without skills](pattern.md).
 

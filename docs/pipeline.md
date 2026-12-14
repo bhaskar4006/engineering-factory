@@ -1,6 +1,8 @@
 # Trace a push through deployment
 
-Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a **read-only observer**. It uses a pool of Python workers and a local HTML report. It needs no model, server, webhook or repository installation.
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
+Open one workstream for each observed push or selected revision. Follow a known PR through merge, see which commit the pipeline actually tested, and inspect deployment records for a named environment. This is a **read-only observer**. It builds a local HTML report. The offline demo runs on one thread. It needs no model, server, webhook or repository installation.
 
 ## Try the delivery board
 
@@ -66,7 +68,7 @@ python3 pipeline.py --repo OWNER/REPO --sha FULL_LOWERCASE_40_CHARACTER_SHA \
 | `--pr` | Track the named PR's current head. Preserve earlier heads while they fit in the rolling window. |
 | `--sha` | Select an exact commit. Use the full lowercase Git SHA. Up to 20 PR and SHA selectors combined. |
 | `--limit` | Keep 1–20 recent workstreams, five by default. Each branch tip and explicit PR head or SHA still gets a slot. |
-| `--workers` | Use 1–4 concurrent observers, three by default. Each handles one change at a time. |
+| `--workers` | Choose 1–4 observers. The default follows up to three changes at once. Use `--workers 1` to run on the calling thread. A single change always runs on that thread. |
 | `--watch` and `--cycles` | Use a 30–3,600 second pause and 1–480 rounds. With watch enabled the default is 30 rounds. Without watch the command runs once. |
 | `--out` | One directory per repository, selectors, target, limit and receipt path. Use a fresh path when these change. Avoid simultaneous writers. |
 

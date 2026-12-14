@@ -115,3 +115,5 @@ Use the questions that fit the design. Cite evidence or explain why a dimension 
 | Local and CI evidence | Review the actual regression and acceptance results, coverage gaps and required integration checks on the exact head. Confirm that the diff under review matches the tested change. |
 
 The tool costs no model tokens. Docker verification still consumes local resources. Inspect the [offline tests](../test_review.py) with `python3 -m unittest test_review`.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

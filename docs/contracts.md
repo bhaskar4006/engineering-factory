@@ -1,14 +1,23 @@
 # Check a rule that must never break
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 A **safety property** says which situations are forbidden. An **invariant** is a rule that must hold initially and after every allowed step. **Finite-state model checking** starts with the initial situation and follows every enabled action until it finds a violation or runs out of new states.
 
 Use it for a consequential retry, competing updates, inventory conservation or an irreversible transition. A copy edit or routine layout change can stay with its usual tests.
 
-A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-a-retry-must-preserve). A checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
+A smaller question comes first. Would repeating the request leave the order unchanged? That is [idempotence](math.md#what-a-retry-must-preserve). The checker can test a precise model of the rule. Keep the rule separate from the code that is trying to meet it.
 
 ## See the problem in a minute
 
-Open the [interactive checkout](../examples/contracts/index.html) locally. On GitHub, choose **Download raw file** first. Compare AABB and ABAB. Select **Start over**, then step through the two requests.
+Open the [interactive checkout](../examples/contracts/index.html) locally. On GitHub, choose **Download raw file** first. Compare AABB and ABAB. Select **Start over**, then step through the two requests. You can also find it on the offline tour under **Can a coupon apply twice?**
+
+For the model and database versions, run these in the Engineering Factory folder. Both are offline. The database exercise uses temporary files.
+
+```sh
+python3 -IB contract.py demo
+python3 -IB examples/contracts/replay.py
+```
 
 A shopper uses one $5 coupon on a $30 cart. Two requests, A and B, arrive for that coupon. The [split model](../examples/contracts/split.json) admits a four-step failure.
 
@@ -25,9 +34,9 @@ sequenceDiagram
 
 The [atomic model](../examples/contracts/atomic.json) checks the current state as part of the write. Only one request can claim the discount. The other sees it was used. All nine reachable states satisfy the rule. This conclusion depends on that write being indivisible.
 
-### Replay the counterexample
+### Replay the counterexample in a database
 
-In the [SQLite demonstration](https://github.com/bhaskar4006/engineering-factory/blob/b3ecaee32b82229c37cf83df06ef8a547291be8d/examples/contracts/replay.py), two connections share a temporary database. Each request reads once and decides once. ABAB means A reads, B reads, A decides and B decides.
+The [SQLite exercise](../examples/contracts/replay.py) opens two connections to the same temporary database. Each request reads once and makes one update decision. A four-letter sequence gives the order of those steps. For example, ABAB means A reads, B reads, A decides, B decides.
 
 | Order | Separate check and update | Conditional update |
 |---|---:|---:|
@@ -40,11 +49,28 @@ The conditional statement changes the test row only while `used = 0`. These are 
 
 “Apply **at most once**” has a loophole. Disabling every coupon satisfies it. A reviewer should also require a valid coupon to succeed.
 
-The [reviewed rules example](../examples/contracts/rules.json) freezes the variable bounds, initial values and safety rules. It also requires eight examples to work. Either request can succeed alone and both must finish in all six orders. A request that reads an already-used coupon can skip its second turn in the model because it makes no further change. The proposed model supplies the actions.
+The [reviewed rules example](../examples/contracts/rules.json) freezes the variable bounds, initial values and safety rules. It also requires eight examples to work. Either request can succeed alone and both must finish in all six orders. A request that reads an already-used coupon can skip its second turn in the model because it makes no further change. The proposed model supplies the actions. Try the example with its published fingerprint.
+
+```sh
+python3 -IB contract.py check examples/contracts/atomic.json \
+  --against examples/contracts/rules.json \
+  --digest 23e742f6840944c890b47754efd486f25018eeddb055c0669ee5886792714413 --json
+```
+
+Expect `HOLDS`, nine states and eight examples checked. Changing the proposed limit to two stops the check. A model that refuses every discount fails the first success case. For a comparison, replace `atomic.json` with `split.json`. The checker reports the safety violation before attempting the examples.
+
+### Use this safeguard on a real change
+
+1. Agree on what the rule means first. Include at least one example that **must succeed**. Review which real operations the model treats as indivisible.
+2. A reviewer owns a separate rules file. Use `bounds`, `initial` and `invariants` from the agreed model plus `cases` instead of `actions`. Supply 1 to 32 named cases. Each gives 1 to 128 action names in `steps` and the required final values for one or more variables in `expect`.
+3. The reviewer runs `python3 -IB contract.py fingerprint rules.json` and records the SHA-256 in a separate trusted place. A fingerprint identifies exact bytes, including line endings. It cannot certify the author or the intent. Do not ask the candidate to select the expected digest.
+4. Run `check` with both `--against` and `--digest` using a trusted copy of the checker. The checker compares the target, explores all reachable states, then replays the required examples by name with a separate evaluator. Keep the JSON result and both file digests with the application tests. Recheck from a clean checkout for consequential decisions.
+
+The JSON output labels a matching target `digest-matched`. A run without these flags is labeled `exploratory` and checks the model's own rules. It leaves the question of who approved the rules open. Even a pinned target leaves the proposed **actions** to review. Missing behavior in the model can hide a real bug.
 
 ### Challenge the model
 
-Suppose an edit prevents one of the requests from finishing when the other wins. There is still no double discount. A success example catches the missing outcome. Deliberately changing a single condition or action to check whether the tests notice is **mutation testing**.
+Remove `A_sees_existing` from a disposable copy of `atomic.json`. With only the safety rule, the result is still `HOLDS`. When B wins the race, A can get stuck without a second discount. With the pinned examples, `ABBA` now fails. Try removing any one of the eight actions. Each omission must block a positive result. This is a mutation test of the model and its examples. It does not establish general progress or termination.
 
 A second calculation checks what the examples add. It builds a table for all 27 combinations of the three variables and follows the enabled actions until no new states appear. It tries **62 single edits** to the guarded example. These omit an action, change one condition or assignment, or remove, double or reverse an increment.
 
@@ -55,16 +81,50 @@ A second calculation checks what the examples add. It builds a table for all 27 
 | Inconclusive | 28 | Coverage or domain checks prevent a conclusion. |
 | All checks hold | 0 | No edit in this set qualified. |
 
-With Node.js 20+, try the two offline checks in a trusted checkout.
+With Node.js 20+, run `node benchmarks/contract_mutations.mjs` to check the [recorded cases](../benchmarks/contract_mutations.csv). Run `python3 -m unittest test_contract` to compare the Python checker to the same table. This [second calculation](../benchmarks/contract_mutations.mjs) is specific to the coupon example. It shares the requirements and model with the Python checker. Agreement cannot reveal a missing business requirement. An inconclusive result does not establish a defect.
 
-```sh
-node benchmarks/contract_lab.mjs
-node benchmarks/contract_mutations.mjs
+## Check your own model
+
+Save the following as `stock.json`. A warehouse has two items. Selling one must preserve the total number of items accounted for.
+
+```json
+{
+  "bounds": {"available": 2, "sold": 2},
+  "initial": {"available": 2, "sold": 0},
+  "actions": [
+    {"name": "first", "when": {"available": 2}, "add": {"available": -1, "sold": 1}},
+    {"name": "last", "when": {"available": 1}, "add": {"available": -1, "sold": 1}}
+  ],
+  "invariants": [
+    {"name": "ConserveStock", "sum": ["available", "sold"], "min": 2, "max": 2}
+  ]
+}
 ```
 
-The [interactive check](../benchmarks/contract_lab.mjs) compares the displayed totals with the two models. The [table calculation](../benchmarks/contract_mutations.mjs) verifies the [62 recorded edits](../benchmarks/contract_mutations.csv). These checks apply to the coupon example. They share the same business rule, so agreement cannot reveal a missing requirement.
+```sh
+python3 -IB contract.py check stock.json --json
+```
 
-**Optional preview.** The [Python checker and database walkthrough](https://github.com/bhaskar4006/engineering-factory/blob/b3ecaee32b82229c37cf83df06ef8a547291be8d/docs/contracts.md) add a way to check another finite model and to pin a reviewed target by its SHA-256 digest. They are available in the [preview branch](https://github.com/bhaskar4006/engineering-factory/pull/1). Use the checkout instructions there to try those commands.
+Expect `HOLDS` and three reachable states. Delete the `"sold": 1` increment from the second action, keeping the JSON valid. Run it again. Expect `VIOLATED` with the steps `first` and `last`. Restore the example, then try `--max-states 2` for an inconclusive search.
+
+In a [prepared session](sessions.md), substitute `.factory-tools/contract.py` for `contract.py`. That copy supports `check` with your own model. The bundled demo data stays in the Factory folder. For an existing toolchain, use your team's established checker.
+
+### Describe the model precisely
+
+- `bounds` assigns each variable an inclusive upper bound between 1 and 1,000,000. Values start at zero or above. `initial` sets every variable. Declare up to 24 variables, 64 actions and 24 rules. Names start with a letter and use up to 48 ASCII letters, digits, hyphens or underscores.
+- An action is enabled when **all** its `when` equalities hold. An empty map always matches. `set` assigns integers. `add` applies nonzero signed changes. Updates happen together, with one operation per variable. Separate the steps a real system could interrupt.
+- An invariant adds distinct variables in `sum`, then applies inclusive `min`, `max` or both. One variable is a valid sum. Only declarative JSON is accepted. The checker never runs expressions from the model.
+- The search follows all reachable states in breadth-first order and remembers earlier visits. It checks the initial state too. A failure includes the path to a violating state. For a complete search with unit-cost steps, the first counterexample uses the fewest steps. Cycles do not force repeated work.
+- The input limit is 64 KiB. The default is 25,000 distinct states, adjustable up to 50,000. The checker also stops at 500,000 enabled transitions. These limits are independent of the research budget. The checker tests each new in-domain state as soon as it reaches it. An observed violation still produces a counterexample when there is no room to queue that state. In the JSON, `states` counts retained states and `examined` counts safety checks. A limited search can check more states than it retains.
+
+| Result of `check` | Exit | Meaning |
+|---|---:|---|
+| `HOLDS` | 0 | The reachable model was exhausted and every stated safety rule held. |
+| `VIOLATED` | 1 | A reachable counterexample was found or a required example failed. Replay it against the implementation. |
+| `INCONCLUSIVE` | 2 | A budget, a domain boundary, an unexercised action or a model with no state change prevents a positive claim. |
+| Bad input | 2 | Fix the data or the path. No proof was produced. |
+
+`demo` exits successfully when it reproduces **both** expected outcomes, including the failure. For a required check use `check`, retain the model digest and treat every nonzero exit as unresolved.
 
 ## Carry the rule through release
 
@@ -81,7 +141,7 @@ For example, if the release replaces the database with a cache and an asynchrono
 
 ## Where the proof ends
 
-List the assumptions behind each indivisible operation. Check that the actual implementation enforces them. A proof of safety applies to the finite model only. It cannot establish eventual completion, availability, timing, optimality or equivalence to application code. A terminal state can be intentional. For distributed protocols, unbounded data or progress guarantees, use a suitable specialist tool and review the model with a peer.
+List the assumptions behind each indivisible operation. Check that the actual implementation enforces them. The checker proves safety for the finite model only. It cannot establish eventual completion, availability, timing, optimality or equivalence to application code. A terminal state can be intentional. For distributed protocols, unbounded data or progress guarantees, use a suitable specialist tool and review the model with a peer.
 
 [One goal per project](sessions.md) · [Explore alternatives](iterations.md) · [Review by risk](review.md)
 

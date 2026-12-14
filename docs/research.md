@@ -67,3 +67,5 @@ team,pair,ticket_alias,assigned_workflow,status,manual_takeover,elapsed_min,auth
 [harness]: https://openai.com/index/harness-engineering/
 [branch]: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
 [security]: https://docs.github.com/en/actions/reference/security/secure-use
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

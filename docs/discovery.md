@@ -86,3 +86,5 @@ Only a unique name match in the same ecosystem creates a proposed link. Third-pa
 The command uses local `rev-parse`, `ls-tree` and raw `cat-file` reads. It ignores uncommitted files, replacement refs, hooks and checkout filters. Lazy retrieval and Git transport protocols are disabled. Missing objects stop the scan. It never runs package scripts, follows submodules, installs dependencies, builds code or writes inside input repositories.
 
 Use trusted checkouts in a stable local directory. Hidden, unsupported, vendored `vendor` and `node_modules` paths are excluded. Manifest symlinks are skipped. Scope is limited to 1–16 checkouts, 16 MiB of tree listing per checkout, 300 eligible manifests total, 256 KiB per manifest, 8 MiB of aggregate manifest data and 15 seconds per Git read. The catalog must fit the schema’s 2 MiB file limit. Oversized individual manifests are reported and skipped. For larger estates, discover smaller groups and review cross-group dependencies explicitly before combining catalogs.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

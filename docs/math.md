@@ -1,5 +1,7 @@
 # The math behind the workflow
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 **Use the question to choose the method.** You can use every idea on this page without an AI tool.
 
 | Your question | Mathematical idea | Try it |

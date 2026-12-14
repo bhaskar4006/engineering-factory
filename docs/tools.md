@@ -1,5 +1,7 @@
 # Choose a workflow
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 **Start with [one goal per session](day-one.md).** Give the project an outcome, any constraints and the behavior to protect. The assistant selects the work from your wording. You can also [use the pattern without skills](pattern.md).
 
 | Example request after `factory-goal` | Workflow | What comes back |
@@ -27,7 +29,7 @@ flowchart TD
 
 Subagents run in parallel where supported. The coordinator reports any fallback. [See the feature map](images/goals.png) or [try two projects](parallel-work.md).
 
-[Work on separate goals](sessions.md) or [install in an existing project](day-one.md). For a retry or competing updates, [check a critical rule](contracts.md) and replay a failing sequence. Ordinary edits can use their usual tests.
+[Launch one worktree per project](sessions.md) or [install in an existing project](day-one.md). For a retry or competing updates, [check a critical rule](contracts.md) and replay a failing sequence. Ordinary edits can use their usual tests.
 
 ## Learn the pattern
 

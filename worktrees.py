@@ -55,8 +55,8 @@ def git(repo, *args):
 def validate(manifest):
     ensure(isinstance(manifest, dict) and set(manifest) == {"base", "tasks"}, "Expected base and tasks")
     base, tasks = manifest["base"], manifest["tasks"]
-    ensure(isinstance(base, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,159}", base),
-           "Use the name of a local branch")
+    ensure(isinstance(base, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+/-]{0,159}", base),
+           "Use a local branch of 1 to 160 ASCII letters, digits, . _ + / or - starting with a letter or digit")
     ensure(isinstance(tasks, list) and 1 <= len(tasks) <= MAX_TASKS,
            f"Choose between 1 and {MAX_TASKS} tasks")
     ids = set()
@@ -71,6 +71,9 @@ def validate(manifest):
         ensure(isinstance(purpose, str) and purpose.strip() and purpose.isprintable()
                and len(purpose) <= 240, f"{key} needs a short, single-line purpose")
         ensure(task["writes"] or task["reads"], f"Declare at least one path for {key}")
+        if task["writes"] == ["."]:
+            ensure(task["reads"] == [], "A project session covers the full repository")
+            continue
         for kind in ("writes", "reads"):
             paths = task[kind]
             ensure(isinstance(paths, list) and len(paths) <= 40, f"Use up to 40 {kind} per task")
@@ -124,6 +127,9 @@ def check_tree(repo, sha, tasks):
     # is never accepted as a parent of a proposed new file.
     reads = {name for t in tasks for name in t["reads"]}
     paths = reads | {name for t in tasks for name in t["writes"]}
+    if paths == {"."}:
+        # A whole-project declaration claims no specific file at the base.
+        return set()
     levels = {}
     for name in paths:
         parts = name.split("/")
@@ -239,6 +245,8 @@ def inspect_task(task, base, sha, registry, refs, common, tracked, scopes):
             return "conflict"
         return "pending"
     for name in task["reads"] + task["writes"]:
+        if name == ".":
+            continue
         local = path / name
         if local.resolve() != local:
             return "conflict"
@@ -300,7 +308,7 @@ def recheck(snapshot):
         raise ValueError("Invalid worktree report or inaccessible checkout") from None
 
 
-def create(repo, manifest, approval):
+def create(repo, manifest, approval, *, require_new=False):
     """Serialize local factory creators without a persistent lock file or global registry."""
     import fcntl
 
@@ -312,14 +320,18 @@ def create(repo, manifest, approval):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise ValueError("Another factory creator is active. Check status and retry.") from None
-        return _create_locked(root, manifest, approval, common)
+        return _create_locked(root, manifest, approval, common, require_new)
     finally:
         os.close(fd)
 
 
-def _create_locked(repo, manifest, approval, common):
+def _create_locked(repo, manifest, approval, common, require_new=False):
     plan = report(repo, manifest)
     ensure(plan["approval"] == approval, "Approval mismatch. Review a fresh plan.")
+    # Project launchers must never claim a worktree created since their preview.
+    if require_new:
+        ensure(all(row["status"] == "pending" for row in plan["tasks"]),
+               "Another session claimed this worktree. Review a fresh plan.")
     blocked = [row["id"] for row in plan["tasks"] if row["status"] not in ("pending", "ready")]
     ensure(not blocked, "Check changed or conflicting worktrees for " + ", ".join(blocked)
            + ". Compare the plan with active task declarations.")

@@ -53,3 +53,5 @@ Use UTF-8 CSV under 16 MiB, up to 100,000 rows. Keep real logs and reports in ap
 Append `--json` to `demo` or `order` for structured output with the CSV digest. A successful analysis exits 0 even on STOP. Invalid CSV exits 2. Record the data window, input digest, code revision, original order, proposed order, assumptions and actual result from a fresh CI run. Revert if the change slows the long tail or breaks a dependency.
 
 For parallel builds, try the [assignment benchmark](experiments.md) and [40-trial experiment](iterations.md). Each uses an independent evaluation window to challenge its selected proposal.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

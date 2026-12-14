@@ -102,3 +102,5 @@ python3 factory.py --policy pilot.local.json draft runs/shared-01 \
 The same inputs are checked again. The graph fingerprint covers the selected package, the upstream and downstream packages, their declared relationships, package owners, contract and test paths, and pinned revisions. A new downstream consumer or changed affected revision invalidates the old plan. An unrelated package owner change can leave it valid. A new commit to an affected repository changes its pin even if it edited an unrelated file. The exact Git base and issue still have to match. The catalog cannot discover unrecorded behavior or verify an external service automatically.
 
 The packet cannot be attached retroactively. A shared change always needs a human peer. Verify the actual consumers, end-to-end behavior and rollout outside this single-function exercise. See the [source comparison](spec-research.md) for when to use a different process.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

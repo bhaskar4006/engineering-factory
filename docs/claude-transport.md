@@ -57,3 +57,5 @@ One successful standard build uses one builder invocation and two independent re
 `usage.jsonl` records requested and, when unambiguous, resolved model IDs, status and token counts. Input totals include uncached input, cache reads and cache writes when all are reported. The local three-rate cost sheet cannot price cache writes or multiple model IDs in one invocation. Such rows deliberately show incomplete coverage and stay out of the subtotal. A timeout can still incur cost. Check the provider's usage ledger before retrying. Start a fresh attempt after correcting the cause.
 
 See Anthropic's [headless mode and structured outputs](https://code.claude.com/docs/en/headless), [CLI flags](https://code.claude.com/docs/en/cli-reference) and [cost tracking](https://code.claude.com/docs/en/agent-sdk/cost-tracking) for implementation details.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

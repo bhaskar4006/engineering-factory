@@ -37,6 +37,16 @@ Verify findings against permitted inputs. Resolve discrepancies with an example 
 
 Only an explicit implementation goal permits edits and test runs. The coordinator is the only writer. Confirm files have not changed unexpectedly. Reproduce the problem or capture current behavior. Make the smallest reversible change and add a focused test where needed. Run trusted, permitted local checks for the intended and preserved cases. Stop before irreversible work or unsafe execution. Never weaken tests or change policy. A concrete failure can justify one narrow correction and retest.
 
+## Check a critical rule when needed
+
+For a retry, race or irreversible update, identify a safety rule that must hold after every step. For example, one coupon must never discount the same cart twice. Model only when a plausible sequence could break a consequential rule and the state space is small. Skip this step for routine edits. No automatic self-review.
+
+During approved implementation only, prefer the project's established checker. If the trusted Factory session supplied `.factory-tools/contract.py`, an approved alternative is a small declarative JSON model checked with `python3 -IB .factory-tools/contract.py check MODEL.json --json`. Confirm the trusted tool and model location before use. Use bounds and initial maps of nonnegative integers, actions with name, when (equalities) and set or add maps, and invariants with name, sum (a list of variables), min or max. Model reads and writes separately unless the real storage operation is atomic. Include the original failure. Never weaken a rule to get a pass.
+
+For a reviewed contract, require both the fixed rules file and its separately supplied SHA-256. Append `--against RULES.json --digest REVIEWED_SHA256`. The rules fix bounds, initial values, invariants and required success cases. Never create or update your own approval digest. If either input is missing, label the result exploratory. A safety check that allows zero discounts also needs a test that a valid discount works.
+
+The coordinator alone can run the check and replay a counterexample as a regression test. A failed or incomplete required check blocks a readiness claim. Report the exact rule, assumptions, state count, missing cases and real test result. HOLDS covers only the model. If the tool or authority is missing, propose the model and label it unverified. Never treat a model as proof of deployment or of the whole application.
+
 ## Hand back one result
 
 Summarize status, actual workers or fallback, decision, changed files, checks run and outcomes, missing evidence and one next action. Distinguish proposed, tested and deployed. Do not promise progress after the session closes.

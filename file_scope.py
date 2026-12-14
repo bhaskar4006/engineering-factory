@@ -9,6 +9,10 @@ def related_paths(paths):
     """
     by_name = {path.casefold(): [] for path in paths}
     for path in by_name:
+        # A project session declares the whole checkout with one root marker.
+        if "." in by_name and path != ".":
+            by_name["."].append(path)
+            by_name[path].append(".")
         parent = path
         while "/" in parent:
             parent = parent.rsplit("/", 1)[0]

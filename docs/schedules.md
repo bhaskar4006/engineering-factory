@@ -22,3 +22,5 @@ python3 dashboard.py --repo 'A=example/service-a' --repo 'B=example/service-b' \
 Use a read-only identity, a private output location, a fixed working directory, one run at a time, a timeout and an owner for missing or stale snapshots. Title-free data can still be sensitive. Never publish that report in a public repository.
 
 Keep self-review off file edits, prompts, sessions, commits, pushes and builds. Do not schedule agent calls, approval, merges, deployments, ranking or permission changes. The factory's supervised build is a separate explicit operation that includes two independent model critiques. For a local check without any model call, see [the lab](onboarding.md).
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

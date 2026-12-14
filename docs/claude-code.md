@@ -1,5 +1,7 @@
 # Use Claude Code
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 For the example, start `claude` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing Claude Code login. Normal model usage and data policies apply.
 
 **Type `/` in Claude Code chat.** Select the command and add your goal.

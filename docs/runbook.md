@@ -152,3 +152,5 @@ Review the pull request head and release SHA separately. Verify the environment 
 ## Staging handoff
 
 Record the exact commit, CI run, journey steps, expected and observed results, old behavior preserved, owner, recovery command or runbook, stop threshold and observation window. Use synthetic data. Rehearse the reversal. Have a person verify the original report in staging. Do not use automated review results as deployment authorization. After a verified release, the owner closes the issue as completed and records any escapes.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

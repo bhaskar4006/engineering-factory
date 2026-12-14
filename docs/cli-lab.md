@@ -57,3 +57,5 @@ python3 factory.py --policy pilot.local.json check runs/task-01/baseline runs/ta
 ```
 
 Keep the full evidence private. A human owns publication and release decisions.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

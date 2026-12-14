@@ -66,3 +66,5 @@ Use one publisher per release. The tool scans open and closed issues, ignoring p
 After a timeout or interruption, inspect GitHub and rerun the read-only command. An existing match will be reused, including a closed one with a completed reason. An issue closed without completion or a conflict stops the run so the owner can reconcile edited or duplicate issues and confirm the intended release version. If both identifiers are removed or a ticket was deleted, inspect the original release manually. Concurrent publishers can race because GitHub issue creation has no atomic uniqueness guarantee.
 
 Run `python3 -m unittest -v test_release` to exercise offline planning, precedence, retries and the simulated GitHub transport.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

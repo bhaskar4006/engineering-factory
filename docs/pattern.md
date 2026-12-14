@@ -1,5 +1,7 @@
 # Use the pattern with your own tools
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 **Define the goal → Research and build → Observe**
 
 Try this in your next issue. You can work with a colleague, an AI assistant or both. For a small change, the issue and its test can carry the whole decision.

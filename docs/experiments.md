@@ -92,3 +92,5 @@ Keep the proposal, measurement and decision separate. This evaluator covers inde
 ## Optional Claude Code proposals
 
 For an authorized provider run, choose `--model claude-code:sonnet` with the existing `--generate` option. The [Claude Code transport](claude-transport.md) requires an approved API key. This changes the proposal source. The fixed evaluator, Docker requirements, holdout and maximum proposal count still apply. The [interactive research skill](day-one.md) drafts an experiment for any stack. It never starts this program.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

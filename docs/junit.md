@@ -62,3 +62,5 @@ report=$(mktemp -d) && node --test-reporter=junit client.test.mts > "$report/cli
 Record the exit status and confirm that each expected case appears by name. This command executes the file directly and can omit suite setup or other files. Avoid using it on untrusted tests. For the bundled client use [the exercise runner](../examples/welcome/README.md) to supply its inputs and verify the exact three case names and outcomes.
 
 Run `python3 -m unittest test_junit` to check the comparator locally.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

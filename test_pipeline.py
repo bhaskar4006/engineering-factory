@@ -76,6 +76,23 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual(len(attempts), len({event["id"] for event in attempts}))
         self.assertEqual((p.ROOT / "examples/pipeline/demo.html").read_text(), p.render(snap))
 
+    def test_demo_single_change_and_empty_poll_need_no_pool(self):
+        with patch.object(p, "ThreadPoolExecutor", side_effect=AssertionError("Unexpected pool")):
+            self.assertEqual(len(p.demo()["changes"]), 6)
+            self.assertEqual(p.observe(self.snap, self.src, at=when(50))["changes"], [])
+            self.assertEqual(self.poll()["sha"], HEAD)
+
+    def test_serial_poll_keeps_push_windows_and_read_sharing(self):
+        self.src.events = [head(event="later", minute=20), head(event="first", minute=2),
+                           head(OTHER, event="other", minute=1)]
+        self.start["deployments"] = [row(minute=25, created=when(18))]
+        with patch.object(p, "ThreadPoolExecutor", side_effect=AssertionError("Unexpected pool")), \
+                patch.object(self.src, "inspect_sha", wraps=self.src.inspect_sha) as inspect:
+            self.poll(branches=["fix"], workers=1)
+            self.assertEqual(inspect.call_count, 2)
+            self.assertEqual([(r["event_id"], r["status"]) for r in self.snap["changes"]],
+                             [("later", "No evidence"), ("first", "Deployed"), ("other", "No evidence")])
+
     def test_green_ci_and_staging_are_not_production(self):
         self.assertEqual(self.poll()["status"], "No evidence")
         self.start["runs"].append(row(name="Tests"))

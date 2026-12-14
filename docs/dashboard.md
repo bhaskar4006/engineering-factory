@@ -81,3 +81,5 @@ python3 -m unittest -v test_dashboard test_review_calendar
 ```
 
 The tests use local fixtures and simulated API responses. They check fresh review cycles, target boundaries, pagination, overlapping labels, escaped content, failed refreshes, read-only queries and title suppression.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

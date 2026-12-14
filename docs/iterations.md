@@ -204,3 +204,5 @@ python3 iterate.py plan reports/private-trial/calibration "$GATE" reports/next.j
 ```
 
 Use `--context unchanged` only after verifying that the estimator, workload and runners still match. Omitting the flag defaults to unknown. The preview prints an assignment and never updates CI. Keep the commitments outside the report folder. They detect changes relative to a known digest, without authenticating the person who supplied that digest. Each final command refuses an existing output. Avoid repeated tuning against the same evaluation window. Set the budget and stopping rule on `train` only. The default is 40 distinct trials. If the data cannot produce enough different assignments, the runner stops without recording a winner.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

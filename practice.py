@@ -5,7 +5,8 @@ import tempfile
 
 import skills
 
-CHECKOUT = "Fix checkout so retrying a coupon never discounts the same cart twice. Keep other coupons working. Add and run local tests."
+CHECKOUT = ("Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. "
+            "Keep other coupons working. Add and run local tests.")
 ORDERS = "Investigate whether retrying only failed orders can lose an order. Explain the risk and propose a test. No edits."
 PROJECTS = {
     "checkout": ("examples/sessions/checkout", ("coupon.mjs", "coupon.test.mjs", "README.md"), CHECKOUT),

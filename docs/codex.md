@@ -1,5 +1,7 @@
 # Use Codex
 
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)
+
 For the example, start `codex` in the disposable [Checkout practice folder](parallel-work.md). In [your own project](day-one.md), replace the example with your goal. Use your existing account. Normal model usage and data policies apply.
 
 **Type `$` in Codex chat, outside the terminal shell.** Pick the skill name and add your goal in the same message. A plain question does not explicitly select a skill.

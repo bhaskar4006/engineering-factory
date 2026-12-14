@@ -79,3 +79,5 @@ Pilot on comparable changes. Record clarification time, requirement-driven rewor
 [openspec-worksets]: https://github.com/Fission-AI/OpenSpec/blob/288182470c89874d098609396b98ce129ff4d4ab/docs-lab/multi-repo/worksets.md
 [pact_deploy]: https://docs.pact.io/pact_broker/can_i_deploy
 [repo_manifest]: https://gerrit.googlesource.com/git-repo/+/HEAD/docs/manifest-format.md
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

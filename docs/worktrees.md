@@ -1,5 +1,7 @@
 # One local Git worktree per task
 
+**One goal in a separate project?** [Start a project session](sessions.md) to prepare a dedicated worktree with its coordinator. It reserves the whole checkout using a single `writes` entry of `"."` and an empty `reads` list. That marker conflicts with every other declared scope in this Git repository. It is a coordination record. It does not grant access or enforce filesystem isolation.
+
 Use two worktrees when a developer can make progress on independent changes. Each worktree has its own branch, working files and index. You can leave unfinished edits in one tab while running a check in the other. Keep each task small enough to review separately. If the queue is backed up, review an existing change first.
 
 **Git worktrees share the object database, refs, repository configuration and usually hooks. They do not provide security isolation.** Use a trusted, fully cloned local repository on Linux or macOS, a recent Git with `worktree list --porcelain -z`, and Python 3.11 or newer. Check local filters and shell startup behavior before using a repository. Keep untrusted generated code inside the [isolated verifier](runbook.md).
@@ -35,7 +37,9 @@ cat reports/worktrees.json
 
 Each branch starts at the same immutable commit. The command creates new branches without force or upstream tracking. A clean worktree can be reused only for its original task, including its purpose, ordered paths, base branch and starting revision. If the base or plan changed, inspect a fresh plan before proceeding. A status report is a snapshot. Recheck before relying on it.
 
-## 3. Use one tab per task
+<a id="3-use-one-tab-per-task"></a>
+
+## 3. Open each task in its own working folder
 
 For managed tabs, follow the [Herdr guide](herdr.md). Preview first. Opening tabs requires its own reviewed digest and all worktrees must be ready.
 
@@ -111,3 +115,5 @@ git branch -d factory/csv-export
 ```
 
 Git removes the declaration with the linked worktree's metadata. Repeat the inspection for each task. If a check fails or Git refuses removal, stop and preserve the branch for its owner. Keep the private report out of version control because it contains local paths and task descriptions.
+
+[All guides](README.md) · [First lesson](tutorial.md) · [Find a skill or agent](tutorial.md#open-the-instructions)

@@ -1,4 +1,25 @@
-# One workspace with a tab for each task
+# Set up Herdr
+
+[Documentation index](README.md) · [Continue the first lesson](tutorial.md#2-give-the-coordinator-one-goal)
+
+**Herdr is the preferred terminal for the Factory.** It keeps a separate project visible in each tab. Your coding assistant runs the agents. You can also use your usual terminal.
+
+## Start one session
+
+1. On Linux or macOS, use `brew install herdr` if you already use Homebrew. Otherwise choose the [official release for your system and CPU](https://github.com/herdrdev/herdr/releases) and follow the [installation guide](https://github.com/herdrdev/herdr/blob/fc0f99a5c54e40e60270c4f91c20ebaef03bb924/docs/next/website/src/content/docs/install.mdx).
+2. In your regular terminal, run the commands below. The second one starts or reattaches to a local session called `factory`.
+3. Inside Herdr, run `pwd`. Change into the project you meant to open. In a Git repository, check `git status --short --branch` before editing.
+
+```sh
+herdr --version
+herdr --session factory
+```
+
+**Try one tab first.** Open [the checkout lesson](tutorial.md#2-give-the-coordinator-one-goal). When you have another project, press **Ctrl+B**, release, then press lowercase **c** to open a new tab. Use the same prefix with **n** or **p** to switch tabs, **?** for help or **q** to detach. Reconnect with `herdr --session factory`. Detaching leaves the session running. Rebooting the machine can stop the work. [Default shortcuts](https://github.com/herdrdev/herdr/blob/fc0f99a5c54e40e60270c4f91c20ebaef03bb924/docs/next/website/src/content/docs/keyboard.mdx)
+
+## Optional layout for a team
+
+The example below creates several task tabs for people who want a dedicated place for each activity. You can skip it in the first lesson. Run the helper from a second terminal in the Factory checkout with a local `main` branch. The helper needs a **full Git clone** for the worktree example.
 
 Use a [Herdr](https://github.com/herdrdev/herdr) workspace to keep independent work visible in one terminal window. Each build tab opens its own [Git worktree](worktrees.md). Three shared tabs start in the original checkout. The example has five tabs.
 
@@ -56,7 +77,7 @@ Select the new **Factory** workspace in Herdr. The helper requests no focus chan
 
 The helper talks to the already-running local session. It never starts a server, contacts a remote machine, launches an agent or watcher, submits terminal input, schedules work or closes a pane. Herdr itself creates normal shell processes. Check your shell startup scripts, plugins and session restore settings first. For offline work, review Herdr's own background update and saved machine settings. This helper does not change them.
 
-**Keep the session when you leave.** With default shortcuts, press Ctrl+B then Q to detach. Reattach with `herdr --session factory`. Once editing starts, reattach directly instead of asking the helper to open dirty worktrees again.
+**Keep the session when you leave.** With default shortcuts, press Ctrl+B then lowercase q to detach. Reattach with `herdr --session factory`. Once editing starts, reattach directly instead of asking the helper to open dirty worktrees again.
 
 ## If opening stops
 
