@@ -191,7 +191,7 @@ class Worktrees(unittest.TestCase):
             self.assertEqual(local(target, "rev-parse", "HEAD"), self.base)
             self.assertFalse((target / "ran-hook").exists())
             self.assertFalse((target / "untracked").exists())
-            self.assertEqual((target / dirty.name).read_text(), "committed content\n")
+            self.assertEqual((target / dirty.relative_to(self.repo)).read_text(), "committed content\n")
         self.assertEqual(local(self.repo, "status", "--porcelain"), initial)
         self.assertEqual(dirty.read_text(), "local edit\n")
 
