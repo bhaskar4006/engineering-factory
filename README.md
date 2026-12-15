@@ -26,6 +26,8 @@ A developer describes an intention, the desired outcome and the promises the sof
 
 An early idea stays in the running while the team tests others. That freedom to go back changes [how we decide when to stop exploring](#adaptive-stopping).
 
+The more ideas we try, the easier it is for one to get lucky. Choose one finalist, give it and the current version the same fresh work, and check whether the gain holds. [Try the comparison in two commands](docs/confirmation.md).
+
 <a name="choose-your-setup"></a>
 
 ## Ask your agent to set it up
@@ -109,6 +111,12 @@ Explore four distinct options first. Then count each new option that fails to be
 We [compared 40 settings](benchmarks/recall/README.md#how-we-tuned-the-rule), then tested a ten-trial plan with just one miss allowed on 2,000 fresh simulations. It averaged 5.08 trials versus 23.98 for a 40-trial plan that waited for the next improvement after trial 15. That saved 78.8% of search trials, with 11 fewer validation passes. Early stopping stays optional.
 
 [Compare the three approaches](docs/README.md#what-the-experiment-found) · [Try it in chat](docs/portable.md#plan-an-experiment) · [Replay a search](benchmarks/recall/README.md#replay-a-search)
+
+## Give the winner a fair test
+
+In a [replay of public CI histories](benchmarks/evolution/README.md), a promising rule appeared to catch failures much earlier. Two projects with just seven failed builds explained almost the entire gain. The existing rule did better on a separate Google history. We kept it.
+
+For noisy metrics, choose a worthwhile gain and reserve independent pairs before testing the finalist. If 12 of 16 pairs must beat the target, the fifth miss makes success impossible. You can stop measuring then. A positive result still needs the full batch and every required check. [See the math](docs/math.md#why-wait-for-the-whole-batch) or [try it locally](docs/confirmation.md).
 
 <a name="what-if-ai-had-to-show-its-work"></a>
 <a name="take-it-to-a-real-project"></a>

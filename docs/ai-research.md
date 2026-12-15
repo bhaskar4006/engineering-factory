@@ -24,6 +24,14 @@ Use [the project coordinator](day-one.md) when you want two independent investig
 
 To tune the research process itself, set a savings target and a minimum acceptable quality level. Compare different budgets and waits on the same development cases. Freeze one choice before trying it on fresh cases. [See the Factory’s 40-setting experiment](../benchmarks/recall/README.md#how-we-tuned-the-rule).
 
+## Give the finalist a fresh test
+
+Write one line per measured idea. Include its cost, score and worst case. Keep a simple alternative in the comparison. If different ideas succeed on different cases, try borrowing one detail within the remaining budget. Count the new proposal only after measuring it. Keep the checks fixed.
+
+In the [public CI replay](../benchmarks/evolution/README.md), the selected idea was already available at trial six. We compared 25 more options after the first 15. The extra work sometimes improved practice scores, yet the chosen rule failed to travel well. A different project changed the answer.
+
+For a noisy metric, fix the gain worth adopting, the largest acceptable loss and the number of fresh, independent pairs. Freeze one finalist. Test both versions on the same cases. Stop early if a required check fails or success becomes impossible. Wait for the entire batch before claiming a win. [Try the local comparison](confirmation.md). A skill request alone runs no experiments.
+
 ## Try it on a Java service
 
 Start in the Factory project. Review the [Java example](../examples/java-sqs/RetryLab.java) and [queue setting](../examples/java-sqs/template.yaml) before sharing them with your assistant. Choose one prompt in chat.

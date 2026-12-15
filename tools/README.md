@@ -24,6 +24,7 @@ Open `reports/tour/index.html` to follow sample changes through checks, review a
 | Separate concurrent projects | [worktrees.py](worktrees.py) · [herdr.py](herdr.py) | [Worktrees](../docs/worktrees.md) · [Herdr](../docs/herdr.md) |
 | Choose a research budget and compare ideas | [iterate.py](iterate.py) · [research.py](research.py) | [Experiments](../docs/iterations.md) · [Early stopping](../docs/iterations.md#try-adaptive-stopping-with-recall) |
 | Try a faster order for local checks | [lab.py](lab.py) | [Test scheduling](../docs/lab.md) |
+| Check one finalist on fresh cases | [confirm.py](confirm.py) | [Preview the rule and compare paired results](../docs/confirmation.md) |
 | Prepare and test a candidate | [agent.py](agent.py) · [parallel.py](parallel.py) | [Implementation loop](../docs/agent.md) · [Parallel work](../docs/parallel.md) |
 | Compare test results and route reviews | [junit.py](junit.py) · [review.py](review.py) | [Named tests](../docs/junit.md) · [Review policy](../docs/review.md) |
 | Plan a release and follow each push | [release.py](release.py) · [pipeline.py](pipeline.py) | [Release planning](../docs/release.md) · [Delivery tracker](../docs/pipeline.md) |

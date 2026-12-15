@@ -14,6 +14,7 @@ The first column links to the instructions. For an HTML example on GitHub, downl
 | [Use your own stack](../docs/day-one.md) | [Java and AWS retries](java-sqs/README.md) · [Python greeting](greeter/README.md) |
 | [See how a change crosses teams](../docs/architecture.md) | [System map](architecture/demo.html) |
 | [Compare different ideas](../docs/iterations.md) | [Experiment worksheet](research/worksheet.html) · [Replay a search](iterations/report.html) |
+| [Check a finalist](../docs/confirmation.md) | [Plan](lab/plan.json) · [Paired measurements](lab/pairs.csv) |
 | [Check a critical rule](../docs/contracts.md) | [Explore two concurrent requests](contracts/index.html) |
 | [Follow a deployment](../docs/pipeline.md) | [Delivery tracker](pipeline/demo.html) |
 

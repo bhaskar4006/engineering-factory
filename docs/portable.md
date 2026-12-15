@@ -102,6 +102,8 @@ Use `/factory-goal` in the main Claude Code or regular Kiro session if you insta
 2. Keep the best option that passes the checks, even if it came first. After four, count a miss each time a distinct measured option fails to beat that leader. If trial four leads and five through seven miss, stop at seven. A new leader at seven resets the count. If nothing qualifies, use the budget and keep the baseline.
 3. Record the stop reason, trial count and retained option. Check that option on fresh cases once. A failed check rules it out. Missing evidence leaves the outcome inconclusive.
 
+For noisy outcomes, one check can use a whole batch. Fix a gain target, a loss limit and the number of fresh independent pairs before testing. Log the cost, score and worst case for each option. A losing attempt can end when too few pairs remain to succeed. Never declare success partway through. The skill only plans the test. Run the [optional comparison tool](confirmation.md) separately in the Factory checkout.
+
 Omit the stop sentence to plan for all ten. Replace it with `Stop on first record.` to stop at the first qualifying improvement after four. Choose one rule in advance. [Record results from any stack](iterations.md#record-your-own-results) or [run the scheduling demo](iterations.md#try-adaptive-stopping-with-recall).
 
 ## One light check before a shared pilot

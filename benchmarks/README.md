@@ -6,6 +6,8 @@ On one Linux machine the optional `--jobs 2` run took less time in **32 of 40 pa
 
 To decide how long an agent should keep looking, [compare 1,000 searches with recall](recall/README.md), [see how a shorter plan did on 2,000 fresh cases](recall/README.md#how-we-tuned-the-rule) or [replay your own search](recall/README.md#replay-a-search).
 
+When a search produces a winner, [check whether it travels to another project](evolution/README.md). The study compares three search methods, five ways to confirm a noisy gain and an early exit for losing attempts.
+
 ## Reproduce the analysis
 
 The first run used commit [820693e](https://github.com/bhaskar4006/engineering-factory/commit/820693e099e6a4c2820d12339cdeac5ae273d255) with the second Unicode acceptance check. From the factory root, check the [raw timings](local-checks.csv) without starting Docker.

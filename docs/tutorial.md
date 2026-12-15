@@ -120,6 +120,8 @@ Look for the setting that tells the queue to respect a list of failed records. S
 
 For a larger decision, add `Budget 10 options. Stop after 3 misses.` to either `factory-goal` or `factory-research`. The assistant plans four broad options first and keeps earlier leaders. [Walk through the stopping rule](portable.md#plan-an-experiment). Skip the budget for an ordinary fix.
 
+If speed matters, save fresh work for the comparison. Ask the assistant to record each idea’s cost, result and worst case. Freeze one finalist. The [two-command exercise](confirmation.md) shows when there is enough evidence to discuss a change.
+
 ### Design
 
 How small can the change be? Give the assistant the decision and limits in your own words.

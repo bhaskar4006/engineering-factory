@@ -79,6 +79,24 @@ That waiting period is called patience. It buys a chance to discover a later imp
 
 For cheap experiments you can [budget 32 or 37 distinct options](iterations.md#try-37-distinct-schedules). If a cost or safety limit interrupts a planned full search, report it as incomplete. For a routine fix, start with a failing test and skip the search.
 
+## Why wait for the whole batch?
+
+Suppose every idea is equally good and each has a 5% chance of looking like a breakthrough by luck alone. If 40 such comparisons are independent, the chance of at least one false alarm is `1 − 0.95^40`, about 87%. Shared workloads and adaptive proposals change that number. The lesson is simple. Save fresh evidence for one frozen finalist.
+
+In the [paired example](confirmation.md) the target is more than 3% lower latency. On one workload the baseline takes 100 ms and the finalist takes 93 ms. The 7% gain clears the target. A result of 97 ms meets it exactly and counts as a miss.
+
+Imagine the finalist beats the target on at most half of comparable workloads. How surprising would 12 or more wins in 16 independent pairs be? At the boundary we can count the possibilities like fair coin flips. There are `2^16 = 65,536` sequences. Exactly 2,517 have at least 12 wins.
+
+```math
+P(X \ge 12) = \frac{\sum_{k=12}^{16} \binom{16}{k}}{2^{16}} \approx 0.0384
+```
+
+That 3.84% is the one-sided exact binomial probability under the boundary assumption. It measures how unusual this many wins would be under that assumption. It cannot tell us the probability that a change is safe. This version of the sign test counts ties as misses. A slow outlier or a failed requirement can still veto the result.
+
+After five misses only eleven wins remain possible. Stopping a losing attempt there is called curtailed sampling. [Checking every possible sequence](../benchmarks/evolution/results/early.json) gave the same advance decisions as waiting for all 16. An early lead still has to survive the entire batch.
+
+The probability calculation needs representative, independent cases with a fixed rule. Several timings during one machine incident can all lean the same way. Treat them as one block or collect new evidence. [See how correlation changed the result](../benchmarks/evolution/README.md#when-the-score-is-noisy).
+
 ## Which machine finishes last?
 
 Try a six-test puzzle. Two machines start together. Each runs one test at a time. Machine A gets one 10-second test. Machine B gets five 2-second tests. Both appear to have 10 seconds of work.

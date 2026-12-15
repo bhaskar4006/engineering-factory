@@ -38,6 +38,8 @@ The same request works with [`factory-research`](portable.md#plan-an-experiment)
 2. Keep the best option that passes the required checks. After the checkpoint, each new option that fails to beat it counts as a miss. An improvement resets the count. If nothing qualifies, use the full budget and keep the baseline.
 3. Stop after three consecutive misses or at ten trials. Check the chosen option on fresh cases. Keep the baseline if it fails.
 
+If timings vary, [compare one finalist against the baseline](confirmation.md) on a fixed batch of fresh cases. The [research report](../benchmarks/evolution/README.md) shows why a large average gain can disappear on another project.
+
 ### What the experiment found
 
 We tested 40 settings on 1,000 simulated scheduling problems. We chose one setting before comparing it with two familiar approaches on 2,000 new problems. Each trial tested a distinct way to schedule the same checks.
@@ -90,6 +92,7 @@ The rest is a reference. Open a topic when you need it.
 <summary>Run experiments and check results</summary>
 
 - [AI proposals](ai-research.md) · [Plan a budget in chat](portable.md#plan-an-experiment) · [Measure an improvement](math.md#did-the-team-really-save-time)
+- [Confirm one finalist](confirmation.md) · [When to stop measuring](math.md#why-wait-for-the-whole-batch) · [Replay the evidence](../benchmarks/evolution/README.md#reproduce-the-results)
 - [Run a search](iterations.md) · [Choose when to stop](iterations.md#try-adaptive-stopping-with-recall) · [Compare 40 settings](../benchmarks/recall/README.md#how-we-tuned-the-rule)
 - [Test scheduling](experiments.md) · [Find failures sooner](lab.md) · [A supervised implementation agent](agent.md)
 - [Formal verification](contracts.md) · [Compare named tests](junit.md) · [Review rules](review.md)

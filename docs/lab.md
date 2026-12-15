@@ -14,6 +14,8 @@ The bundled [CSV](../examples/lab/checks.csv) is synthetic. Among eleven failed 
 
 ## Run a local experiment
 
+For a different question, [compare a single finalist on fresh workloads](confirmation.md). That tool measures the consistency of a gain. This page uses a separate, stricter decision rule for serial CI. [See why testing more candidate orders left the default unchanged](../benchmarks/evolution/README.md#what-happened-on-public-ci-histories).
+
 ```bash
 mkdir -p reports
 python3 tools/lab.py measure > reports/archive-checks.csv

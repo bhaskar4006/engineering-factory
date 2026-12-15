@@ -29,6 +29,8 @@ For example, compare four ways to group a slow test suite. Keep the same workers
 
 ### Record your own results
 
+Record cost, score and worst case for each option. Keep the current version as a control. If measurements vary across runs, [compare one finalist on a fresh batch](confirmation.md). The stopping rule for the search no longer applies once you begin confirmation.
+
 Choose Compare your own experiments on the page from `python3 start.py`. The worksheet accepts measurements from any stack. Run the checks in your own environment first.
 
 Opening it from GitHub? The [worksheet file](../examples/research/worksheet.html) shows source code on GitHub. Choose Download raw file, save it as `worksheet.html` and open it in a browser. If you already have the repository, open `examples/research/worksheet.html` directly. No server or account is needed.
