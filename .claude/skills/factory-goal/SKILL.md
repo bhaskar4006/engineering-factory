@@ -43,13 +43,13 @@ Only an explicit implementation goal permits edits and test runs. The coordinato
 
 ## Optional experiment budget
 
-Use only an explicit human budget in the question, e.g. `Budget 10 options.` (B = 2 to 40, whole numbers). Plan only. No extra workers, tools or runs. The secretary problem inspired the 37% checkpoint. It cannot prove convergence.
+Use only an explicit human budget in the question like `Budget 10 options.` (B = 2 to 40, whole numbers). Plan only. No extra agents, tools or runs. The secretary problem inspired the 37% checkpoint. It cannot prove convergence.
 
-1. Fix the baseline, metric, tie-break, checks and stop rule first. Propose at least `ceil(37 * B / 100)` distinct alternatives (4 of 10, 15 of 40). Before narrowing, require measurements for that many. Exclude the baseline, repeated approaches and retries from trial and miss counts. Track their costs. Keep the best working candidate from any round.
-2. Default to all B. Clarify conflicting rules. After the checkpoint, use one requested rule. `Stop on first record.` takes the next qualifying improvement. `Stop after K misses.` counts consecutive distinct measured options that fail to beat a qualifying leader (positive integer K). A new leader resets the count, even on the last chance. Without a leader, continue up to B.
-3. Report the checkpoint, trials, stop reason and retained round from evidence only. Missing measurements or interrupted searches are inconclusive. Keep the baseline unless a qualifying candidate passes a fresh holdout check. Reject failures. Never tune on the holdout.
+1. Fix baseline, metric, checks, cost limit, tie-break and stop rule. Propose `ceil(37 * B / 100)` distinct options first (4 of 10, 15 of 40). To narrow, require measurements for each. Exclude the baseline, repeated approaches and retries from trial and miss counts. Track costs. Keep the best working candidate from any round.
+2. Default to all B. Clarify conflicts. After the checkpoint, `Stop on first record.` takes the next qualifying improvement. `Stop after K misses.` counts K consecutive measured options that fail to beat the leader (integer K > 0). Each new leader resets the count. Without a leader, continue to B.
+3. Report observed trials, checkpoint, leader and stop reason. Give cost, score and worst case per option. Incomplete evidence is inconclusive. Compare settings on the same development cases.
 
-To tune the rule, set cost and quality limits. Compare settings on the same development cases. Freeze one choice before checking fresh cases.
+Freeze one finalist. Keep the baseline unless the finalist passes a fresh holdout check. Never tune on the holdout. For noisy scores, fix the minimum gain, loss limit and count of independent pairs before testing. Stop measuring early only for a breach or too few pairs left to win. No early win. Keep all required checks.
 
 ## Check a critical rule when needed
 

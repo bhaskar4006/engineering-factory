@@ -30,7 +30,9 @@ class GoalResearch(unittest.TestCase):
             budget = budgets.pop()
             for phrase in ("Plan only", "cannot prove convergence", "Stop on first record.",
                            "Stop after K misses.", "After the checkpoint", "resets the count",
-                           "Without a leader", "fresh holdout check", "Never tune on the holdout"):
+                           "Without a leader", "fresh holdout check", "Never tune on the holdout",
+                           "cost, score and worst case", "Freeze one finalist", "independent pairs",
+                           "No early win", "Keep all required checks"):
                 self.assertIn(phrase, budget)
 
     def test_installed_clients_share_the_same_bounded_exploration(self):
