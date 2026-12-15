@@ -1,0 +1,47 @@
+{
+  "absolute_reduction": -0.013886590623500785,
+  "absolute_reduction_interval": [
+    -0.03977525358265832,
+    -7.178067061147409e-05
+  ],
+  "included_projects": 8,
+  "mean_loss": {
+    "challenger": 0.4886360030419484,
+    "checkpoint": 0.4886360030419484,
+    "current": 0.5190044075647633,
+    "failure_per_second": 0.4908030426030012,
+    "reference": 0.4747494124184476,
+    "shortest": 0.5111193136068511
+  },
+  "mean_p90": {
+    "challenger": 0.7492361283203876,
+    "checkpoint": 0.7492361283203876,
+    "current": 0.8347580657794316,
+    "failure_per_second": 0.761155323170607,
+    "reference": 0.761155323170607,
+    "shortest": 0.7531869081895408
+  },
+  "p90_change": -0.011919194850219403,
+  "projects": 9,
+  "relative_reduction": -0.0292503587371711,
+  "rule": [
+    0,
+    1,
+    1,
+    0,
+    true
+  ],
+  "sha256": {
+    "abb-io": "ac6be995e87e03dfbb6c86c2fdd80ae6865388e343600d4533e5a776019e96ef",
+    "abb-paint": "22121e1ec16da1762fe7a2827cbf3e301edd3e91b2ad865efc739e91ec04f6b7",
+    "codec": "a7f467fdb200f2511072ca0434752e9c9b875d1742ed38f4010af6a203a45186",
+    "compress": "ed52a1e492b0d71c2722e12bd4f0383826b55ad8b9671228f623e14163a82ae9",
+    "imaging": "d722cb6d5fdf5df29bce4bc756af1267d311dde6aaf35f0971aab32f00a647c0",
+    "io": "ef854af97ee10b939974a200e7d028a400d03d96e2721c6e98980018ffc8ec90",
+    "lang": "831840c7b43e81708b8be337d78e6db9b70202753a5b5820889a36352d4d43bf",
+    "lexis": "99f94e0de6421a333b78a19613ed3d812e398ce4495ff0b00d7fc6518230aa97",
+    "math": "c2b17bcf107f4427829b26461903b02532ff8e4bc3383fc6d0efd86265b5bcd0"
+  },
+  "ties": 4,
+  "wins": 0
+}
