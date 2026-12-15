@@ -118,6 +118,10 @@ In a [replay of public CI histories](benchmarks/evolution/README.md), a promisin
 
 For noisy metrics, choose a worthwhile gain and reserve independent pairs before testing the finalist. If 12 of 16 pairs must beat the target, the fifth miss makes success impossible. You can stop measuring then. A positive result still needs the full batch and every required check. [See the math](docs/math.md#why-wait-for-the-whole-batch) or [try it locally](docs/confirmation.md).
 
+We [checked all 65,536 possible sequences of wins and misses](benchmarks/evolution/README.md#save-effort-on-losing-attempts). Stopping losing attempts early never changed which candidates advanced. When each independent pair had a 50% chance of beating the target, the expected number of pairs fell from 16 to 9.9, a 38.1% reduction.
+
+My biggest takeaway is that the next frontier of autonomous engineering is teaching AI when to trust its own discoveries. The Factory now takes a measurable step toward that goal.
+
 <a name="what-if-ai-had-to-show-its-work"></a>
 <a name="take-it-to-a-real-project"></a>
 
