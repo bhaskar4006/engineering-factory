@@ -1,0 +1,17 @@
+case,metric,current,idea-06,checks
+workload-01,latency-ms,100,93,pass
+workload-02,latency-ms,120,112,pass
+workload-03,latency-ms,90,91,pass
+workload-04,latency-ms,200,189,pass
+workload-05,latency-ms,180,171,pass
+workload-06,latency-ms,80,76,pass
+workload-07,latency-ms,100,97,pass
+workload-08,latency-ms,120,115,pass
+workload-09,latency-ms,100,95,pass
+workload-10,latency-ms,110,105,pass
+workload-11,latency-ms,190,195,pass
+workload-12,latency-ms,250,230,pass
+workload-13,latency-ms,100,96,pass
+workload-14,latency-ms,200,184,pass
+workload-15,latency-ms,200,201,pass
+workload-16,latency-ms,150,143,pass
