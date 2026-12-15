@@ -127,7 +127,7 @@ python3 -B -m benchmarks.evolution.stress "$data/google-test.csv.gz" "$out"
 diff -qr benchmarks/evolution/results "$out"
 ```
 
-Python 3.12 and 3.13 produced identical output files in the recorded runs. Using the same data again verifies the computation. A new research decision needs new data.
+Python 3.12 and 3.13 produced identical output files in the recorded runs. Using the same data again verifies the computation. A new research decision needs new data. The manifest lists each file’s SHA-256. Project digests in the development and confirmation reports hash the concatenated binary file digests in input order. The Google report records the raw archive digest.
 
 ### Data notes and limitations
 
