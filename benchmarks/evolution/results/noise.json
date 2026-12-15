@@ -1,0 +1,9 @@
+{
+  "eligible": [
+    "fixed"
+  ],
+  "exact_boundary_probability": 0.0384063720703125,
+  "pairs": 16,
+  "selected": "fixed",
+  "wins_required": 12
+}

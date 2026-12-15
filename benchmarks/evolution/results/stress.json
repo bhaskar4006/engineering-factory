@@ -1,0 +1,70 @@
+{
+  "confirmation": {
+    "all": {
+      "by_cycle": {
+        "challenger": 0.2486282987210747,
+        "reference": 0.27122894159079197
+      },
+      "by_project": {
+        "challenger": 0.18246713012216462,
+        "reference": 0.31710279876829967
+      },
+      "different_order": 69,
+      "projects": 11,
+      "red": 260
+    },
+    "ten_red_each": {
+      "by_cycle": {
+        "challenger": 0.2653993940083223,
+        "reference": 0.2644888026625873
+      },
+      "by_project": {
+        "challenger": 0.2774355070745878,
+        "reference": 0.27573277528988016
+      },
+      "different_order": 40,
+      "projects": 3,
+      "red": 230
+    },
+    "without_two_largest_gains": {
+      "by_cycle": {
+        "challenger": 0.2524113525989824,
+        "reference": 0.25313377538093046
+      },
+      "by_project": {
+        "challenger": 0.18005210289180373,
+        "reference": 0.18122609708189583
+      },
+      "different_order": 62,
+      "projects": 9,
+      "red": 253
+    }
+  },
+  "google": {
+    "absolute_reduction": -0.008574167353608475,
+    "groups": 1260618,
+    "included_projects": 1,
+    "mean_loss": {
+      "challenger": 0.014005299945781683,
+      "checkpoint": 0.014005299945781683,
+      "current": 0.20035311309829257,
+      "failure_per_second": 0.005431132592173208,
+      "reference": 0.005431132592173208,
+      "shortest": 0.13733389503444576
+    },
+    "mean_p90": {
+      "challenger": 0.037593188061590156,
+      "checkpoint": 0.037593188061590156,
+      "current": 0.5335460603416196,
+      "failure_per_second": 0.015610903914611163,
+      "reference": 0.015610903914611163,
+      "shortest": 0.4490607246098884
+    },
+    "p90_change": 0.021982284146978993,
+    "projects": 1,
+    "relative_reduction": -1.5787070575232662,
+    "sha256": "44239237dc112bec066c6c4d098287874b8fa6ddc45ae37fa71f69b06affd712",
+    "ties": 0,
+    "wins": 0
+  }
+}
