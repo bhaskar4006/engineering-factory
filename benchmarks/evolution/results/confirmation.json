@@ -1,0 +1,50 @@
+{
+  "absolute_reduction": 0.13463566864613508,
+  "absolute_reduction_interval": [
+    -0.009962628777743667,
+    0.3305661645290187
+  ],
+  "gate": "pilot",
+  "included_projects": 11,
+  "mean_loss": {
+    "challenger": 0.18246713012216462,
+    "checkpoint": 0.18246713012216462,
+    "current": 0.45239299572014957,
+    "failure_per_second": 0.21128028278610322,
+    "reference": 0.31710279876829967,
+    "shortest": 0.25190816525989623
+  },
+  "mean_p90": {
+    "challenger": 0.32513439648717585,
+    "checkpoint": 0.32513439648717585,
+    "current": 0.6491925894524716,
+    "failure_per_second": 0.35899783429266674,
+    "reference": 0.47180340292223005,
+    "shortest": 0.3870904590190543
+  },
+  "p90_change": -0.14666900643505423,
+  "projects": 11,
+  "relative_reduction": 0.4245805119635999,
+  "rule": [
+    0,
+    1,
+    1,
+    0,
+    true
+  ],
+  "sha256": {
+    "commons-bcel": "e8d9caa162a9ec77657a71cbc725a801bbee0a56b14dd2ac2e4c9b7fccff44f1",
+    "commons-csv": "a93980483a6a15e34ad25581bf53b8efcc4b75bddb5e85ca7653dec8014fd75a",
+    "commons-dbcp": "187d181d8ca75e73aa33a43355f199efb967272a653497d78986cd91ccf80fe9",
+    "commons-text": "37ee3c9c33b54cb4fd8229b3ff3c3602b3ddac72bd0fa0fc277d6f5775b418d6",
+    "java-faker": "35f7475594513fdd8ad06c8e310bd2bf4af081b183f3967f6ce26e489759ba99",
+    "jedis": "0b6785dcab56a605afdd2b195c9a820a7f28e60d0f709da934e85272ef11c39a",
+    "jsoup": "221c680f592b2a45da56caaa75e7f18e5c7c14453673641781c784de0f0e15aa",
+    "jsprit": "60e2d2692875f519ae36b4320330c70e4d5333086c0d2ee7915f0595668087f3",
+    "maxwell": "d2fa4dd9245e4766e5da67753d55481bfa2477b85ed0119db752330fb0e6c257",
+    "nfe": "8e361a95fe77a787def4bc3996b705c0e13e9eebffa75b77df12763c0294f945",
+    "spring-data-redis": "55eab0a982838f2d1780f9eb4c7ee1ccced56731ea0c0529277113a01a3bd584"
+  },
+  "ties": 4,
+  "wins": 4
+}
