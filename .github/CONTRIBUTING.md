@@ -12,6 +12,8 @@ A useful first contribution is a test that would have changed a decision. You ca
 
 Issues and pull requests are public. Use synthetic data. Leave out credentials, private links, customer information and full logs. Check that any files you include can be shared publicly.
 
+Repo instructions mirror each other: `AGENTS.md` at the root and `.claude/CLAUDE.md` for Claude Code; edit both together. Canonical skill source is `skills-src/`; edit it (or `skills-src/clients/*.yaml`), run `python3 tools/generate_skills.py`, and commit the regenerated copies — never hand-edit a generated copy.
+
 ## Check a change
 
 Use Python 3.11+ and Git from the repository root on macOS or Linux. For a documentation fix, follow the changed steps in a disposable folder and check the links. For code, start with the nearest test.

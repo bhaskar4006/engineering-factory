@@ -260,7 +260,7 @@ A skill describes the job. A role describes who can do it and with which tools. 
 
 Kiro · Use the regular agent for the coordinator and the complete skill set. The optional [factory-guide](../.kiro/agents/factory-guide.json) is limited to grill, research and design. In the full checkout, `kiro-cli --v3 --agent factory-guide` selects that guide. It cannot build or delegate.
 
-Codex · The [project instructions](../AGENTS.md) describe the main session and standalone commands. Claude Code uses [project instructions](../CLAUDE.md) and the role selected by the standalone skill. These settings describe the intended behavior. Verify what your client reports before relying on it.
+Codex · The [project instructions](../AGENTS.md) describe the main session and standalone commands. Claude Code uses [project instructions](../.claude/CLAUDE.md) and the role selected by the standalone skill. These settings describe the intended behavior. Verify what your client reports before relying on it.
 
 ### Optional skills for your own project
 

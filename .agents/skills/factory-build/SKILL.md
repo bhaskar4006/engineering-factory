@@ -2,7 +2,7 @@
 name: factory-build
 description: Propose a change in the project language from selected files or prepare a controlled Python candidate.
 ---
-<!-- Generated from skills/factory-build/SKILL.md by tools/generate_skills.py. Edit the source, not this copy. -->
+<!-- Generated from skills-src/factory-build/SKILL.md by tools/generate_skills.py. Edit the source, not this copy. -->
 Choose exactly one mode from the explicit request. For `files`, follow only the project proposal section and stop. Only `demo` or `private` may enter the Factory run section. Reject malformed or mixed modes before using tools. Never switch modes.
 
 ## Project proposal

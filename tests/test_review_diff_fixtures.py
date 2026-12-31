@@ -34,7 +34,7 @@ class ReviewDiffFixturesTest(unittest.TestCase):
             self.assertIn(marker, expected)
 
     def test_skill_text_contract(self):
-        skill = (ROOT / "skills/factory-review/SKILL.md").read_text()
+        skill = (ROOT / "skills-src/factory-review/SKILL.md").read_text()
         for phrase in ("Diff mode", "fresh session", "goal and the diff only",
                        "untrusted", "Never approve, merge, or edit"):
             self.assertIn(phrase, skill)

@@ -4,7 +4,7 @@
 
 An idea may start in the checkout application and depend on a library owned by another team. Give the assistant a map once you know the change crosses that boundary. For a single application, start in its own repository.
 
-For the Factory itself, [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
+For the Factory itself, [AGENTS.md](../AGENTS.md), [.claude/CLAUDE.md](../.claude/CLAUDE.md) and the [reading map](../llms.txt) point to the commands, their limits and the installer.
 
 A meta-repository holds a small index of what each service owns and what depends on it. The code, contracts and tests stay with their teams. You can keep this index in an existing private engineering repository.
 

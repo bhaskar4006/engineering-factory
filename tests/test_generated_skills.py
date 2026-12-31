@@ -1,9 +1,10 @@
 """Generated skill copies must match their canonical source.
 
-Edit skills/<name>/SKILL.md or skills/clients/<client>.yaml, then run
+Edit skills-src/<name>/SKILL.md or skills-src/clients/<client>.yaml, then run
 python3 tools/generate_skills.py and commit both.
 """
 import importlib.util
+import json
 import pathlib
 import unittest
 
@@ -21,8 +22,17 @@ class GeneratedSkillsTest(unittest.TestCase):
             self.assertTrue(path.exists(), f"missing generated file: {rel}")
             self.assertEqual(
                 path.read_text(), expected,
-                f"{rel} drifted from skills/ source; "
+                f"{rel} drifted from skills-src/ source; "
                 "run python3 tools/generate_skills.py")
+
+    def test_no_root_skills_dir_for_plugin_discovery(self):
+        # Claude Code always scans a root skills/ directory and the manifest
+        # skills key adds to it; canonical source lives in skills-src/ so the
+        # plugin registers each skill once (generated .claude/skills copies).
+        self.assertFalse((ROOT / "skills").exists())
+        plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())
+        for rel in plugin["skills"]:
+            self.assertTrue((ROOT / rel).is_dir(), rel)
 
 
 if __name__ == "__main__":
