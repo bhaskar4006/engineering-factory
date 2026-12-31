@@ -93,7 +93,7 @@ The installer never upgrades a different local file. For a later check, use the 
 
 ## Optional: checkpoint hooks for long-running work
 
-Plugin 0.2.0 bundles checkpoint hooks (Claude Code). They activate only
+Plugin 0.2.1 bundles checkpoint hooks (Claude Code). They activate only
 in projects that opt in with a `.factory/` directory and are silent
 everywhere else; installing or updating the plugin changes nothing in a
 project without one. Per-project installs can wire the same hooks with

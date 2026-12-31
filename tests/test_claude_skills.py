@@ -56,7 +56,7 @@ class ProjectSkills(unittest.TestCase):
         self.assertEqual({p.parent.name for p in SKILLS.glob("factory-*/SKILL.md")},
                          set(ROUTES) | {"factory-goal"})
         guide = (ROOT / "docs/claude-code.md").read_text(encoding="utf-8")
-        index = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        index = (ROOT / ".claude/CLAUDE.md").read_text(encoding="utf-8")
         for name, reviewer in ROUTES.items():
             with self.subTest(skill=name):
                 meta, body = skill(name)
@@ -78,7 +78,7 @@ class ProjectSkills(unittest.TestCase):
         self.assertEqual(meta["name"], "factory-goal")
         self.assertEqual(meta["disable-model-invocation"], "true")
         self.assertEqual(body.count("$ARGUMENTS"), 1)
-        index = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+        index = (ROOT / ".claude/CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("/factory-goal GOAL", index)
         self.assertIn("following rules apply only to these standalone tasks", index)
         self.assertEqual(set(re.findall(r"/factory-([a-z]+)", body)), {"goal"})
@@ -106,7 +106,7 @@ class ProjectSkills(unittest.TestCase):
                 self.assertIn("read-only", body)
 
     def test_no_shell_injection_or_implicit_context_imports(self):
-        docs = [ROOT / "CLAUDE.md", *AGENTS.glob("factory-*.md"), *SKILLS.glob("factory-*/SKILL.md")]
+        docs = [ROOT / ".claude/CLAUDE.md", *AGENTS.glob("factory-*.md"), *SKILLS.glob("factory-*/SKILL.md")]
         for path in docs:
             text = path.read_text(encoding="utf-8")
             with self.subTest(path=path.name):

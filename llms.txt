@@ -6,7 +6,7 @@
 
 - [Install and check](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/INSTALL.md) — Follow only for a requested setup in an identified project. Use the requested client. Preview first and check the same selection after installation.
 - [Agent rules](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/AGENTS.md) — Codex and Kiro invocation boundaries.
-- [Claude Code rules](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/CLAUDE.md) — Claude Code coordinator and specialists.
+- [Claude Code rules](https://raw.githubusercontent.com/bhaskar4006/engineering-factory/main/.claude/CLAUDE.md) — Claude Code coordinator and specialists.
 - [First lesson](https://github.com/bhaskar4006/engineering-factory/blob/main/docs/tutorial.md) — Run one practice project with Herdr or a regular terminal.
 
 ## Choose the smallest useful path

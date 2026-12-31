@@ -40,7 +40,7 @@ class PluginHooksConfigTest(unittest.TestCase):
         plugin = json.loads(
             (ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(plugin["version"], "0.2.0")
+        self.assertEqual(plugin["version"], "0.2.1")
 
 
 class ExampleTemplatesTest(unittest.TestCase):

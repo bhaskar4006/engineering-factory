@@ -93,7 +93,7 @@ class AgentSetup(unittest.TestCase):
             self.assertEqual(exc.exception.code, 2)
 
     def test_installation_path_is_discoverable_from_each_entry_point(self):
-        for name in ("README.md", "AGENTS.md", "CLAUDE.md", "llms.txt", "docs/README.md"):
+        for name in ("README.md", "AGENTS.md", ".claude/CLAUDE.md", "llms.txt", "docs/README.md"):
             body = (skills.ROOT / name).read_text(encoding="utf-8")
             self.assertIn("INSTALL.md", body, name)
             self.assertIn("meta-repo.md", body, name)
