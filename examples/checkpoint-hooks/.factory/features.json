@@ -1,0 +1,35 @@
+{
+    "features": [
+        {
+            "check": "python3 -m pytest tests/test_greet.py -k by_name",
+            "description": "greet('Ada') returns 'Hello, Ada!'",
+            "id": "F1",
+            "passes": true
+        },
+        {
+            "check": "python3 -m pytest tests/test_greet.py -k guest",
+            "description": "greet() with no name returns 'Hello, guest!'",
+            "id": "F2",
+            "passes": true
+        },
+        {
+            "check": "python3 -m pytest tests/test_greet.py -k blank",
+            "description": "greet('   ') raises ValueError for blank input",
+            "id": "F3",
+            "passes": true
+        },
+        {
+            "check": "python3 -m pytest tests/test_greet.py -k locale",
+            "description": "greet('Ada', locale='es') returns 'Hola, Ada!'; locale='en' stays 'Hello, Ada!'",
+            "id": "F4",
+            "passes": false
+        },
+        {
+            "check": "python3 -m pytest tests/test_greet.py -k rate",
+            "description": "Repeated calls for the same name are rate-limited after 10 calls per minute",
+            "id": "F5",
+            "passes": false
+        }
+    ],
+    "goal": "Greeter service: greet(name) returns a friendly greeting"
+}

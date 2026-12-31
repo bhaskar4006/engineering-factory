@@ -31,6 +31,7 @@ Open `reports/tour/index.html` to follow sample changes through checks, review a
 | Check behavior after deployment | [canary.py](canary.py) | [Service checks](../docs/canary.md) |
 | Understand waiting time and model spend | [dashboard.py](dashboard.py) · [cost.py](cost.py) | [Review queue](../docs/dashboard.md) · [Costs](../docs/cost.md) |
 | Decide whether to expand a pilot | [readiness.py](readiness.py) · [retro.py](retro.py) | [Readiness](../docs/readiness.md) · [Retrospective](../docs/retrospective.md) |
+| Check documentation links before pushing | [check_links.py](check_links.py) | [Docs index](../docs/README.md) |
 
 ## Supporting code
 

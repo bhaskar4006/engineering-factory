@@ -28,10 +28,13 @@
   ],
   "license": "MIT",
   "name": "engineering-factory",
+  "network": {
+    "hosts": []
+  },
   "repository": "https://github.com/bhaskar4006/engineering-factory",
   "skills": [
     "./.claude/skills"
   ],
   "supportUrl": "https://github.com/bhaskar4006/engineering-factory/issues",
-  "version": "0.1.0"
+  "version": "0.2.1"
 }

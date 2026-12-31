@@ -1,0 +1,63 @@
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/tools/checkpoint.py",
+              "hook",
+              "--client",
+              "claude",
+              "--event",
+              "PreCompact"
+            ],
+            "command": "python3",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "manual|auto"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/tools/checkpoint.py",
+              "hook",
+              "--client",
+              "claude",
+              "--event",
+              "SessionStart"
+            ],
+            "command": "python3",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "startup|resume|compact"
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/tools/checkpoint.py",
+              "hook",
+              "--client",
+              "claude",
+              "--event",
+              "Stop"
+            ],
+            "command": "python3",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

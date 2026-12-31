@@ -1,0 +1,37 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "factory-checkpoint-sessionstart",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/checkpoint.py hook --client kiro --event SessionStart"
+      }
+    },
+    {
+      "name": "factory-checkpoint-precompact",
+      "trigger": "PreCompact",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/checkpoint.py hook --client kiro --event PreCompact"
+      }
+    },
+    {
+      "name": "factory-checkpoint-postcompact",
+      "trigger": "PostCompact",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/checkpoint.py hook --client kiro --event PostCompact"
+      }
+    },
+    {
+      "name": "factory-checkpoint-stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "python3 tools/checkpoint.py hook --client kiro --event Stop"
+      }
+    }
+  ]
+}

@@ -125,7 +125,7 @@ The original split was already balanced. Moving a test now costs two seconds. As
 
 ## Did the team really save time?
 
-The puzzle explains the idea. The [Factory simulation](iterations.md) tested a scheduling rule on a larger set of builds. Here a build is one run of a group of tests.
+The puzzle explains the idea. The [Factory simulation](iterations.md#experiment-1--improve-a-working-baseline) tested a scheduling rule on a larger set of builds. Here a build is one run of a group of tests.
 
 1. Decide what counts as a win. Keep every test. Aim for at least 3% less waiting time on a typical build. Set limits for slow builds too.
 2. Choose a rule using practice builds. The winner allowed an extra 3.626 seconds per test when estimating how to divide the work. That changed the plan. It added no delay to the tests.

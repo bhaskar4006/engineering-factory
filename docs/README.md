@@ -44,9 +44,10 @@ a feature list with pass/fail and a progress file naming the next step,
 one feature at a time, commit after each. See
 [work that outlasts one session](long-running.md).
 
-**What data leaves my machine?** The skills are Markdown instructions. There
-is no server, account, or telemetry; nothing is sent beyond your own
-assistant session. See [SECURITY.md](../SECURITY.md).
+**What data leaves my machine?** The skills are Markdown instructions, and
+the optional checkpoint hooks run locally, only in projects that opt in with
+a `.factory/` folder. There is no server, account, or telemetry; nothing is
+sent beyond your own assistant session. See [SECURITY.md](../SECURITY.md).
 
 **Where is the evidence for the stopping rule?** Behind [Research](#research):
 the math, the simulations, and the replay that rejected its own rule.

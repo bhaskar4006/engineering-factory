@@ -90,3 +90,16 @@ With `--json` each valid setup call prints one object. `schema` is `1`. Check th
 - Another harness. [Use a plain prompt](docs/tutorial.md#use-any-other-harness). For an isolated Git worktree use [the launcher](docs/sessions.md). For shared systems, start with [the project map](docs/meta-repo.md).
 
 The installer never upgrades a different local file. For a later check, use the same trusted source revision. Keep setup separate from implementation and from any review decision.
+
+## Optional: checkpoint hooks for long-running work
+
+Plugin 0.2.1 bundles checkpoint hooks (Claude Code). They activate only
+in projects that opt in with a `.factory/` directory and are silent
+everywhere else; installing or updating the plugin changes nothing in a
+project without one. Per-project installs can wire the same hooks with
+`python3 tools/checkpoint.py install --client claude|codex|kiro`
+(preview first, `--apply` to write; Codex hooks also need trust review
+via `/hooks`). Hooks remind, re-inject the checkpoint after compaction,
+and verify freshness; they never commit, push, or edit feature state.
+Disable by removing `.factory/` or disabling the plugin. See
+[docs/long-running.md](docs/long-running.md).

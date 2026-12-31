@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """Generate per-client skill copies from one canonical source.
 
-Canonical skills live in skills/<name>/SKILL.md (open Agent Skills format,
+Canonical skills live in skills-src/<name>/SKILL.md (open Agent Skills format,
 https://agentskills.io/specification). Client differences live in
-skills/clients/<client>.yaml. This script regenerates the committed
+skills-src/clients/<client>.yaml. This script regenerates the committed
 .agents/.claude/.kiro copies; edit the source, never a generated copy.
 
 Usage: python3 tools/generate_skills.py [--check]
-Stdlib only, deterministic: sorted skills/clients, no timestamps.
+Stdlib only, deterministic: sorted skills-src/clients, no timestamps.
 """
 import argparse
 import pathlib
 import re
 import sys
 
-HEADER = ("<!-- Generated from skills/{name}/SKILL.md by "
+HEADER = ("<!-- Generated from skills-src/{name}/SKILL.md by "
           "tools/generate_skills.py. Edit the source, not this copy. -->")
 BLOCK_RE = re.compile(r"^\{\{block:([A-Za-z0-9_-]+)\}\}$")
 
 
 def parse_client_yaml(text):
-    """Parse the constrained YAML subset used by skills/clients/*.yaml.
+    """Parse the constrained YAML subset used by skills-src/clients/*.yaml.
 
     Supports nested mappings by indentation, plain/quoted scalars, and
     literal block scalars (|). No lists, anchors, or flow style.
@@ -107,15 +107,15 @@ def render_skill(name, fields, body_lines, client):
 def render_all(root):
     """Return {relative_path: text} for every generated file."""
     root = pathlib.Path(root)
-    skills = sorted(p.name for p in (root / "skills").iterdir()
+    skills = sorted(p.name for p in (root / "skills-src").iterdir()
                     if (p / "SKILL.md").exists())
     clients = [parse_client_yaml(p.read_text())
-               for p in sorted((root / "skills/clients").glob("*.yaml"))]
+               for p in sorted((root / "skills-src/clients").glob("*.yaml"))]
     out = {}
     for name in skills:
-        fields, body = parse_skill((root / "skills" / name / "SKILL.md").read_text())
+        fields, body = parse_skill((root / "skills-src" / name / "SKILL.md").read_text())
         if fields.get("name") != name:
-            raise ValueError(f"skills/{name}: frontmatter name must match directory")
+            raise ValueError(f"skills-src/{name}: frontmatter name must match directory")
         for client in clients:
             rel = f"{client['tree']}/{name}/SKILL.md"
             out[rel] = render_skill(name, fields, body, client)

@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 tools/checkpoint.py hook --client codex --event SessionStart",
+            "additionalContextLimit": 1500
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "matcher": "manual|auto",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 tools/checkpoint.py hook --client codex --event PreCompact"
+          }
+        ]
+      }
+    ]
+  }
+}

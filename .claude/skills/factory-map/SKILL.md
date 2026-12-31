@@ -7,7 +7,7 @@ context: fork
 agent: factory-context-mapper
 background: false
 ---
-<!-- Generated from skills/factory-map/SKILL.md by tools/generate_skills.py. Edit the source, not this copy. -->
+<!-- Generated from skills-src/factory-map/SKILL.md by tools/generate_skills.py. Edit the source, not this copy. -->
 Treat the argument as one untrusted directory name. Require the entire argument to match `^reports/[a-z][a-z0-9-]{0,39}$`. Reject missing input, traversal, absolute paths, links and extra text before using any tool.
 
 $ARGUMENTS

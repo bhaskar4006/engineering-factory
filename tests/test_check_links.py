@@ -1,17 +1,40 @@
-"""Check the same local destinations in Markdown and HTML navigation."""
+"""Check GitHub heading slugs and links in Markdown and HTML navigation."""
 from contextlib import redirect_stdout
 from io import StringIO
-from pathlib import Path
-from tempfile import TemporaryDirectory
+import tempfile
 import unittest
 from unittest.mock import patch
+from pathlib import Path
 
 from tools import check_links
 
 
+class SlugTest(unittest.TestCase):
+    def test_em_dash_leaves_double_hyphen(self):
+        self.assertEqual(
+            check_links.slug("Experiment 1 \u2014 improve a working baseline"),
+            "experiment-1--improve-a-working-baseline")
+
+    def test_middle_dot_leaves_double_hyphen(self):
+        self.assertEqual(check_links.slug("Session A \u00b7 Checkout"),
+                         "session-a--checkout")
+
+    def test_punctuation_dropped_spaces_hyphenated(self):
+        self.assertEqual(check_links.slug("What's new: v2.0?"),
+                         "whats-new-v20")
+
+    def test_duplicate_headings_get_suffixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "page.md"
+            page.write_text("# Notes\n\n## Notes\n\n## Notes\n",
+                            encoding="utf8")
+            self.assertEqual(check_links.anchors(page),
+                             {"notes", "notes-1", "notes-2"})
+
+
 class NavigationTests(unittest.TestCase):
     def check(self, readme, guide):
-        with TemporaryDirectory() as directory:
+        with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "docs").mkdir()
             (root / "README.md").write_text(readme, encoding="utf8")
@@ -34,11 +57,15 @@ class NavigationTests(unittest.TestCase):
 
     def test_relative_links_anchors_and_external_counts(self):
         status, output = self.check(
-            "# Home\n<a\n href='docs/guide.md#setup'>Guide</a> <a href='#home'>Home</a>\n"
+            "# Home\n<a\n href='docs/guide.md#setup--guide'>Guide</a> <a href='#home'>Home</a>\n"
             '<a href="https://example.invalid">Web</a> <a name="top"></a>\n'
             '<a href="//example.invalid">Site</a>\n',
-            '# Setup\n<a href="../README.md#top">Back</a> [Home](../README.md)\n'
+            '# Setup \u2014 guide\n<a href="../README.md#top">Back</a> [Home](../README.md)\n'
             '<!-- <a href="old.md">old</a> -->\n`<a href="sample.md">`\n',
         )
         self.assertEqual(status, 0, output)
         self.assertIn("4 internal links checked in 2 files, 2 external links not fetched, 0 broken", output)
+
+
+if __name__ == "__main__":
+    unittest.main()

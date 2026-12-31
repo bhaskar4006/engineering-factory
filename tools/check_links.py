@@ -1,7 +1,7 @@
 """Check internal Markdown and HTML links in README.md and docs/.
 
 Relative links must resolve to an existing file; #anchors must match a
-heading in the target file (GitHub slug rules, simplified). External URLs
+heading in the target file (GitHub slug rules). External URLs
 are counted and reported, never fetched, so CI stays deterministic.
 Exit 1 and print file:line for every broken internal link.
 """
@@ -18,9 +18,13 @@ FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 
 
 def slug(text):
+    # GitHub: lowercase, drop punctuation, then each space becomes a
+    # hyphen. Punctuation between spaces (an em dash, say) therefore
+    # leaves a double hyphen: "Experiment 1 — improve" anchors as
+    # experiment-1--improve. Collapsing whitespace would not match.
     text = re.sub(r"[`*_~\[\]()]", "", text.strip().lower())
     text = re.sub(r"[^\w\- ]", "", text)
-    return re.sub(r"\s+", "-", text)
+    return text.replace(" ", "-")
 
 
 def anchors(path, cache={}):
