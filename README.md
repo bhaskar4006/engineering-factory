@@ -61,7 +61,7 @@ Start with `factory-goal`; invoke the others only when they help. [What each one
 
 [Start: your first change](docs/tutorial.md) · [Review](docs/review.md) · [When to stop exploring](docs/iterations.md) · [Confirm a result](docs/confirmation.md) · [Parallel work](docs/parallel-work.md) · [Questions](docs/README.md#questions) · [Research](docs/README.md#research) · [All guides](docs/README.md)
 
-Background: [How AI can give software engineers more time for discovery](https://www.linkedin.com/pulse/how-ai-can-give-software-engineers-more-time-discovery-bhaskar-gupta-fvsac/). Built primarily with Codex, made specifically for Claude Code, also runs on Codex and Kiro. The plugin is Markdown instructions only: no MCP server, hooks, or install scripts, and it sends nothing beyond your own session.
+Background: [How AI can give software engineers more time for discovery](https://www.linkedin.com/pulse/how-ai-can-give-software-engineers-more-time-discovery-bhaskar-gupta-fvsac/). Built primarily with Codex, made specifically for Claude Code, also runs on Codex and Kiro. The plugin is Markdown skills and agents plus optional checkpoint hooks: no MCP server or install scripts, hooks run locally and stay silent unless a project opts in with a `.factory/` folder, and nothing is sent beyond your own session — no network, server, account, or telemetry.
 
 [Examples](examples/README.md) · [Benchmarks](benchmarks/README.md) · [CLI reference](tools/README.md) · [Run the tests](tests/README.md) · [Contribute](.github/CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
