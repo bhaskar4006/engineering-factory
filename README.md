@@ -7,7 +7,7 @@ In 2026, prompt-driven development made typing faster: prompt each small change,
 As models become more intelligent, we can go more hands-free — final control stays human. That needs a new software development cycle, not a faster old one. [Read the philosophy](https://www.linkedin.com/pulse/what-would-we-have-unlearn-build-software-10-faster-bhaskar-gupta-ynuoc/).
 
 <p align="center">
-  <img src="docs/images/old-new-cycle.svg" width="900" alt="The old cycle: HLD, LLD, code by hand or prompt one small change at a time, people review every line, release, done when shipped. The new 2027 cycle: feature and decision meetings lead to a goal card, agents try options, build, test and read the code, you check the proof, an agent follows the pipeline, done when its number held for a full day.">
+  <a href="docs/tutorial.md"><img src="docs/images/old-new-cycle.svg" width="900" alt="The old cycle: HLD, LLD, code by hand or prompt one small change at a time, people review every line, release, done when shipped. The new 2027 cycle: feature and decision meetings lead to a goal card, agents try options, build, test and read the code, you check the proof, an agent follows the pipeline, done when its number held for a full day."></a>
 </p>
 
 ## The new cycle (2027)
