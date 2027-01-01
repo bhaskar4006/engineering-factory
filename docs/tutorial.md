@@ -12,7 +12,21 @@ Give `factory-goal` one outcome and a promise to keep. Your assistant investigat
 
 ## The lesson
 
-A customer applies a \$5 coupon to a \$30 order. The connection drops, so they try again. The total should stay at \$25. Two tests already pass, yet the shop can apply the discount twice.
+A customer applies a \$5 coupon to a \$30 order. The connection drops, so they try again. The total should stay at \$25. The [two existing tests](../examples/sessions/checkout/coupon.test.mjs) pass, yet the shop can apply the discount twice.
+
+<details>
+<summary>See why the coupon ID matters</summary>
+
+For each row below, start with the same \$25 cart after the first discount.
+
+| Next request | [Current code](../examples/sessions/checkout/coupon.mjs) | Expected total |
+|---|---:|---:|
+| Retry the same coupon | \$20 | \$25 |
+| Apply a different valid \$5 coupon | \$20 | \$20 |
+
+Blocking every second discount would fix the first row and break the second. Ask one agent to trace the calculation and another to find a test that catches that mistake. Check both cases before accepting a fix.
+
+</details>
 
 First, reproduce that failure and repair it. Then [check a simulated release](#monitor) to see how to follow a change beyond a passing test.
 

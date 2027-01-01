@@ -1,41 +1,44 @@
-<p align="center">
-  <a href="docs/tutorial.md"><img src="docs/images/what-if-ai-tested-its-own-ideas.png" width="690" alt="Engineering Factory. What if AI tested its own ideas? One of several paths loops back for a test and reaches a check mark."></a>
-</p>
-
 # Engineering Factory
 
-Eight agent skills for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) and [Kiro](docs/kiro.md). Give AI one goal. It compares designs, looks for ways they could fail and shows you the evidence. You decide what to build.
+Engineering Factory is an open-source toolkit for AI coding agents. **Our goal is to help teams develop software 10× faster**, from a clear idea to a verified improvement for users.
 
-**What happens if the app retries?** A shopper applies a \$5 coupon to a \$30 cart. The reply gets lost, so the app sends the same request again. Both [checkout tests](examples/sessions/checkout/coupon.test.mjs) pass. What did they miss?
+We learned to choose a design early because trying several was expensive. AI gives us a reason to revisit that habit. What if we could test the alternatives while the decision is still open?
+
+<p align="center">
+  <a href="docs/tutorial.md"><img src="docs/images/development-cycle.svg" width="900" alt="The old cycle follows one design through coding, review and release. In the new cycle, people set a goal, AI agents test ideas in parallel, engineers decide what ships and the outcome informs the next goal."></a>
+</p>
+
+## A new software development cycle
+
+1. **Define success.** Who should benefit? What must stay true? What would convince you that the idea failed?
+2. **Explore in parallel.** Give AI agents independent questions. Ask them to compare designs, challenge assumptions and find tests that could change your mind.
+3. **Decide what ships.** Choose an approach, ask for a small change and compare the results before and after. Engineers own the trade-offs, review and release decision.
+4. **Learn from the outcome.** Check what changed for users after release. Turn surprises into tests that make the next change easier.
+
+To track progress, [time the whole cycle](docs/10x.md) for similar changes before and after adopting the workflow. Include waiting, review and rework. Track failures and recovery time alongside speed.
+
+[Try the guided lesson](docs/tutorial.md#the-lesson) · [Explore the approach](docs/pattern.md) · [Read the vision](docs/why.md#the-2027-vision)
+
+## Get started
+
+Engineering Factory provides eight agent skills for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) and [Kiro](docs/kiro.md). Start with `factory-goal` and describe the outcome you want. Ask for an investigation first, then request an implementation when you're ready.
+
+<a name="try-it-in-two-minutes"></a>
 
 <details>
-<summary>See why the coupon ID matters</summary>
+<summary>Try the local check without an AI assistant</summary>
 
-Start each row with the same \$25 cart after the first discount.
-
-| Next request | [Current code](examples/sessions/checkout/coupon.mjs) | Expected total |
-|---|---:|---:|
-| Retry the same coupon | \$20 | \$25 |
-| Apply a different valid \$5 coupon | \$20 | \$20 |
-
-Blocking every second discount would fix the first row and break the second. Ask one agent to trace the calculation and another to find a test that catches that mistake. Check both cases before accepting a fix.
-
-[Try the checkout lesson](docs/tutorial.md#the-lesson) · [Use this approach in your own project](docs/pattern.md)
-
-</details>
-
-## First step: two commands, no AI, no set-up
-
-Clone the repository and run these from its root. Python 3.11+ only; nothing is installed and no model is called.
+From the repository root, use Python 3.11 or later. The check uses the Python standard library and makes no model calls.
 
 ```sh
 python3 tools/confirm.py examples/lab/plan.json
 python3 tools/confirm.py examples/lab/plan.json examples/lab/pairs.csv
 ```
 
-The first previews a frozen decision rule: 12 of 16 paired cases must gain over 3%, and after 5 misses the baseline stays. The second judges 16 results against that plan and prints `DISCUSS` — exactly 12 cleared 3%, median gain 4.83%, worst case −2.63%. DISCUSS is not "ship it": the numbers cleared the bar set before seeing them, so now check the pairs were fresh and independent. [How confirmation works](docs/confirmation.md) · [Demo without installing](examples/welcome/README.md)
+The first command previews the decision rule. The second checks the results against it. [Understand the output](docs/confirmation.md#try-the-two-commands) · [Try a demo in your browser](examples/welcome/README.md)
 
-<a name="try-it-in-two-minutes"></a>
+</details>
+
 <a name="choose-your-setup"></a>
 <a name="ask-your-agent-to-set-it-up"></a>
 
@@ -50,11 +53,7 @@ claude plugin install engineering-factory@bhaskar4006-plugins
 
 Skills then run namespaced, e.g. `/engineering-factory:factory-goal`. For Codex, Kiro, or a per-project install, paste into a normal chat in your project: "Use https://github.com/bhaskar4006/engineering-factory and read INSTALL.md. Install only the coordinator for my current assistant in this project. Preview the files, add only what's missing, stop on conflicts and verify. Leave my code and settings alone. Show me the first prompt." Setup needs Git and Python 3.11+ on macOS or Linux. [Full installer](INSTALL.md)
 
-First request, in Herdr or your usual terminal, fresh session (`$` in Codex, `/` elsewhere) — or point it read-only at one test in your own project. Goal spans projects? [Give the assistant a map](docs/meta-repo.md).
-
-```text
-$factory-goal Fix checkout. A valid $5 coupon takes a $30 order to $25. Retrying it leaves the total at $25. Keep other coupons working. Add and run local tests.
-```
+Open a fresh session in [Herdr](docs/herdr.md) or your usual terminal. Start with [the first prompt](docs/tutorial.md#2-give-the-coordinator-one-goal). If your goal spans projects, [give the assistant a map](docs/meta-repo.md).
 
 ## One goal, eight skills
 
