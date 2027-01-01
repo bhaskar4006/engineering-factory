@@ -63,7 +63,7 @@ class Tutorial(unittest.TestCase):
                 self.assertIn(term, body, page)
 
     def test_cover_opens_the_first_lesson(self):
-        cover = "docs/images/development-cycle.svg"
+        cover = "docs/images/old-new-cycle.svg"
         self.assertIn(f'<a href="docs/tutorial.md"><img src="{cover}"', read("README.md"))
         self.assertEqual(ElementTree.parse(ROOT / cover).getroot().tag, "{http://www.w3.org/2000/svg}svg")
 
