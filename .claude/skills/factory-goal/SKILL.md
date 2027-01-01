@@ -23,6 +23,10 @@ Throughout the workflow, never invoke another skill or model CLI, grant permissi
 
 For report assessment, restrict everyone to the supplied report. Before dispatch require one reviewed, project-relative regular file with no parent traversal or links. If missing or ambiguous, ask for a sanitized report and stop.
 
+## Read gate before edits
+
+Before any edit, read the project's own rules where they live: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `CONTRIBUTING.md`, or an index that points to them. Rules buried in `docs/` with no index or gate are rules the agent never sees — measured rule compliance fell from 120/120 to 69% when the same docs moved out of a single inline file. State the non-negotiables inline in your plan, name the files you read, and if no rules file exists, say so instead of assuming none apply. Encode team conventions as executable checks where possible; a convention only in prose will drift.
+
 ## Work in parallel
 
 Dispatch two read-only subagents together from the main session, one per assignment. Send each only the goal, scope, its assignment from the relevant row and the worker limits. Use the column headings as task labels.
