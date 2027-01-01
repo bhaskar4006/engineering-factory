@@ -4,7 +4,25 @@
 
 # Engineering Factory
 
-Eight agent skills for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) and [Kiro](docs/kiro.md). Give AI one goal. It compares designs, looks for ways they could fail and shows you the evidence. Every team has ideas saved for a quiet afternoon; the afternoon rarely comes. This buys back discovery time: explore first, test assumptions, then build.
+Eight agent skills for [Claude Code](docs/claude-code.md), [Codex](docs/codex.md) and [Kiro](docs/kiro.md). Give AI one goal. It compares designs, looks for ways they could fail and shows you the evidence. You decide what to build.
+
+**What happens if the app retries?** A shopper applies a \$5 coupon to a \$30 cart. The reply gets lost, so the app sends the same request again. Both [checkout tests](examples/sessions/checkout/coupon.test.mjs) pass. What did they miss?
+
+<details>
+<summary>See why the coupon ID matters</summary>
+
+Start each row with the same \$25 cart after the first discount.
+
+| Next request | [Current code](examples/sessions/checkout/coupon.mjs) | Expected total |
+|---|---:|---:|
+| Retry the same coupon | \$20 | \$25 |
+| Apply a different valid \$5 coupon | \$20 | \$20 |
+
+Blocking every second discount would fix the first row and break the second. Ask one agent to trace the calculation and another to find a test that catches that mistake. Check both cases before accepting a fix.
+
+[Try the checkout lesson](docs/tutorial.md#the-lesson) · [Use this approach in your own project](docs/pattern.md)
+
+</details>
 
 ## First step: two commands, no AI, no set-up
 
