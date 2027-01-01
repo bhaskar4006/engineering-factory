@@ -67,5 +67,47 @@ class NavigationTests(unittest.TestCase):
         self.assertIn("4 internal links checked in 2 files, 2 external links not fetched, 0 broken", output)
 
 
+
+import io
+
+class CheckLinksTests(unittest.TestCase):
+    def check(self, readme, guide=""):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs").mkdir()
+            (root / "README.md").write_text(readme, encoding="utf8")
+            (root / "docs/guide.md").write_text(guide, encoding="utf8")
+            output = io.StringIO()
+            with patch.object(check_links, "ROOT", root), redirect_stdout(output):
+                status = check_links.main()
+            return status, output.getvalue()
+
+
+
+    def test_missing_anchor_on_existing_file(self):
+        status, output = self.check("[Setup](docs/guide.md#setup)", "# Intro")
+        self.assertEqual(status, 1)
+        self.assertIn("README.md:1: missing anchor docs/guide.md#setup", output)
+
+    def test_duplicate_headings_use_numbered_anchors(self):
+        status, output = self.check(
+            "[First](docs/guide.md#setup) [Second](docs/guide.md#setup-1)",
+            "# Setup\n## Setup\n",
+        )
+        self.assertEqual(status, 0, output)
+        self.assertIn("2 internal links checked", output)
+
+    def test_fenced_examples_do_not_count(self):
+        status, output = self.check("```md\n[Demo](missing.md)\n```\n")
+        self.assertEqual(status, 0)
+        self.assertIn("0 internal links checked", output)
+
+    def test_external_links_are_counted_without_network_access(self):
+        with patch("socket.getaddrinfo", side_effect=AssertionError("DNS lookup")), \
+                patch("socket.socket.connect", side_effect=AssertionError("connection")):
+            status, output = self.check("[External](https://example.invalid)")
+        self.assertEqual(status, 0)
+        self.assertIn("1 external links not fetched", output)
+
 if __name__ == "__main__":
     unittest.main()
