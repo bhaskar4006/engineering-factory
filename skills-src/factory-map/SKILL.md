@@ -7,6 +7,10 @@ license: MIT
 
 {{block:b2}}
 
+## Read gate
+
+Before mapping impact, read the project's rules files (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, `CONTRIBUTING.md`, or their index) and list the non-negotiables that constrain this change inline in the map. If rules live only in `docs/` with no index, flag that as a blocker: unseen rules are the ones that get broken.
+
 Return a short map with three sections.
 
 1. **Boundary** — state the selected `package`, its `repo`, pinned `revision` and `root`. Treat `contract` and `test` as references only. Do not open them. Label a `synthetic` packet explicitly. Identify what `design` establishes and what still needs a human check.
