@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import unittest
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 import practice
 
@@ -50,16 +51,21 @@ class Tutorial(unittest.TestCase):
             self.assertRegex(lesson, rf"(?m)^[$/]{re.escape(path.name)} ")
 
     def test_one_starting_point(self):
-        for page in ("README.md", "docs/tutorial.md"):
-            body = read(page)
-            self.assertIn("$factory-goal " + practice.CHECKOUT, body, page)
+        readme = read("README.md")
+        lesson = read("docs/tutorial.md")
+        self.assertIn("](docs/tutorial.md#2-give-the-coordinator-one-goal)", readme)
+        self.assertIn("## 2. Give the coordinator one goal", lesson)
+        self.assertIn("$factory-goal " + practice.CHECKOUT, lesson)
+        self.assertNotIn(practice.CHECKOUT, readme)
+        self.assertNotIn("examples/sessions/checkout/", readme)
+        for page, body in (("README.md", readme), ("docs/tutorial.md", lesson)):
             for term in ("Herdr", "Claude Code", "Codex", "Kiro"):
                 self.assertIn(term, body, page)
 
     def test_cover_opens_the_first_lesson(self):
-        cover = "docs/images/what-if-ai-tested-its-own-ideas.png"
+        cover = "docs/images/development-cycle.svg"
         self.assertIn(f'<a href="docs/tutorial.md"><img src="{cover}"', read("README.md"))
-        self.assertTrue((ROOT / cover).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertEqual(ElementTree.parse(ROOT / cover).getroot().tag, "{http://www.w3.org/2000/svg}svg")
 
     def test_examples_open_without_remote_assets(self):
         for example in ("sessions/index.html", "java-sqs/index.html", "contracts/index.html",
